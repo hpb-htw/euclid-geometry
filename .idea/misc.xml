@@ -3,5 +3,5 @@
   <component name="Black">
     <option name="sdkName" value="uv (autodoc)" />
   </component>
-  <component name="ProjectRootManager" version="2" project-jdk-name="uv (autodoc)" project-jdk-type="Python SDK" />
+  <component name="ProjectRootManager" version="2" project-jdk-name="uv (manim_euclid)" project-jdk-type="Python SDK" />
 </project>

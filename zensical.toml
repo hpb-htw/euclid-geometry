@@ -12,6 +12,18 @@ site_name = "Documentation"
 
 nav = [
   {"Get started" = "index.md" },
+  {"Algerba and tools" = [
+      "algebra-tools/01_vector.md",
+      "algebra-tools/02_matrix.md",
+      "algebra-tools/03_path.md",
+      "algebra-tools/04_list_point.md",
+      "algebra-tools/05_angle.md",
+      "algebra-tools/06_intersection.md",
+      "algebra-tools/08_module_utils.md",
+      "algebra-tools/09_math_tools.md"
+
+  ]},
+  {"Authoring document" = "authoring.md"},
   {"Markdown in 5min" = "markdown.md" },
   {"Trouble" = "troublemaker.md"},
 ]
@@ -119,4 +131,4 @@ pymdownx.tasklist.custom_checkbox = true
 pymdownx.tilde = {}
 
 [project.plugins.api-autonav]
-modules = ["src/autodoc"]
+modules = ["src/manim_euclid"]
