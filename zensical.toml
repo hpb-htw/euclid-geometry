@@ -11,25 +11,24 @@ site_name = "Documentation"
 # edit_uri = "edit/main/docs/"
 
 nav = [
-  {"Get started" = "index.md" },
-  {"Algerba and tools" = [
-      "algebra-tools/01_vector.md",
-      "algebra-tools/02_matrix.md",
-      "algebra-tools/03_path.md",
-      "algebra-tools/04_list_point.md",
-      "algebra-tools/05_angle.md",
-      "algebra-tools/06_intersection.md",
-      "algebra-tools/08_module_utils.md",
-      "algebra-tools/09_math_tools.md"
-
+  { "Quickstart" = "index.md" },
+  {"Geometry core" = [
+      { "Point" = "1_geometry-core/11_point.md" }
   ]},
-  {"Authoring document" = "authoring.md"},
-  {"Markdown in 5min" = "markdown.md" },
-  {"Trouble" = "troublemaker.md"},
+  { "Algebra tools" = [
+      {"Vector"="2_algebra-tools/01_vector.md"},
+      {"Matrix"="2_algebra-tools/02_matrix.md"}
+  ]},
 ]
 
 # extra_css = ["stylesheets/extra.css"]
 # extra_javascript = ["javascripts/extra.js"]
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
+
+
 
 [project.theme]
 # variant = "classic"
@@ -130,5 +129,11 @@ pymdownx.tabbed.combine_header_slug = true
 pymdownx.tasklist.custom_checkbox = true
 pymdownx.tilde = {}
 
-[project.plugins.api-autonav]
-modules = ["src/manim_euclid"]
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]   # where mylib lives; omit if it's in the project root
+inventories = ["https://docs.python.org/3/objects.inv"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "numpy"   # or "numpy" / "sphinx"
+members_order = "source"
+group_by_category = false

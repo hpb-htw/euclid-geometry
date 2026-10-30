@@ -1,0 +1,306 @@
+from numbers import Real
+
+from . import Matrix
+
+from . import Point
+
+
+class Vector:
+    """
+    represents a vector in 2D
+    """
+
+    def __init__(self, tail:complex, head:complex):
+        """
+
+        create a new Vector. Example
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pA = e.Point(1, 2); pB = e.Point(3, 4.5)
+        >>> v1 = e.Vector(pA, pB)
+        ```
+
+        Parameters
+        ----------
+        head:
+            head of vector
+
+        tail:
+            tail of vector
+        """
+        self._head = Point(head)
+        self._tail = Point(tail)
+        self._x = head.real - tail.real
+        self._y = head.imag - tail.imag
+        pass
+
+    @property
+    def head(self)-> Point:
+        """
+        The head of the vector
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pO = e.Point(0, 0)
+        >>> pA = e.Point(0, 1)
+        >>> pB = e.Point(3, 4)
+        >>> pC = e.Point(1, 2)
+        >>> pD = e.Point(2, 1)
+        >>> u = e.Vector(pA, pB)
+        >>> v = e.Vector(pC, pD)
+        >>> w = u + v
+        >>> pE = w.head
+        ```
+
+        Returns
+        -------
+        Point
+            Head point of the vector
+        """
+        return self._head
+
+    @property
+    def tail(self)-> Point:
+        """
+
+        Returns
+        -------
+        Point
+            Tail point of the vector
+
+        """
+        return self._tail
+
+    @property
+    def type(self)-> str:
+        """
+        With previous data:
+
+        ```python
+        >>> u.type # doctest: +SKIP
+        'vector'
+        ```
+
+        Returns
+        -------
+        str
+            the string `vector`
+        """
+        return "vector"
+
+    @property
+    def slope(self)-> float:
+        """the slope of the line supporting a vector representative.
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> import math
+        >>> pA = e.Point(-1, 0)
+        >>> pB = e.Point(3, 3)
+        >>> u = e.Vector(pA, pB)
+        >>> d = math.degrees(u.slope)
+        >>> print(f"{d:f.3}")
+        36.870
+        ```
+
+        Returns
+        -------
+        Number
+
+        """
+        return  123.456
+
+    @property
+    def dx(self):
+        """ dx and dy return the x,y-coordinates of the vectors in the reference base.
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pA = e.Point(0, 1)
+        >>> pB = e.Point(3, 4)
+        >>> pC = e.Point(3, 2)
+        >>> pD = e.Point(4, 1)
+        >>> u = e.Vector(pA, pB)
+        >>> v = e.Vector(pC, pD)
+        >>> w = u + v
+        >>> pE = w.head
+        >>> dx,dy = w.dx,w.dy
+        >>> print(f"({dx:.f0,dy:.f0})")
+        (4,3)
+        ```
+
+        Returns
+        -------
+        Number
+            x-coordinate
+        """
+        return self._x
+
+    @property
+    def dy(self)-> float:
+        """ See dx
+
+        Returns
+        -------
+        Number
+            y-coordinate
+        """
+        return self._y
+
+    @property
+    def norm(self)-> float:
+        """ the length of the segment between the two ends.
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pA = e.Point(-1, 0); pB = e.Point(3, 3)
+        >>> u = e.Vector(pA, pB)
+        >>> d = u.norm
+        >>> print(f"d = {d:.f1}")
+        d = 5.0
+        ```
+
+        Returns
+        -------
+        Number
+        """
+        return abs(self.displacement)
+
+    @property
+    def mtx(self)-> Matrix:
+        """ This involves associating a matrix in the form of a column vector with the vector under consideration.
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pO = e.Point(0, 0)
+        >>> pI = e.Point(2, 1)
+        >>> u = e.Vector(pO, pI)
+        >>> m = u.mtx
+        >>> print(m)
+        1
+        2+i
+        >>> mt = u.mtx.transpose()
+        >>> print(mt)
+        1, 2+1
+        ```
+
+
+        Returns
+        -------
+        Matrix
+            a column matrix/vector
+        """
+        pass
+
+    @property
+    def z(self)-> Point:
+        """ the Point with same coordinates of this vector
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pA = e.Point(1, 1)
+        >>> pB = e.Point(2, -1)
+        >>> pC = e.Point(0, 1)
+        >>> pD = e.Point(3, 2)
+        >>> u = e.Vector(pA, pB)
+        >>> v = e.Vector(pC, pD)
+        >>> n = u.z ^ v.z   # det( [[u.x, u.y],[v.x v.y]] )
+        >>> m = u.z @ v.z   # dot-product, like numpy
+        FAIL
+        ```
+
+        Returns
+        -------
+        Point
+        """
+        return Point(self.displacement)
+
+    def __add__(self, other:"Vector")-> "Vector":
+        r""" Vector addition. This method does not modify `self` and `other`.
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pA = e.Point(0, 1)
+        >>> pB = e.Point(3, 4)
+        >>> pC = e.Point(3, 2)
+        >>> pD = e.Point(4, 1)
+        >>> u = e.Vector(pA, pB)
+        >>> v = e.Vector(pC, pD)
+        >>> w = u + v
+        >>> pE = w.head
+        FAIL
+        ```
+
+        Parameters
+        ----------
+        other
+
+        Returns
+        -------
+        Vector
+            result of self + other
+        """
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.tail, self.head + other.displacement)
+
+    def __sub__(self, other: "Vector")-> "Vector":
+        r""" Vector subtraction. This method does not modify `self` and `other`.
+        Example:
+
+        ```python
+        >>> import manim_euclid as e
+        >>> pA = e.Point(0, 1)
+        >>> pB = e.Point(3, 4)
+        >>> pC = e.Point(3, 2)
+        >>> pD = e.Point(4, 1)
+        >>> u = e.Vector(pA, pB)
+        >>> v = e.Vector(pC, pD)
+        >>> w = u + v
+        >>> pE = w.head
+        FAIL
+        ```
+
+        Parameters
+        ----------
+        other
+
+        Returns
+        -------
+        Vector
+            result of self - other
+        """
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.tail, self.head - other.displacement)
+
+    def __mul__(self, k:float) -> "Vector":
+        """performs scala multiplication. This method does not modify `self`."""
+        if not isinstance(k, Real):
+            return NotImplemented
+        return Vector(self.tail, self.tail + k * self.displacement)
+
+
+    __rmul__ = __mul__ # Scala multiplication is commutative.
+
+    def __neg__(self)-> "Vector":
+        return self * -1
+
+    def __truediv__(self, k:float) -> "Vector":
+        if not isinstance(k, Real):
+            return NotImplemented
+        return Vector(self.tail, self.tail + self.displacement / k)
+
+
+    # other methods and properties
+    @property
+    def displacement(self):
+        return self._head - self._tail
+    pass

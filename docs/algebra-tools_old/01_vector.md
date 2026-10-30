@@ -4,11 +4,7 @@
 
 ## Creating a Vector
 
-```python
->>> import manim_euclid as e
->>> pA = e.Point(1, 2); pB = e.Point(3, 4.5)
->>> v1 = e.Vector(pA, pB)
-```
+Done
 
 ## Attributes of Vector
 
@@ -27,18 +23,6 @@
 
 ### Attribute `head`
 
-```python
->>> import manim_euclid as e 
->>> pO = e.Point(0, 0)
->>> pA = e.Point(0, 1)
->>> pB = e.Point(3, 4)
->>> pC = e.Point(1, 2)
->>> pD = e.Point(2, 1)
->>> u = e.Vector(pA, pB)
->>> v = e.Vector(pC, pD)
->>> w = u + v
->>> pE = w.head
-```
 
 
 ### Attribute `type`
