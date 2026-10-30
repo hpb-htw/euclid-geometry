@@ -1,5 +1,5 @@
 # Class `Vector`
 
-::: manim_euclid.Vector
+::: euclid_geometry.Vector
     
       

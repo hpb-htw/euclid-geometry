@@ -12,10 +12,19 @@ dependencies = [
 requires = ["uv_build>=0.13.6,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.uv.sources]
+euclid-geometry = { workspace = true }
+
+
 [dependency-groups]
 dev = [
     "mkdocstrings-python>=2.0.10",
     "pytest>=9.1.1",
     "sybil>=10.1.0",
     "zensical>=0.0.73",
+]
+
+[tool.uv.workspace]
+members = [
+    "packages/euclid-geometry",
 ]

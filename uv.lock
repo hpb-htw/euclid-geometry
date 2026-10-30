@@ -2,6 +2,12 @@ version = 1
 revision = 5
 requires-python = ">=3.14"
 
+[manifest]
+members = [
+    "euclid-geometry",
+    "manim-euclid",
+]
+
 [[package]]
 name = "click"
 version = "8.5.0"
@@ -28,6 +34,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/ca/e9/5e99e56e03f946185
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c2/89/362146b2ec7d0d503f824ac8496c88f0408ee0d39203b02cc10feac08146/deepmerge-4.0.0-py3-none-any.whl", hash = "sha256:a36dd5810fc3b90bd3e0b681158221361d6a31a6109411b27b211b371fed6d5b", size = 15429, upload-time = "2026-10-25T19:25:28.012Z" },
 ]
+
+[[package]]
+name = "euclid-geometry"
+version = "0.1.0"
+source = { editable = "packages/euclid-geometry" }
 
 [[package]]
 name = "ghp-import"

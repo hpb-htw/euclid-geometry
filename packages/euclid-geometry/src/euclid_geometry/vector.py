@@ -1,8 +1,8 @@
 from numbers import Real
 
-from . import Matrix
+from .matrix import Matrix
 
-from . import Point
+from .point import Point
 
 
 class Vector:
@@ -16,7 +16,7 @@ class Vector:
         create a new Vector. Example
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pA = e.Point(1, 2); pB = e.Point(3, 4.5)
         >>> v1 = e.Vector(pA, pB)
         ```
@@ -41,7 +41,7 @@ class Vector:
         The head of the vector
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pO = e.Point(0, 0)
         >>> pA = e.Point(0, 1)
         >>> pB = e.Point(3, 4)
@@ -95,7 +95,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> import math
         >>> pA = e.Point(-1, 0)
         >>> pB = e.Point(3, 3)
@@ -118,7 +118,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pA = e.Point(0, 1)
         >>> pB = e.Point(3, 4)
         >>> pC = e.Point(3, 2)
@@ -156,7 +156,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pA = e.Point(-1, 0); pB = e.Point(3, 3)
         >>> u = e.Vector(pA, pB)
         >>> d = u.norm
@@ -176,7 +176,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pO = e.Point(0, 0)
         >>> pI = e.Point(2, 1)
         >>> u = e.Vector(pO, pI)
@@ -203,7 +203,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pA = e.Point(1, 1)
         >>> pB = e.Point(2, -1)
         >>> pC = e.Point(0, 1)
@@ -226,7 +226,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pA = e.Point(0, 1)
         >>> pB = e.Point(3, 4)
         >>> pC = e.Point(3, 2)
@@ -256,7 +256,7 @@ class Vector:
         Example:
 
         ```python
-        >>> import manim_euclid as e
+        >>> import euclid_geometry as e
         >>> pA = e.Point(0, 1)
         >>> pB = e.Point(3, 4)
         >>> pC = e.Point(3, 2)

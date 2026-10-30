@@ -1,3 +1,3 @@
 # Class `Matrix`
 
-::: manim_euclid.Matrix
+::: euclid_geometry.Matrix

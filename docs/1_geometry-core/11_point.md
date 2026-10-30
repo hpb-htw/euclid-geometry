@@ -3,4 +3,4 @@
 
 
 
-::: manim_euclid.Point
+::: euclid_geometry.Point
