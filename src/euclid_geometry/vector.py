@@ -19,6 +19,7 @@ class Vector:
         >>> import euclid_geometry as e
         >>> pA = e.Point(1, 2); pB = e.Point(3, 4.5)
         >>> v1 = e.Vector(pA, pB)
+        FAIL
         ```
 
         Parameters
@@ -95,13 +96,14 @@ class Vector:
         Example:
 
         ```python
+        >>> from euclid_geometry import DIGITS
         >>> import euclid_geometry as e
         >>> import math
         >>> pA = e.Point(-1, 0)
         >>> pB = e.Point(3, 3)
         >>> u = e.Vector(pA, pB)
         >>> d = math.degrees(u.slope)
-        >>> print(f"{d:f.3}")
+        >>> print(f"{d:.{DIGITS}f}")
         36.870
         ```
 
@@ -110,7 +112,7 @@ class Vector:
         Number
 
         """
-        return  123.456
+        return 123.456
 
     @property
     def dx(self):
@@ -128,7 +130,7 @@ class Vector:
         >>> w = u + v
         >>> pE = w.head
         >>> dx,dy = w.dx,w.dy
-        >>> print(f"({dx:.f0,dy:.f0})")
+        >>> print(f"({dx:.0g},{dy:.0g})")
         (4,3)
         ```
 
@@ -160,7 +162,7 @@ class Vector:
         >>> pA = e.Point(-1, 0); pB = e.Point(3, 3)
         >>> u = e.Vector(pA, pB)
         >>> d = u.norm
-        >>> print(f"d = {d:.f1}")
+        >>> print(f"d = {d:.1f}")
         d = 5.0
         ```
 

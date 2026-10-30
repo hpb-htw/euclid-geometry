@@ -1,5 +1,5 @@
 [project]
-name = "manim_euclid"
+name = "euclid_geometry"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -13,7 +13,7 @@ requires = ["uv_build>=0.13.6,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-euclid-geometry = { workspace = true }
+manim-euclid = { workspace = true }
 
 
 [dependency-groups]
@@ -26,5 +26,5 @@ dev = [
 
 [tool.uv.workspace]
 members = [
-    "packages/euclid-geometry",
+    "packages/manim-euclid",
 ]

@@ -1,6 +1,7 @@
 # Algebra
 from .vector import Vector
 from .matrix import Matrix
+from .aux import DIGITS
 
 # Geometry
 from .point import Point
@@ -15,4 +16,6 @@ __all__ = [
     "Vector", "Matrix"
     # Tools
     "mathtools"
+    # auxiliary
+    "DIGITS"
 ]
