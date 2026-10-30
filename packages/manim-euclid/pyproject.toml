@@ -1,13 +1,15 @@
 [project]
 name = "manim_euclid"
 version = "0.1.0"
-description = "Add your description here"
+description = "Tools to draw Euclidian geometrie in Manim"
 readme = "README.md"
 authors = [
     { name = "felixfuchs", email = "ffff@noreply.codeberg.org" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "manim>=0.22.1",
+]
 
 
 [build-system]
@@ -18,3 +20,7 @@ build-backend = "uv_build"
 dev = [
     "manim>=0.22.1",
 ]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules"
+testpaths = ["src"]

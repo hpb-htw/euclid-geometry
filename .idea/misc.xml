@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Black">
-    <option name="sdkName" value="uv (autodoc)" />
+    <option name="sdkName" value="uv (euclid-geometry)" />
   </component>
-  <component name="ProjectRootManager" version="2" project-jdk-name="uv (manim_euclid)" project-jdk-type="Python SDK" />
+  <component name="ProjectRootManager" version="2" project-jdk-name="uv (euclid-geometry)" project-jdk-type="Python SDK" />
 </project>
