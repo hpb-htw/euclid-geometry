@@ -134,7 +134,7 @@ pymdownx.tasklist.custom_checkbox = true
 pymdownx.tilde = {}
 
 [project.plugins.mkdocstrings.handlers.python]
-paths = ["src"]   # where mylib lives; omit if it's in the project root
+paths = ["src", "packages/manim-euclid/src"]   # where mylib lives; omit if it's in the project root
 inventories = ["https://docs.python.org/3/objects.inv"]
 
 [project.plugins.mkdocstrings.handlers.python.options]

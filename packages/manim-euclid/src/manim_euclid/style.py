@@ -28,6 +28,11 @@ class _FromDict:
         for f in fields(self):  # type: ignore[arg-type]
             yield f.name, getattr(self, f.name)
 
+    def to_dict(self, *, exclude: tuple[str, ...] = ()) -> dict[str, Any]:
+        """Recursive copy as plain dicts, optionally skipping top-level fields."""
+        return {k: v for k, v in asdict(self).items() if k not in exclude}
+
+
 
 #@dataclass(frozen=True)
 @dataclass()
@@ -114,7 +119,7 @@ class _StyleProxy:
 STYLE: Final[Style] = _StyleProxy()  # type: ignore[assignment]
 
 
-def _merge(base: Any, overrides: Mapping[str, Any]) -> Any:
+def merge(base: Any, overrides: Mapping[str, Any]) -> Any:
     """Return a copy of dataclass `base` with `overrides` deep-merged in."""
     hints = get_type_hints(type(base))
     names = {f.name for f in fields(base)}
@@ -124,7 +129,7 @@ def _merge(base: Any, overrides: Mapping[str, Any]) -> Any:
             raise KeyError(f"{type(base).__name__} has no field {key!r}")
         current = getattr(base, key)
         if is_dataclass(hints[key]) and isinstance(value, Mapping):
-            changes[key] = _merge(current, value)          # recurse
+            changes[key] = merge(current, value)          # recurse
         elif isinstance(current, dict) and isinstance(value, Mapping):
             changes[key] = {**current, **value}           # merge plain dicts
         else:
@@ -149,7 +154,7 @@ def styling(style: Mapping[str, Any]) -> Iterator[Style]:
     ```
 
     """
-    effective = deepcopy(_merge(_current.get(), style))
+    effective = deepcopy(merge(_current.get(), style))
     token = _current.set(effective)
     try:
         yield effective
