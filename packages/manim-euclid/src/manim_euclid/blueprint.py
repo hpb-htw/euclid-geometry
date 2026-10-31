@@ -52,9 +52,9 @@ class Blueprint:
         Parameters
         ----------
         p:
-            a complex number
+            coordinates of the point as a complex number.
         kwargs:
-            optical option of the drawn point
+            (optical) option of the drawn point, which is used to draw Manim Dot
 
         Returns
         -------
@@ -66,6 +66,8 @@ class Blueprint:
         dot = Dot(self.grid.n2p(p), **dot_config)
         self.scene.add(dot)
         return dot
+
+
 
     @staticmethod
     def make_axis(x_range, y_range, length_ratio=1, add_coordinates=False, tips=False) -> ComplexPlane:
