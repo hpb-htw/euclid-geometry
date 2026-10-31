@@ -180,8 +180,11 @@ def render_manim_image(scene_cls, log_level=logging.WARNING)-> Path:
         with tempconfig(manim_config):
             scene = scene_cls()
             scene.render()
-        f = scene.renderer.file_writer.image_file_path
-        image  = f.rename(f.with_name(pattern.sub("", f.name)))
+        image_with_manim_version = scene.renderer.file_writer.image_file_path
+        image  = image_with_manim_version.rename(
+            image_with_manim_version.with_name(
+                pattern.sub("", image_with_manim_version.name))
+        )
         return image
     finally:
         manim_logger.setLevel(manim_log_level)
