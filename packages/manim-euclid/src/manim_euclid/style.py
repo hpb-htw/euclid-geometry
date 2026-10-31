@@ -136,13 +136,15 @@ def styling(style: Mapping[str, Any]) -> Iterator[Style]:
     """customize styling. Usage:
 
     ```python
-    >>> custom = Style() #.from_dict({"dot": {"radius": 0.05}})
+    >>> from manim_euclid import Style, STYLE
+    >>> custom = Style()
     >>> custom.dot.radius = 0.05
     >>> print(STYLE.dot.radius)        #
     0.025
     >>> with styling(custom):
-    ...     print(STYLE.dot.radius)    #
-    0.05
+    ...     print(STYLE.dot.radius, STYLE.axis.font_size)
+    ...     # customized value for dot.radius, but default value for axis.font_size
+    0.05 24
     >>>
     ```
 

@@ -15,3 +15,5 @@ wheels/
 site/
 
 /packages/manim-euclid/media/
+/media/
+/docs/zzz-media/

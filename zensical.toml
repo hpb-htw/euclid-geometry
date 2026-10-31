@@ -19,6 +19,10 @@ nav = [
       {"Vector"="2_algebra-tools/01_vector.md"},
       {"Matrix"="2_algebra-tools/02_matrix.md"}
   ]},
+  { "Manim Euclid" = [
+      {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
+      {"Styling"   = "3_manim-euclid/2_styling.md"},
+  ]},
 ]
 
 # extra_css = ["stylesheets/extra.css"]
