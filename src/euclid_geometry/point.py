@@ -44,7 +44,8 @@ class Point(complex):
         """A point can be created by given radius from origin and angle:
 
         ```pycon
-        >>> from manim import Scene        >>> from euclid_geometry import Point
+        >>> from manim import Scene
+        >>> from euclid_geometry import Point
         >>> from manim_euclid import Blueprint, render_manim_image
         >>> import manim as mn
         >>> import math

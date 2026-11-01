@@ -32,7 +32,7 @@ class Blueprint:
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "BlueprintConstructor")
         >>> img.is_file()
-        TRUE
+        True
         >>>
         ```
 
@@ -48,10 +48,9 @@ class Blueprint:
         self.complex_plane = grid[0]
         self.grid = grid[1]
         if add_grid:
-            #self.scene.add(grid.get_axes()) # add only axes of plane
             self.scene.add(self.grid)
         if add_coordinates:
-            self.scene.add(self.complex_plane.get_coordinate_labels()) # add only axes of plane
+            self.scene.add(self.complex_plane)
             ticks = VGroup(self.complex_plane.x_axis.ticks, self.complex_plane.y_axis.ticks)
             self.scene.add(ticks)
 
@@ -118,13 +117,15 @@ class Blueprint:
         ...     bp = Blueprint(grid, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     label = bp.add_tex_label(dA, r"\alpha", **{"fill_color": mn.RED})
-        ...     ilabel = bp.add_tex_label(dA, f"2 + i3", radius=0.5, direction_deg=180)
+        ...     ilabel = bp.add_tex_label(dA, f"2 + 3i", radius=0.5, direction_deg=180)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "BlueprintAddTexLabel")
         >>> img.is_file()
-        TRUE
+        True
         >>>
         ```
+
+        ![Blueprint.add_tex_label](../zzz-media/images/BlueprintAddTexLabel.png)
 
         Parameters
         ----------
@@ -165,7 +166,7 @@ class Blueprint:
 
     @staticmethod
     def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y = None,
-                  length_ratio=1) -> (ComplexPlane,VGroup):
+                  length_ratio=1) -> tuple[ComplexPlane,VGroup]:
         """Usage:
 
         ```python
@@ -206,16 +207,26 @@ class Blueprint:
             y_range=[*y_range, 1], y_length=y_length * length_ratio,
             x_axis_config=STYLE.axis,
             y_axis_config=STYLE.axis,
+            background_line_style={"stroke_opacity": 0},
+            faded_line_style={"stroke_opacity": 0},
             tips=False
         )
-        complex_plane.add_coordinates()
+        xs = [x for x in integer_range(x_range[0], x_range[1])][1:]
+        ys = [y * 1j for y in integer_range(y_range[0], y_range[1])][1:]
+        complex_plane.add_coordinates(*xs, *ys)
         grid = integer_grid(complex_plane, extend, extend_x, extend_y)
         return (complex_plane, grid)
 
     pass
 
 
-
+def integer_range(a, b, include_start=True, include_end=True):
+    lo, hi = math.ceil(a), math.floor(b)
+    if not include_start and lo == a:
+        lo += 1
+    if not include_end and hi == b:
+        hi -= 1
+    return range(lo, hi + 1)
 
 
 def integer_grid(plane, extend=.5, extend_x=None, extend_y=None,
