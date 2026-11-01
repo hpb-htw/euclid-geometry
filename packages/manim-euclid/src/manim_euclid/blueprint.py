@@ -20,8 +20,8 @@ class Blueprint:
         >>> from manim_euclid import Blueprint
         >>> import manim as mn
         >>> def draw():
-        ...     x_range = [2, 4]; y_range = [3, 5]
-        ...     grid = Blueprint.make_axis(x_range, y_range)
+        ...     x_range = [1, 4]; y_range = [3, 5]
+        ...     grid = Blueprint.make_axis(x_range, y_range, add_coordinates=True)
         ...     bp = Blueprint(grid, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     dB = bp.draw_point( 4+5j )
@@ -95,12 +95,47 @@ class Blueprint:
         self.scene.add(label)
         return label
 
-    def add_tex_label(self, dot, tex:str, radius=0.5, direction_deg=45, **text_kw):
-        label = MathTex(tex, **text_kw)
+    def add_tex_label(self, dot, tex:str, radius=0.5, direction_deg=45, **kwargs)-> MathTex:
+        r"""
+        Usage:
+        ```python
+        >>> from manim_euclid import Blueprint
+        >>> import manim as mn
+        >>> def draw():
+        ...     x_range = [0, 3]; y_range = [0, 3.5]
+        ...     grid = Blueprint.make_axis(x_range, y_range)
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     dA = bp.draw_point( 2+3j )
+        ...     label = bp.add_tex_label(dA, r"\alpha", **{"fill_color": mn.RED})
+        ...     ilabel = bp.add_tex_label(dA, f"2 + i3", radius=0.5, direction_deg=180)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintAddTexLabel")
+        >>> img.is_file()
+        TRUE
+        >>>
+        ```
+
+        Parameters
+        ----------
+        dot
+        tex
+        radius
+        direction_deg
+        kwargs
+
+        Returns
+        -------
+
+        """
+        style = STYLE.label
+        label_config = merge(style, kwargs).to_dict()
+        label = MathTex(tex, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
-    def add_text_label(self, dot, text:str, radius=0.5, direction_deg=45, **text_kw):
-        label = Text(text, **text_kw)
+    def add_text_label(self, dot, text:str, radius=0.5, direction_deg=45, **kwargs)-> Text:
+        style = STYLE.label
+        label_config = merge(style, kwargs).to_dict()
+        label = Text(text, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
 
@@ -118,7 +153,8 @@ class Blueprint:
 
 
     @staticmethod
-    def make_axis(x_range, y_range, length_ratio=1, add_coordinates=False, tips=False) -> ComplexPlane:
+    def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y = None,
+                  length_ratio=1, add_coordinates=False, tips=False) -> ComplexPlane:
         """Usage:
 
         ```python
