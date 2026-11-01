@@ -9,7 +9,7 @@ class Point(complex):
     A point can be created by a pair of coordinate, or a complex number:
 
     ```pycon
-    >>> from manim import MathTable
+    >>> from manim import MathTable, Scene
     >>> from manim_euclid import Blueprint, render_manim_image
     >>> from euclid_geometry import Point
     >>> import manim as mn
@@ -18,19 +18,18 @@ class Point(complex):
     >>> pB = Point(0.5 + 1.5j)   # from a complex number
     >>> # define complex plan
     >>> grid = Blueprint.make_axis([0, 1.5], [0, 2.5])
-    >>> class PointConstructor(mn.Scene):
-    ...     def construct(self) -> None:
-    ...         bp = Blueprint(self, grid)
-    ...         self.add(grid)
-    ...         # Drawing
-    ...         dA = bp.draw_point(pA)
-    ...         dB = bp.draw_point(pB)
-    ...         # Labeling
-    ...         lA = mn.MathTex("A").next_to(dA, mn.UP)
-    ...         self.add(lA)
-    ...         lB = mn.MathTex("B").next_to(dB, mn.RIGHT)
-    ...         self.add(lB)
-    >>> img = render_manim_image(PointConstructor)
+    >>> def draw() -> Scene:
+    ...     bp = Blueprint(grid, add_grid=True)
+    ...     # Drawing
+    ...     dA = bp.draw_point(pA)
+    ...     dB = bp.draw_point(pB)
+    ...     # Labeling
+    ...     lA = mn.MathTex("A")
+    ...     bp.add_label(dA, lA)
+    ...     lB = mn.MathTex("B")
+    ...     bp.add_label(dB, lB, direction_deg=0)
+    ...     return bp.get_scene()
+    >>> img = render_manim_image(draw, "PointConstructor")
     >>> img.is_file()
     True
     >>>
@@ -45,23 +44,24 @@ class Point(complex):
         """A point can be created by given radius from origin and angle:
 
         ```pycon
-        >>> from euclid_geometry import Point
+        >>> from manim import Scene        >>> from euclid_geometry import Point
         >>> from manim_euclid import Blueprint, render_manim_image
         >>> import manim as mn
         >>> import math
+        >>> # Construct
         >>> distance = 2; angle = math.pi / 4
         >>> pA = Point.polar(distance,  angle)
         >>> pB = Point.polar(distance, -angle)
         >>> pC = Point.polar(distance, 0)
         >>> grid = Blueprint.make_axis([0, 2], [-1.5, 1.5])
-        >>> class PointPolar(mn.Scene):
-        ...     def construct(self) -> None:
-        ...         bp = Blueprint(self, grid)
-        ...         self.add(grid)
-        ...         dA = bp.draw_point(pA)
-        ...         dB = bp.draw_point(pB)
-        ...         dC = bp.draw_point(pC)
-        >>> img = render_manim_image(PointPolar)
+        >>> # draw
+        >>> def draw() -> Scene:
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     dA = bp.draw_point(pA)
+        ...     dB = bp.draw_point(pB)
+        ...     dC = bp.draw_point(pC)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointPolar")
         >>> img.is_file()
         True
         >>>
@@ -88,7 +88,7 @@ class Point(complex):
         """A point can be created by given radius from origin and angle:
 
         ```pycon
-        >>> from euclid_geometry import Point
+        >>> from manim import Scene        >>> from euclid_geometry import Point
         >>> from manim_euclid import Blueprint, render_manim_image
         >>> import manim as mn
         >>> import math
@@ -97,14 +97,13 @@ class Point(complex):
         >>> pB = Point.polar_deg(distance, -angle)
         >>> pC = Point.polar_deg(distance, 0)
         >>> grid = Blueprint.make_axis([0, 2], [-1.5, 1.5])
-        >>> class PointPolarDeg(mn.Scene):
-        ...     def construct(self) -> None:
-        ...         bp = Blueprint(self, grid)
-        ...         self.add(grid)
-        ...         dA = bp.draw_point(pA)
-        ...         dB = bp.draw_point(pB)
-        ...         dC = bp.draw_point(pC)
-        >>> img = render_manim_image(PointPolarDeg)
+        >>> def draw() -> Scene:
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     dA = bp.draw_point(pA)
+        ...     dB = bp.draw_point(pB)
+        ...     dC = bp.draw_point(pC)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointPolarDeg")
         >>> img.is_file()
         True
         >>>

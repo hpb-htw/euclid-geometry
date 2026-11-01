@@ -1,6 +1,8 @@
 import logging
-import re
+import numpy as np
+
 from pathlib import Path
+from typing import Callable
 
 from manim import *
 
@@ -10,24 +12,21 @@ from .style import STYLE, merge
 class Blueprint:
     """helper class to generate MObject in conjunction with a NumberPlane"""
 
-    def __init__(self, scene: Scene, grid:ComplexPlane):
+    def __init__(self, grid:ComplexPlane, add_grid=False):
         """Create a Blueprint in a Scene
 
         Usage:
         ```python
         >>> from manim_euclid import Blueprint
         >>> import manim as mn
-        >>>
-        >>> x_range = [2, 4]; y_range = [3, 5]
-        >>> grid = Blueprint.make_axis(x_range, y_range)
-        >>>
-        >>> class BlueprintConstructor(Scene):
-        ...     def construct(self) -> None:
-        ...         bp = Blueprint(self, grid)
-        ...         bp.draw_point( 2+3j )
-        ...         bp.draw_point( 4+5j )
-        ...         self.add(grid.get_axes())
-        >>> img = render_manim_image(BlueprintConstructor)
+        >>> def draw():
+        ...     x_range = [2, 4]; y_range = [3, 5]
+        ...     grid = Blueprint.make_axis(x_range, y_range)
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     dA = bp.draw_point( 2+3j )
+        ...     dB = bp.draw_point( 4+5j )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintConstructor")
         >>> img.is_file()
         True
         >>>
@@ -40,9 +39,11 @@ class Blueprint:
         scene
         grid
         """
-        self.scene = scene
-        scene.camera.background_color = STYLE.scene.background_color
+        self.scene = Scene()
+        self.scene.camera.background_color = STYLE.scene.background_color
         self.grid = grid
+        if add_grid:
+            self.scene.add(grid)
         pass
 
     def draw_point(self, p:complex, **kwargs)-> Dot:
@@ -67,6 +68,53 @@ class Blueprint:
         self.scene.add(dot)
         return dot
 
+    def add_label(self, dot, label:Text|MathTex, radius=0.5, direction_deg=45):
+        """add a label next to a dot.
+
+
+        Parameters
+        ----------
+        dot
+            a Manim Dot
+        label
+            a Manim Label
+        radius
+            distance from center of the dot to the label.
+            A Unit-Length is according to Manim as same as the Unit-Length of Complex Plane.
+        direction_deg
+            direction vector for the angle (0° = +x, 90° = +y, counterclockwise)
+
+        Returns
+        -------
+        the label
+        """
+        offset = radius * np.array([np.cos(np.deg2rad(direction_deg)),
+                                np.sin(np.deg2rad(direction_deg)),
+                                0])
+        label.move_to(dot.get_center() + offset)
+        self.scene.add(label)
+        return label
+
+    def add_tex_label(self, dot, tex:str, radius=0.5, direction_deg=45, **text_kw):
+        label = MathTex(tex, **text_kw)
+        return self.add_label(dot, label, radius, direction_deg)
+
+    def add_text_label(self, dot, text:str, radius=0.5, direction_deg=45, **text_kw):
+        label = Text(text, **text_kw)
+        return self.add_label(dot, label, radius, direction_deg)
+
+
+
+
+    def get_scene(self):
+        """
+
+        Returns
+        -------
+        Scene:
+            the ready-to-render scence
+        """
+        return self.scene
 
 
     @staticmethod
@@ -74,11 +122,11 @@ class Blueprint:
         """Usage:
 
         ```python
-        >>> class MakeAxis(Scene):
-        ...     def construct(self) -> None:
-        ...         grid = Blueprint.make_axis([2,4], [3,5])
-        ...         self.add(grid)
-        >>> img = render_manim_image(MakeAxis)
+        >>> def construct() -> Scene:
+        ...     grid = Blueprint.make_axis([2,4], [3,5])
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(construct, "MakeAxis")
         >>> img.is_file()
         True
         >>>
@@ -117,15 +165,15 @@ class Blueprint:
             grid.add_coordinates()
         return grid
 
-
-
     pass
 
 
 
 
-def render_manim_image(scene_cls, log_level=logging.WARNING)-> Path:
-    r"""Rendern a Manim-Scene to image
+def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:
+    r"""Rendern a Manim-Scene to image.
+    This function can only apply Manim configuration in the scene,
+    which is newly created in `scence_fn`.
 
     ```python
     >>> from manim_euclid import render_manim_image, STYLE, Style, styling
@@ -144,7 +192,7 @@ def render_manim_image(scene_cls, log_level=logging.WARNING)-> Path:
     >>> customized_style = Style()
     >>> customized_style.scene.background_color = "#7bffff"
     >>> with styling(customized_style):
-    ...     img = render_manim_image(SquareToCircle)
+    ...     img = render_manim_image(lambda : SquareToCircle(), "SquareToCircle")
     >>> img.is_file()
     True
     >>>
@@ -152,8 +200,8 @@ def render_manim_image(scene_cls, log_level=logging.WARNING)-> Path:
 
     Parameters
     ----------
-    scene_cls:
-        a Manim Scene Class
+    scene_fn:
+        a function, which return a Manim Scene
 
     log_level:
         Log level for Manim
@@ -171,21 +219,16 @@ def render_manim_image(scene_cls, log_level=logging.WARNING)-> Path:
         "format": "png",
         "use_opengl_renderer": False,
         "progress_bar": "none",  # or "none" to disable progress bar
+        "output_file": output_file
     }
     manim_logger = logging.getLogger("manim")
     manim_log_level = manim_logger.getEffectiveLevel()
-    pattern = re.compile(r"_ManimCE_v\d+(?:\.\d+)*")
     try:
         manim_logger.setLevel(log_level)
         with tempconfig(manim_config):
-            scene = scene_cls()
+            scene = scene_fn()
             scene.render()
-        image_with_manim_version = scene.renderer.file_writer.image_file_path
-        image  = image_with_manim_version.rename(
-            image_with_manim_version.with_name(
-                pattern.sub("", image_with_manim_version.name))
-        )
-        return image
+        return scene.renderer.file_writer.image_file_path
     finally:
         manim_logger.setLevel(manim_log_level)
 
