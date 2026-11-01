@@ -133,6 +133,12 @@ class AxisStyle(_FromDict):
     )
     include_ticks: bool = True
 
+@dataclass()
+class GridStyle(_FromDict):
+    stroke_width: float = 1
+    stroke_color: mm.ManimColor = mm.TEAL # DEBUG!
+    pass
+
 
 #@dataclass(frozen=True)
 @dataclass()
@@ -148,6 +154,7 @@ class Style(_FromDict):
     cline: ClineStyle = field(default_factory=ClineStyle)
     label: LabelStyle = field(default_factory=LabelStyle)
     axis: AxisStyle = field(default_factory=AxisStyle)
+    grid: GridStyle = field(default_factory=GridStyle)
     background_line_style: BackgroundLineStyle = field(default_factory=BackgroundLineStyle)
 
 

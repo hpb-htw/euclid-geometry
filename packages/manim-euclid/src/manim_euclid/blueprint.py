@@ -1,4 +1,6 @@
 import logging
+import math
+
 import numpy as np
 
 from pathlib import Path
@@ -12,7 +14,8 @@ from .style import STYLE, merge
 class Blueprint:
     """helper class to generate MObject in conjunction with a NumberPlane"""
 
-    def __init__(self, grid:ComplexPlane, add_grid=False):
+    def __init__(self, grid:tuple[ComplexPlane, VGroup],
+                 add_grid=False, add_coordinates=True):
         """Create a Blueprint in a Scene
 
         Usage:
@@ -21,14 +24,15 @@ class Blueprint:
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [1, 4]; y_range = [3, 5]
-        ...     grid = Blueprint.make_axis(x_range, y_range, add_coordinates=True)
+        ...     grid = Blueprint.make_axis(x_range, y_range)
         ...     bp = Blueprint(grid, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     dB = bp.draw_point( 4+5j )
+        ...     # debug
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "BlueprintConstructor")
         >>> img.is_file()
-        True
+        TRUE
         >>>
         ```
 
@@ -41,9 +45,16 @@ class Blueprint:
         """
         self.scene = Scene()
         self.scene.camera.background_color = STYLE.scene.background_color
-        self.grid = grid
+        self.complex_plane = grid[0]
+        self.grid = grid[1]
         if add_grid:
-            self.scene.add(grid)
+            #self.scene.add(grid.get_axes()) # add only axes of plane
+            self.scene.add(self.grid)
+        if add_coordinates:
+            self.scene.add(self.complex_plane.get_coordinate_labels()) # add only axes of plane
+            ticks = VGroup(self.complex_plane.x_axis.ticks, self.complex_plane.y_axis.ticks)
+            self.scene.add(ticks)
+
         pass
 
     def draw_point(self, p:complex, **kwargs)-> Dot:
@@ -64,7 +75,7 @@ class Blueprint:
         """
         style = STYLE.dot
         dot_config = merge(style, kwargs).to_dict()
-        dot = Dot(self.grid.n2p(p), **dot_config)
+        dot = Dot(self.complex_plane.n2p(p), **dot_config)
         self.scene.add(dot)
         return dot
 
@@ -154,7 +165,7 @@ class Blueprint:
 
     @staticmethod
     def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y = None,
-                  length_ratio=1, add_coordinates=False, tips=False) -> ComplexPlane:
+                  length_ratio=1) -> (ComplexPlane,VGroup):
         """Usage:
 
         ```python
@@ -190,19 +201,56 @@ class Blueprint:
         y_length = y_range[1] - y_range[0]
         _x_range = [*x_range]
         _y_range = [*y_range]
-        grid = ComplexPlane(
+        complex_plane = ComplexPlane(
             x_range=[*x_range, 1], x_length=x_length * length_ratio,
             y_range=[*y_range, 1], y_length=y_length * length_ratio,
             x_axis_config=STYLE.axis,
             y_axis_config=STYLE.axis,
-            tips=tips
+            tips=False
         )
-        if add_coordinates:
-            grid.add_coordinates()
-        return grid
+        complex_plane.add_coordinates()
+        grid = integer_grid(complex_plane, extend, extend_x, extend_y)
+        return (complex_plane, grid)
 
     pass
 
+
+
+
+
+def integer_grid(plane, extend=.5, extend_x=None, extend_y=None,
+                 include_start=True, include_end=True, **line_style):
+    """Grid lines at the integers inside the plane's ranges.
+
+    extend:   how far the lines stick out beyond the range (plane units)
+    extend_x: extension of the horizontal lines (defaults to extend)
+    extend_y: extension of the vertical lines (defaults to extend)
+    """
+    extend_x = extend if extend_x is None else extend_x
+    extend_y = extend if extend_y is None else extend_y
+
+    x0, x1 = plane.x_range[0], plane.x_range[1]
+    y0, y1 = plane.y_range[0], plane.y_range[1]
+
+    def integers(a, b):
+        lo, hi = math.ceil(a), math.floor(b)
+        if not include_start and lo == a:
+            lo += 1
+        if not include_end and hi == b:
+            hi -= 1
+        return range(lo, hi + 1)
+
+    style = STYLE.grid
+    grid_style = merge(style, line_style).to_dict()
+
+    grid = VGroup()
+    for x in integers(x0, x1):                      # vertical lines
+        grid.add(Line(plane.c2p(x, y0 - extend_y),
+                      plane.c2p(x, y1 + extend_y), **grid_style))
+    for y in integers(y0, y1):                      # horizontal lines
+        grid.add(Line(plane.c2p(x0 - extend_x, y),
+                      plane.c2p(x1 + extend_x, y), **grid_style))
+    return grid
 
 
 
