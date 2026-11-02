@@ -15,8 +15,10 @@ class Blueprint:
     """helper class to generate MObject in conjunction with a NumberPlane"""
 
     def __init__(self, grid:tuple[ComplexPlane, VGroup],
-                 add_grid=False, add_coordinates=True):
+                 add_grid=True, add_coordinates=True):
         """Create a Blueprint in a Scene
+
+        ![Blueprint Constructor](../zzz-media/images/BlueprintConstructor.png )
 
         Usage:
         ```python
@@ -36,7 +38,7 @@ class Blueprint:
         >>>
         ```
 
-        ![Blueprint Constructor](../zzz-media/images/BlueprintConstructor.png )
+
 
         Parameters
         ----------
@@ -77,6 +79,40 @@ class Blueprint:
         dot = Dot(self.complex_plane.n2p(p), **dot_config)
         self.scene.add(dot)
         return dot
+
+    def draw_points(self, *points:list[complex], **kwargs ):
+        """
+        Draw a list of points:
+
+        ![Blueprint Draw Points](../zzz-media/images/BlueprintDrawPoints.png )
+
+        ```pycon
+        >>> import cmath
+        >>> def draw():
+        ...     x_range = [0, 3]; y_range = [0, 3]
+        ...     grid = Blueprint.make_axis(x_range, y_range)
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     l = 3
+        ...     a = 0 + 0j; b = cmath.rect(l, cmath.pi/3); c = l + 0j
+        ...     p = bp.draw_points(a, b, c)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintDrawPoints")
+        >>> img.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        points
+        kwargs
+
+        Returns
+        -------
+
+        """
+        dots = [self.draw_point(d, **kwargs) for d in points]
+        return dots
 
     def add_label(self, dot, label:Text|MathTex, radius=0.5, direction_deg=45):
         """add a label next to a dot.
@@ -150,7 +186,67 @@ class Blueprint:
         label = Text(text, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
+    def draw_polygon(self, *points:list[complex], **kwargs):
+        """
 
+        ![Blueprint Draw Points](../zzz-media/images/BlueprintDrawPolygon.png )
+
+        Usage:
+
+        ```pycon
+        >>> import cmath
+        >>> def draw():
+        ...     x_range = [0, 3]; y_range = [0, 3]
+        ...     grid = Blueprint.make_axis(x_range, y_range)
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     l = 3
+        ...     a = 0 + 0j; b = cmath.rect(l, cmath.pi/3); c = l + 0j
+        ...     p = bp.draw_polygon(a, b, c)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintDrawPolygon")
+        >>> img.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        points
+            polygon corners
+
+        kwargs
+            optical setting, forward to parent
+
+        Returns
+        -------
+        Polygon
+            Manim Polygon
+        """
+        dots = [ self.complex_plane.n2p(p) for p in points]
+        polygon = Polygon(*dots, **kwargs)
+        self.scene.add(polygon)
+        return polygon
+
+    def draw_line(self, pA:complex, pB:complex, k=0.2, **kwargs):
+        ab = pB - pA
+        pC = pB + k*ab
+        pD = pA - k*ab
+        dC = self.complex_plane.n2p(pC)
+        dD = self.complex_plane.n2p(pD)
+        style = STYLE.cline
+        line_style = merge(style, kwargs).to_dict()
+        line = Line(dC, dD, **line_style)
+        self.scene.add(line)
+        return line
+
+    def draw_segment(self, pA:complex, pB:complex, **kwargs):
+        dC = self.complex_plane.n2p(pA)
+        dD = self.complex_plane.n2p(pB)
+        style = STYLE.cline
+        line_style = merge(style, kwargs).to_dict()
+        line = Line(dC, dD, **line_style)
+        self.scene.add(line)
+        return line
 
 
     def get_scene(self):

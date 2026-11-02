@@ -12,3 +12,5 @@ Example:
 ```
 """
 
+EPSILON: Final[float] = 10e-9
+"""Absolute numeric tolerance"""
