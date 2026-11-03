@@ -163,10 +163,23 @@ class _StyleProxy:
 
 
 STYLE: Final[Style] = _StyleProxy()  # type: ignore[assignment]
+"""saves default style for each type of geometry
+"""
 
+def merge(base: Any, overrides: Mapping[str, Any]) -> "Dataclass":
+    """Returns a copy of dataclass `base` with `overrides` deep-merged in.
+    Parameters
+    ----------
+    base:
+        the base object with default options
+    overrides:
+        the object with customized options
 
-def merge(base: Any, overrides: Mapping[str, Any]) -> Any:
-    """Return a copy of dataclass `base` with `overrides` deep-merged in."""
+    Returns
+    -------
+    Dataclass:
+        a new object, whose default options are replaced by customized options, if they are given.
+    """
     hints = get_type_hints(type(base))
     names = {f.name for f in fields(base)}
     changes: dict[str, Any] = {}

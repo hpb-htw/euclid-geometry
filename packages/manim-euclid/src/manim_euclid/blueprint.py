@@ -114,7 +114,7 @@ class Blueprint:
         dots = [self.draw_point(d, **kwargs) for d in points]
         return dots
 
-    def add_label(self, dot, label:Text|MathTex, radius=0.5, direction_deg=45):
+    def add_label(self, dot:Dot, label:Text|MathTex, radius=0.5, direction_deg=45):
         """add a label next to a dot.
 
 
@@ -141,7 +141,7 @@ class Blueprint:
         self.scene.add(label)
         return label
 
-    def add_tex_label(self, dot, tex:str, radius=0.5, direction_deg=45, **kwargs)-> MathTex:
+    def add_tex_label(self, dot:Dot, tex:str, radius=0.5, direction_deg=45, **kwargs)-> MathTex:
         r"""
         Usage:
         ```python
@@ -180,11 +180,21 @@ class Blueprint:
         label = MathTex(tex, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
-    def add_text_label(self, dot, text:str, radius=0.5, direction_deg=45, **kwargs)-> Text:
+    def add_text_label(self, dot:Dot, text:str, radius=0.5, direction_deg=45, **kwargs)-> Text:
         style = STYLE.label
         label_config = merge(style, kwargs).to_dict()
         label = Text(text, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
+
+    def draw_labeled_points(self, *points_with_label:list[tuple[complex,str]], radius=0.5, direction_deg=45, **kwargs) \
+            -> list[tuple[Dot,MathTex]]:
+        labeled_dots = []
+        for p,l in points_with_label:
+            dot = self.draw_point(p)
+            tex = self.add_tex_label(dot, l, radius, direction_deg, **kwargs)
+            labeled_dots.append( (dot,tex) )
+        return labeled_dots
+
 
     def draw_polygon(self, *points:list[complex], **kwargs):
         """
@@ -227,7 +237,25 @@ class Blueprint:
         self.scene.add(polygon)
         return polygon
 
-    def draw_line(self, pA:complex, pB:complex, k=0.2, **kwargs):
+    def draw_line(self, pA:complex, pB:complex, k:float=0.2, **kwargs)-> Line:
+        """
+        Draws a line through pA and pB with extend to both end of k*length
+        Parameters
+        ----------
+        pA:
+            First Point
+        pB:
+            Second Point
+        k:
+            extend factor
+        kwargs:
+            forward to Constructor of Line
+
+        Returns
+        -------
+        Line:
+            Manim Line
+        """
         ab = pB - pA
         pC = pB + k*ab
         pD = pA - k*ab
@@ -239,7 +267,24 @@ class Blueprint:
         self.scene.add(line)
         return line
 
-    def draw_segment(self, pA:complex, pB:complex, **kwargs):
+    def draw_segment(self, pA:complex, pB:complex, **kwargs)-> Line:
+        """
+        Draws a segment from pA to pB.
+
+        Parameters
+        ----------
+        pA:
+            First Point
+        pB:
+            Second Point
+        kwargs:
+            Forwards to Line constructor
+
+        Returns
+        -------
+        Line:
+            Manim Line
+        """
         dC = self.complex_plane.n2p(pA)
         dD = self.complex_plane.n2p(pB)
         style = STYLE.cline
@@ -283,6 +328,12 @@ class Blueprint:
             Range of x-Axis, [minimum, maximum]
         y_range:
             Range of y-Axis, [minimum, maximum]
+        extend
+            extend in both x and y direction
+        extend_x
+            extend in x direction
+        extend_y
+            extend in y drection
         length_ratio:
             Ration of x:y, default 1
         add_coordinates:
@@ -393,6 +444,9 @@ def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WAR
     ----------
     scene_fn:
         a function, which return a Manim Scene
+
+    output_file:
+        path to the result image
 
     log_level:
         Log level for Manim

@@ -19,9 +19,9 @@ class Point(complex):
     >>> from manim_euclid import Blueprint, render_manim_image
     >>> from euclid_geometry import Point
     >>> import manim as mn
-    >>> # create a point
+    >>> # create points
     >>> pA = Point(1, 2)         # created from a pair of coordinates
-    >>> pB = Point(0.5 + 1.5j)   # from a complex number
+    >>> pB = Point(1.5 + 1.5j)   # from a complex number
     >>> # define complex plan
     >>> grid = Blueprint.make_axis([0, 1.5], [0, 2.5])
     >>> def draw() -> Scene:
@@ -30,10 +30,8 @@ class Point(complex):
     ...     dA = bp.draw_point(pA)
     ...     dB = bp.draw_point(pB)
     ...     # Labeling
-    ...     lA = mn.MathTex("A")
-    ...     bp.add_label(dA, lA)
-    ...     lB = mn.MathTex("B")
-    ...     bp.add_label(dB, lB, direction_deg=0)
+    ...     bp.add_tex_label(dA, "A", radius=0.5)
+    ...     bp.add_tex_label(dB, "B", direction_deg=0, radius=0.25)
     ...     return bp.get_scene()
     >>> img = render_manim_image(draw, "PointConstructor")
     >>> img.is_file()
@@ -294,6 +292,7 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
+        >>> import manim as mn
         >>> from manim_euclid import Blueprint, render_manim_image
         >>> # Construction
         >>> pA = Point(0, 0); pB = Point(4, 3); pC = Point(1, 5)
@@ -302,10 +301,11 @@ class Point(complex):
         >>> # draw
         >>> def draw():
         ...     grid = Blueprint.make_axis([0, 4], [0, 5])
-        ...     bp = Blueprint(grid)
+        ...     bp = Blueprint(grid, add_coordinates=False)
         ...     bp.draw_line(pA, pB); bp.draw_line(pB, pC)
-        ...     bp.draw_segment(pA, pB, stroke_color="#000000")
-        ...     bp.draw_points(pA, pB, pC, pU, pN)
+        ...     bp.draw_segment(pA, pB, stroke_color=mn.RED_E)
+        ...     points_with_label = [(pA, "A"), (pB,"B"), (pC,"C"), (pN,"N"), (pU,"U")]
+        ...     bp.draw_labeled_points(*points_with_label, direction_deg=-90, radius=0.25)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "PointNormalize")
         >>> img.is_file()
