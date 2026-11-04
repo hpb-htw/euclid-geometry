@@ -1,3 +1,4 @@
+import sys
 from typing import Final
 
 DIGITS: Final = 3
@@ -12,5 +13,8 @@ Example:
 ```
 """
 
-EPSILON: Final[float] = 10e-9
+EPSILON: Final[float] = sys.float_info.epsilon
 """Absolute numeric tolerance"""
+
+
+

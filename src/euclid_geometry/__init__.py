@@ -6,16 +6,17 @@ from .aux import DIGITS
 # Geometry
 from .point import Point
 
-# maths
+# Algebra
 from . import mathtools
+from .list_point import ListPoint
 
 __all__ = [
     # Geometry core
     "Point",
     # Algebra
-    "Vector", "Matrix"
+    "Vector", "Matrix", "ListPoint",
     # Tools
-    "mathtools"
+    "mathtools",
     # auxiliary
     "DIGITS"
 ]

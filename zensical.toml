@@ -11,13 +11,14 @@ site_name = "Documentation"
 # edit_uri = "edit/main/docs/"
 
 nav = [
-  { "Quickstart" = "index.md" },
+  { "Quickstart" = "get-started.md" },
   {"Geometry core" = [
       { "Point" = "1_geometry-core/11_point.md" }
   ]},
   { "Algebra tools" = [
-      {"Vector"="2_algebra-tools/01_vector.md"},
-      {"Matrix"="2_algebra-tools/02_matrix.md"}
+      {"Vector"    = "2_algebra-tools/01_vector.md"},
+      {"Matrix"    = "2_algebra-tools/02_matrix.md"},
+      {"ListPoint" = "2_algebra-tools/04_list_point.md"},
   ]},
   { "Manim Euclid" = [
       {"Blueprint" = "3_manim-euclid/1_blueprint.md"},

@@ -2,6 +2,6 @@
 icon: lucide/rocket
 --- -->
 
-# Get started
+# Quickstart
 
 (TODO)

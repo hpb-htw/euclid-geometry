@@ -186,17 +186,17 @@ class Blueprint:
         label = Text(text, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
-    def draw_labeled_points(self, *points_with_label:list[tuple[complex,str]], radius=0.5, direction_deg=45, **kwargs) \
+    def draw_labeled_points(self, *points_with_label:tuple[complex,str], radius=0.5, direction_deg=45, **kwargs) \
             -> list[tuple[Dot,MathTex]]:
         labeled_dots = []
         for p,l in points_with_label:
-            dot = self.draw_point(p)
+            dot = self.draw_point(p, **kwargs)
             tex = self.add_tex_label(dot, l, radius, direction_deg, **kwargs)
             labeled_dots.append( (dot,tex) )
         return labeled_dots
 
 
-    def draw_polygon(self, *points:list[complex], **kwargs):
+    def draw_polygon(self, *points:complex, **kwargs):
         """
 
         ![Blueprint Draw Points](../zzz-media/images/BlueprintDrawPolygon.png )
@@ -239,7 +239,8 @@ class Blueprint:
 
     def draw_line(self, pA:complex, pB:complex, k:float=0.2, **kwargs)-> Line:
         """
-        Draws a line through pA and pB with extend to both end of k*length
+        Draws a line through pA and pB with extend to both end of k times the length of segment (pA,pB).
+
         Parameters
         ----------
         pA:
@@ -254,7 +255,7 @@ class Blueprint:
         Returns
         -------
         Line:
-            Manim Line
+            Manim Line include the extended length
         """
         ab = pB - pA
         pC = pB + k*ab
@@ -292,6 +293,24 @@ class Blueprint:
         line = Line(dC, dD, **line_style)
         self.scene.add(line)
         return line
+
+    def draw_segments(self, *segments:list[tuple[complex,complex]], **kwargs)-> list[Line]:
+        """
+
+        Parameters
+        ----------
+        segments:
+            Segments to be drawn
+
+        kwargs:
+            forward to line Constructor
+
+        Returns
+        -------
+        [Line]:
+            list of Manim Line
+        """
+        return [ self.draw_segment(s[0], s[1], **kwargs) for s in segments ]
 
 
     def get_scene(self):
@@ -336,10 +355,7 @@ class Blueprint:
             extend in y drection
         length_ratio:
             Ration of x:y, default 1
-        add_coordinates:
-            also add coodinates to the plan?
-        tips:
-            show tips?
+
 
         Returns
         -------

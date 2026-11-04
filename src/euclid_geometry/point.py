@@ -1,10 +1,18 @@
 import cmath
 import math
 from numbers import Number
+from typing import Any, Protocol
 
 from .aux import DIGITS, EPSILON
 from .matrix import Matrix
 
+
+class PointSequence(Protocol):
+    """Each geometry type should implement this protocol.
+    """
+    def __init__(self, base: "Point|PointSequence"): ...
+    def __getitem__(self, index: int) -> "Point": ...
+    def __len__(self) -> int: ...
 
 class Point(complex):
 
@@ -331,37 +339,331 @@ class Point(complex):
             raise PointError(Point.normalize_from, f"the two points are identical")
         return Point(u.re/d, u.im/d) + p
 
-    def orthogonal(self, d:float|int=1)-> "Point":
-        if d == 1:
+    def orthogonal(self, d:float|int=None)-> "Point":
+        """
+        [tkz-elements:11.3.7]
+        Let 𝑂 be the origin of the plane, and let 𝐴 be a point distinct from 𝑂.
+        This method constructs a new point 𝐵 such that the vectors ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐵 and ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐴 are orthogonal:
+
+        ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐵 ⟂ ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐴
+
+        By default, the point 𝐵 is chosen so that |𝑂𝐵| = |𝑂𝐴|.
+        If the optional argument d is provided, then the point is constructed so that |𝑂𝐵| = 𝑑.
+
+        ![Point Orthogonal](../zzz-media/images/PointOrthogonal.png)
+
+        Usage:
+
+        ```pycon
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from euclid_geometry import Point
+        >>> pA = Point(3, 1)
+        >>> pB = pA.orthogonal(1)
+        >>> pO = Point(0, 0)
+        >>> pC = pA.orthogonal()
+        >>> # drawing
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
+        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     bp.draw_segments(*[
+        ...           (pO, pC), (pO, pA)
+        ...           ])
+        ...     bp.draw_labeled_points(*[
+        ...           (pA, "A"), (pB, "B"), (pO, "O"), (pC, "C")
+        ...           ])
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointOrthogonal")
+        >>> img.is_file()
+        True
+        >>> img.name
+        'PointOrthogonal.png'
+        >>>
+        ```
+
+        Parameters
+        ----------
+        d
+
+        Returns
+        -------
+        Point:
+        """
+        if d is None:
             return Point(-self.im, self.re)
         if self.modulus < EPSILON:
             raise PointError(Point.orthogonal, "null vector, the direction is undefined")
         s = d/self.modulus
         return Point(-self.im * s, self.re * s)
 
-    def at(self, z:"Point")-> "Point":
-        return Point(self + z)
+    def at(self, pC: "Point")-> "Point":
+        """Given a point A, this method
+        creates a new Point B which is a translation of Point A along vector (O,C).
 
-    def shift_orthogonal_to(self, pt:"Point", d:float)-> "Point":
-        v = pt - self         # vector self -> pt
-        n = v.orthogonal(d)   # normalized v
-        return n.at(self)     # shift self
+        ![Point At easy](../zzz-media/images/PointAtEasy.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> pO = Point(0, 0)
+        >>> pA = Point(3, 2)
+        >>> pC = Point(0.25, 1)
+        >>> pB = pA.at(pC)
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
+        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     bp.draw_segments(*[(pO, pC), (pA,pB)])
+        ...     bp.draw_labeled_points(*[
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
+        ...     ])
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointAtEasy")
+        >>> img.is_file()
+        True
+        >>> img.name
+        'PointAtEasy.png'
+        >>>
+        ```
+        Example in [tkz-element:11.3.8]
+        ![Point At](../zzz-media/images/PointAt.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> # construct
+        >>> pO = Point(0, 0)
+        >>> pA = Point(3, 2)
+        >>> pB = pA.orthogonal(1); pC = pA + pB
+        >>> pT = pB.orthogonal(2)
+        >>> pD = pT.at(pC)
+        >>> # draw
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
+        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     bp.draw_segments(*[
+        ...         (pO, pA), (pA,pB), (pA,pC), (pC, pD), (pO,pB)
+        ...     ])
+        ...     bp.draw_labeled_points(*[
+        ...         (pO, "O"), (pA, "A"), (pB, "B"), (pC, "C"), (pT, "T"), (pD, "D")
+        ...     ], direction_deg=90)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointAt")
+        >>> img.is_file()
+        True
+        >>> img.name
+        'PointAt.png'
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pC
+
+        Returns
+        -------
+
+        """
+        return Point(self + pC)
+
+    def shift_orthogonal_to(self, pt:"Point", distance:float)-> "Point":
+        """ [tkz-elements:11.3.10]
+        This method returns the point obtained by shifting the current point A
+        in the direction orthogonal to the line (AB), at a signed distance dist.
+        A positive distance corresponds to a rotation of the vector 𝐴𝐵 ⃗⃗⃗⃗⃗⃗⃗⃗  by +90°
+        around the point A, while a negative distance corresponds to −90°.
+
+        ![Point ShiftOrthogonalEasy](../zzz-media/images/PointShiftOrthogonalEasy.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> # construction
+        >>> pA = Point(3, 2); pAp = Point(1, 1)
+        >>> pB = pA.shift_orthogonal_to(pAp, 1.5)
+        >>> pD = pA.shift_orthogonal_to(pAp, -1.5)
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 4], [0, 3])
+        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     bp.draw_segments(*[(pA, pAp), (pA,pB), (pA,pD)])
+        ...     bp.draw_labeled_points(*[(pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-")])
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointShiftOrthogonalEasy")
+        >>> img.is_file()
+        True
+        >>> img.name
+        'PointShiftOrthogonalEasy.png'
+        >>>
+        ```
+
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> # construction
+        >>> pA = Point(3, 2); pa = Point(3, 3)
+        >>> pB = Point(7, 3); pb = Point(7, 4)
+        >>> ## IGNORE for now! cA = Circle(pA, pa); cB = Circle(pB, pB)
+        >>> ## IGNORE for now! tA = pA.shift_orthogonal_to(pB,  cA.radius)
+        >>> ## IGNORE for now! tB = pB.shift_orthogonal_to(pA, -cA.radius)
+        ```
+
+        """
+        v = pt - self                # vector self -> pt
+        n = v.orthogonal(distance)   # normalized v
+        return n.at(self)            # shift self
 
     def shift_collinear_to(self, pt:"Point", d:float)-> "Point":
+        """[tkz-element:11.3.11]
+        returns the point obtained by shifting the current point A in the
+        same direction that line (AB), at a signed distance dist.
+
+        ![Point Shift Collinear To](../zzz-media/images/PointShiftCollinearTo.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> # Construction
+        >>> pA = Point(3, 2); pC = Point(-1, 1)
+        >>> pB = pA.shift_collinear_to(pC, 1.5)
+        >>> # draw
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 3], [0, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_segments(*[(pA, pB), (pA, pC)])
+        ...     bp.draw_labeled_points(*[
+        ...         (pA, "A"), (pB, "B"), (pC, "C")
+        ...     ])
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointShiftCollinearTo")
+        >>> img.is_file()
+        True
+        >>> img.name
+        'PointShiftCollinearTo.png'
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pt:
+            Point to be shifted
+        d:
+            distance
+
+        Returns
+        -------
+        Point:
+            a new point
+        """
         v = (pt - self).normalize()
         return self + v*d
 
-    def __sub__(self, other)-> "Point":
-        result = super().__sub__(other)
+    def rotate(self, an:float, object:"Point|PointSequence"):
+        """
+        rotates a point around this point about the given angle (Radians).
+
+        ![Point Rotate](../zzz-media/images/PointRotate.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, ListPoint
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> pX = Point(-1, -2)
+        >>> others = ListPoint(
+        ...     Point(0, 0), Point(1, 0), Point(1, 1), Point(0, 1)
+        ... )
+        >>> rotated_points = pX.rotate(math.pi/4, others)
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-3,2], [-2, 3])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     labels = ["A", "B", "C", "D"]
+        ...     bp.draw_labeled_points(*list(zip(others, labels)))
+        ...     r_label = [f"{p}'" for p in labels]
+        ...     bp.draw_labeled_points(*list(zip(rotated_points, r_label)), **{"fill_color": "#FF0000"})
+        ...     dX = bp.draw_point(pX); bp.add_tex_label(dX, "X")
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "PointRotate")
+        >>> img.exists()
+        TRUE
+        >>>
+        ```
+
+
+        Parameters
+        ----------
+        an:
+            signed rotate angle in radians
+
+        object:
+            object to be roated
+
+        Returns
+        -------
+        Object:
+            same type as type of object
+        """
+        if isinstance(object, Point):
+            return _rotate_point(self, an, object)
+        else:
+            rotated_points = [_rotate_point(self, an, p) for p in object]
+            return type(object)(rotated_points)
+
+
+    def __add__(self, other)-> "Point":
+        """
+        Arithmetic Addition of two complex numbers
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> pA = Point(-1, 2); pB = Point(1, 3)
+        >>> pC = pA + pB
+        >>> pC.get() # pytest: +NUMBER
+        (0.0, 5.0)
+        >>> type(pC).__name__
+        'Point'
+        >>> pD = 1.5 + pA
+        >>> pD.get() # pytest: +NUMBER
+        (0.5, 2.0)
+        >>> type(pD).__name__
+        'Point'
+        >>>
+        ```
+
+        """
+        result = complex.__add__(self, other)
         if result is NotImplemented:
             return NotImplemented
-        return type(self)(result)
+        return Point(result)
+
+    def __radd__(self, other)-> "Point":
+        result = complex.__radd__(self, other)
+        if result is NotImplemented:
+            return NotImplemented
+        return Point(result)
+
+
+    def __sub__(self, other)-> "Point":
+        result = complex.__sub__(self, other)
+        if result is NotImplemented:
+            return NotImplemented
+        return Point(result)
 
     def __rsub__(self, other)-> "Point":
-        result = super().__rsub__(other)
+        result = complex.__rsub__(self, other)
         if result is NotImplemented:
             return NotImplemented
-        return type(self)(result)
+        return Point(result)
+
+    def __mul__(self, other)-> "Point":
+        result = complex.__mul__(self, other)
+        if result is NotImplemented:
+            return NotImplemented
+        return Point(result)
+
+    def __rmul__(self, other)-> "Point":
+        result = complex.__rmul__(self, other)
+        if result is NotImplemented:
+            return NotImplemented
+        return Point(result)
+
 
     def __neg__(self)-> "Point":
         return type(self)(super().__neg__())
@@ -418,3 +720,8 @@ class PointError(ValueError):
     def __str__(self):
         name = getattr(self.method, "__qualname__", str(self.method))
         return f"{name}: {super().__str__()}"
+
+
+def _rotate_point(center:Point, a:float, pt:Point)-> "Point":
+    r = Point(math.cos(a), math.sin(a))
+    return r * (pt - center) + center
