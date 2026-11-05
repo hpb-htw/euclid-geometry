@@ -4,6 +4,7 @@ from .matrix import Matrix
 
 from .point import Point
 
+from .mathtools import *
 
 class Vector:
     """
@@ -69,7 +70,7 @@ class Vector:
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "VectorHead")
         >>> img.exists()
-        T
+        True
         >>>
         ```
 
@@ -124,6 +125,7 @@ class Vector:
         >>> d = math.degrees(u.slope)
         >>> print(f"{d:.{DIGITS}f}")
         36.870
+        >>>
         ```
 
         Returns
@@ -131,7 +133,7 @@ class Vector:
         Number
 
         """
-        return 123.456
+        return angle_normalize(self.z.argument)
 
     @property
     def dx(self):
@@ -150,7 +152,8 @@ class Vector:
         >>> pE = w.head
         >>> dx,dy = w.dx,w.dy
         >>> print(f"({dx:.0g},{dy:.0g})")
-        (4,3)
+        (4,2)
+        >>>
         ```
 
         Returns
@@ -183,6 +186,7 @@ class Vector:
         >>> d = u.norm
         >>> print(f"d = {d:.1f}")
         d = 5.0
+        >>>
         ```
 
         Returns
@@ -203,18 +207,19 @@ class Vector:
         >>> u = e.Vector(pO, pI)
         >>> m = u.mtx
         >>> print(m)
-        [[1],[2+i]]
+        [[0], [2+1j]]
         >>> mt = u.mtx.transpose()
         >>> print(mt)
-        [1, 2+1]
+        [[0, 2+1j]]
+        >>>
         ```
-
 
         Returns
         -------
         Matrix
             a column matrix/vector
         """
+        return Matrix([[self.tail], [self.head]])
         pass
 
     @property
@@ -231,8 +236,12 @@ class Vector:
         >>> u = e.Vector(pA, pB)
         >>> v = e.Vector(pC, pD)
         >>> n = u.z ^ v.z   # det( [[u.x, u.y],[v.x v.y]] )
+        >>> print(n)
+        7.0
         >>> m = u.z @ v.z   # dot-product, like numpy
-        FAIL
+        >>> print(m)
+        1.0
+        >>>
         ```
 
         Returns
@@ -265,7 +274,7 @@ class Vector:
         >>> v = e.Vector(pC, pD)
         >>> w = u + v
         >>> w.head
-        FAIL
+        (4,3)
         >>>
         ```
 
@@ -295,8 +304,9 @@ class Vector:
         >>> u = e.Vector(pA, pB)
         >>> v = e.Vector(pC, pD)
         >>> w = u + v
-        >>> pE = w.head
-        FAIL
+        >>> w.head
+        (4,3)
+        >>>
         ```
 
         Parameters

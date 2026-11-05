@@ -1,3 +1,4 @@
+import math
 import sys
 from typing import Final
 
@@ -17,4 +18,54 @@ EPSILON: Final[float] = sys.float_info.epsilon
 """Absolute numeric tolerance"""
 
 
+TAU: Final[float] = 2*math.pi
 
+
+def format_complex(z, digits=DIGITS, tol=EPSILON):
+    r"""
+    Formats a complex number to a comon annotation
+
+    ```pycon
+    >>> import numpy as np
+    >>> format_complex(1 + 2j)
+    '1+2i'
+    >>> format_complex(complex(1, -1))
+    '1-i'
+    >>> format_complex(np.complex128(2 + 1j))
+    '2+i'
+    >>> format_complex(3.14159)
+    '3.14'
+    >>> format_complex(np.float64(2.5))
+    '2.5'
+    >>> format_complex(1e-140 + 0j)
+    '0'
+    >>>
+    ```
+
+    Parameters
+    ----------
+    z
+    digits
+    tol
+
+    Returns
+    -------
+
+    """
+    real = z.real
+    imag = z.imag
+
+    real_str = f"{real:.{digits}g}" if abs(real) >= tol else ""
+
+    if abs(imag) < tol:
+        return real_str or "0"
+
+    if abs(abs(imag) - 1) < tol:
+        imag_str = "i"
+    else:
+        imag_str = f"{abs(imag):.{digits}g}i"
+
+    if imag > 0:
+        return f"{real_str}+{imag_str}" if real_str else imag_str
+    else:
+        return f"{real_str}-{imag_str}" if real_str else f"-{imag_str}"
