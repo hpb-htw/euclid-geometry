@@ -581,7 +581,7 @@ class Point(complex):
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "PointRotate")
         >>> img.exists()
-        TRUE
+        True
         >>>
         ```
 
@@ -602,7 +602,7 @@ class Point(complex):
         if isinstance(object, Point):
             return _rotate_point(self, an, object)
         else:
-            rotated_points = [_rotate_point(self, an, p) for p in object]
+            rotated_points = [self.rotate(an, p) for p in object]
             return type(object)(rotated_points)
 
 
@@ -664,6 +664,17 @@ class Point(complex):
             return NotImplemented
         return Point(result)
 
+    def __truediv__(self, other)->"Point":
+        result = complex.__truediv__(self, other)
+        if result is NotImplemented:
+            return NotImplemented
+        return Point(result)
+
+    def __rtruediv__(self, other)-> "Point":
+        result = complex.__rtruediv__(self, other)
+        if result is NotImplemented:
+            return NotImplemented
+        return Point(result)
 
     def __neg__(self)-> "Point":
         return type(self)(super().__neg__())
@@ -710,6 +721,9 @@ class Point(complex):
         except TypeError:
             return NotImplemented
         return self.real * o.imag - self.imag * o.real
+
+    def __repr__(self):
+        return f"({self.re:.{DIGITS}g},{self.im:.{DIGITS}g})"
 
 
 class PointError(ValueError):

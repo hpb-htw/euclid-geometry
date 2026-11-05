@@ -184,11 +184,10 @@ class Vector:
         >>> u = e.Vector(pO, pI)
         >>> m = u.mtx
         >>> print(m)
-        1
-        2+i
+        [[1],[2+i]]
         >>> mt = u.mtx.transpose()
         >>> print(mt)
-        1, 2+1
+        [1, 2+1]
         ```
 
 
@@ -303,6 +302,13 @@ class Vector:
 
     # other methods and properties
     @property
-    def displacement(self):
+    def displacement(self)-> "Point":
+        """
+        returns a Point which has same coordinate with this vector.
+
+        Returns
+        -------
+
+        """
         return self._head - self._tail
     pass
