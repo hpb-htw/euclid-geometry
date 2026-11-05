@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, fields, is_dataclass, asdict, replace
 from typing import Any, Final, Self, get_type_hints, Iterator, Mapping
 
 import manim as mm
+from manim import ArrowVectorField, ArrowTriangleFilledTip
 
 
 class _FromDict:
@@ -60,10 +61,18 @@ class ClineStyle(_FromDict):
     stroke_color: mm.ManimColor = mm.TEAL_C
     stroke_width: float = 3
 
+@dataclass()
+class VectorStyle(_FromDict):
+    """STYLE for vector"""
+    fill_color: mm.ManimColor = mm.TEAL_C
+    stroke_color: mm.ManimColor = mm.TEAL_C
+    stroke_width: float = 3
+    tip: ArrowTriangleFilledTip = ArrowTriangleFilledTip()
+
 
 @dataclass()
 class LabelStyle(_FromDict):
-    font_size: int = 24
+    font_size: int = 36
     color: mm.ManimColor = mm.BLACK
     fill_color: mm.ManimColor = mm.BLACK
     stroke_color: mm.ManimColor = mm.BLACK
@@ -143,6 +152,7 @@ class Style(_FromDict):
     scene: SceneStyle = field(default_factory=SceneStyle)
     dot: DotStyle = field(default_factory=DotStyle)
     cline: ClineStyle = field(default_factory=ClineStyle)
+    vector: VectorStyle = field(default_factory=VectorStyle)
     label: LabelStyle = field(default_factory=LabelStyle)
     axis: AxisStyle = field(default_factory=AxisStyle)
     grid: GridStyle = field(default_factory=GridStyle)

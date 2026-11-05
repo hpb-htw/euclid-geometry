@@ -294,6 +294,130 @@ class Blueprint:
         self.scene.add(line)
         return line
 
+
+    def add_tex_label_to_line(self, line:Line, label:str,
+                              at=0.5, **label_kwargs):
+        label_position = Dot(line.get_start() + (line.get_end() - line.get_start()) * at)
+        return self.add_tex_label(label_position, label, **label_kwargs)
+
+
+    def draw_labeled_segment(self, pA:complex, pB:complex,
+                               label:str, at=0.5, **label_kwargs):
+        r"""
+        ![Blueprint Draw labeld segment](../zzz-media/images/BlueprintDrawLabeledSegment.png)
+
+        Usage:
+
+        ```pycon
+        >>> from manim_euclid import Blueprint,render_manim_image
+        >>> def draw():
+        ...     pA = 1 + 2j; pB = -3 + 2.5j
+        ...     grid = Blueprint.make_axis([-3,1], [0,3])
+        ...     bp = Blueprint(grid)
+        ...     bp.draw_labeled_segment(pA, pB, r"\vec{v}",
+        ...         at=0.25, direction_deg=90, radius=0.25)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintDrawLabeledSegment")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pA
+        pB
+        label
+        at
+        label_kwargs
+
+        Returns
+        -------
+
+        """
+        ab = self.draw_segment(pA,pB)
+        self.add_tex_label_to_line(ab, label,at=at,**label_kwargs)
+        return ab
+
+    def draw_vector(self, pA:complex, pB:complex, **vector_kwargs):
+        r"""
+
+        ![BlueprintDrawvector](../zzz-media/images/BlueprintDrawVector.png)
+
+        ```pycon
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> import manim as mn
+        >>> a = 1 + 3j; b = -1 + 4j
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1,1], [3, 4])
+        ...     bp = Blueprint(grid)
+        ...     bp.draw_vector(a, b, stroke_color=mn.RED_E)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintDrawVector")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pA
+        pB
+        vector_kwargs
+
+        Returns
+        -------
+
+        """
+        vector_style = STYLE.vector
+        vector_style = merge(vector_style, vector_kwargs).to_dict()
+        tip = vector_style["tip"]
+        tip.set_color( vector_style["stroke_color"] )
+        del vector_style["tip"]
+        ab = self.draw_segment(pA, pB, **vector_style)
+        ab.add_tip(tip=tip)
+        return ab
+
+
+    def draw_labeled_vector(self, pA:complex, pB:complex,
+                            label:str, at=0.5, **label_kwargs):
+        r"""
+
+        ![Draw labeled vector](../zzz-media/images/BlueprintDrawLabeledVector.png)
+
+        ```pycon
+        >>> from manim_euclid import Blueprint,render_manim_image
+        >>> def draw():
+        ...     pA = 1 + 2j; pB = -3 + 2.5j
+        ...     grid = Blueprint.make_axis([-3,1], [0,3])
+        ...     bp = Blueprint(grid)
+        ...     bp.draw_labeled_vector(pA, pB, r"\vec{v}",
+        ...         at=0.70, direction_deg=90, radius=0.25)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintDrawLabeledVector")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pA
+        pB
+        label
+        at
+        label_kwargs
+
+        Returns
+        -------
+
+        """
+        ab = self.draw_segment(pA,pB)
+        ab.add_tip( ArrowTriangleFilledTip() )
+        self.add_tex_label_to_line(ab, label, at=at, **label_kwargs)
+        return ab
+
+
     def draw_segments(self, *segments:list[tuple[complex,complex]], **kwargs)-> list[Line]:
         """
 
@@ -347,11 +471,11 @@ class Blueprint:
             Range of x-Axis, [minimum, maximum]
         y_range:
             Range of y-Axis, [minimum, maximum]
-        extend
+        extend:
             extend in both x and y direction
-        extend_x
+        extend_x:
             extend in x direction
-        extend_y
+        extend_y:
             extend in y drection
         length_ratio:
             Ration of x:y, default 1

@@ -19,7 +19,9 @@ class Vector:
         >>> import euclid_geometry as e
         >>> pA = e.Point(1, 2); pB = e.Point(3, 4.5)
         >>> v1 = e.Vector(pA, pB)
-        FAIL
+        >>> v1.dx, v1.dy
+        (2.0, 2.5)
+        >>>
         ```
 
         Parameters
@@ -38,20 +40,37 @@ class Vector:
 
     @property
     def head(self)-> Point:
-        """
+        r"""
         The head of the vector
 
+        ![Vector head](../zzz-media/images/VectorHead.png)
+
         ```python
-        >>> import euclid_geometry as e
-        >>> pO = e.Point(0, 0)
-        >>> pA = e.Point(0, 1)
-        >>> pB = e.Point(3, 4)
-        >>> pC = e.Point(1, 2)
-        >>> pD = e.Point(2, 1)
-        >>> u = e.Vector(pA, pB)
-        >>> v = e.Vector(pC, pD)
+        >>> from euclid_geometry import Point, Vector
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> import manim as mn
+        >>> pO = Point(0, 0)
+        >>> pA = Point(0, 1)
+        >>> pB = Point(3, 4)
+        >>> pC = Point(1, 2)
+        >>> pD = Point(2, 1)
+        >>> u = Vector(pA, pB)
+        >>> v = Vector(pC, pD)
         >>> w = u + v
-        >>> pE = w.head
+        >>> w.head, w.tail
+        ((4,3), (0,1))
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 3], [0, 4])
+        ...     bp = Blueprint(grid)
+        ...     bp.draw_labeled_vector(*u.get(), r"\vec{u}", direction_deg=0)
+        ...     bp.draw_labeled_vector(*v.get(), r"\vec{v}", direction_deg=-90)
+        ...     bp.draw_labeled_vector(*w.get(), r"\vec{w}", at=1)
+        ...     bp.draw_vector(pB, w.head, stroke_color=mn.RED)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "VectorHead")
+        >>> img.exists()
+        T
+        >>>
         ```
 
         Returns
@@ -222,6 +241,16 @@ class Vector:
         """
         return Point(self.displacement)
 
+    def get(self)-> "tuple[Point,Point]":
+        """
+
+        Returns
+        -------
+        tuple[Point,Point]:
+            tail,head of the vector
+        """
+        return self._tail, self._head
+
     def __add__(self, other:"Vector")-> "Vector":
         r""" Vector addition. This method does not modify `self` and `other`.
         Example:
@@ -235,8 +264,9 @@ class Vector:
         >>> u = e.Vector(pA, pB)
         >>> v = e.Vector(pC, pD)
         >>> w = u + v
-        >>> pE = w.head
+        >>> w.head
         FAIL
+        >>>
         ```
 
         Parameters

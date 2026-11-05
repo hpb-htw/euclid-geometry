@@ -18,3 +18,4 @@ site/
 /media/
 /docs/zzz-media/
 /packages/manim-euclid/htmlcov/
+/packages/manim-euclid/.coverage
