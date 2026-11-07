@@ -321,6 +321,13 @@ class Point(complex):
         >>>
         ```
 
+        ```pycon
+        >>> pA = Point(1, 2); pB = Point(1+1e-33, 2+1e-33)
+        >>> pA.normalize_from(pB)  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        PointError:
+        ```
 
         Returns
         -------

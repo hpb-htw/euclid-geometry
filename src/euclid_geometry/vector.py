@@ -234,13 +234,10 @@ class Vector:
         >>> pC = e.Point(0, 1)
         >>> pD = e.Point(3, 2)
         >>> u = e.Vector(pA, pB)
-        >>> v = e.Vector(pC, pD)
-        >>> n = u.z ^ v.z   # det( [[u.x, u.y],[v.x v.y]] )
-        >>> print(n)
-        7.0
-        >>> m = u.z @ v.z   # dot-product, like numpy
-        >>> print(m)
-        1.0
+        >>> print(type(u.z).__name__)
+        Point
+        >>> print(u.z)
+        (1,-2)
         >>>
         ```
 
@@ -248,7 +245,7 @@ class Vector:
         -------
         Point
         """
-        return Point(self.displacement)
+        return self._head - self._tail
 
     def get(self)-> "tuple[Point,Point]":
         """

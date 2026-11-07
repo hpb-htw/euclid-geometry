@@ -20,6 +20,16 @@ class Matrix:
         >>>
         ```
 
+        Bad data:
+
+        ```pycon
+        >>> Matrix([[1.2, 3.4, -1.5], [3, 4], [2, 4, 6]]) # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        MatrixError:
+        >>>
+        ```
+
         """
         data = []
         self._rows = len(object)

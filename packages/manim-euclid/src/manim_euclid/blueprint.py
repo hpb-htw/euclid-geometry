@@ -42,7 +42,6 @@ class Blueprint:
 
         Parameters
         ----------
-        scene
         grid
         """
         self.scene = Scene()
@@ -144,7 +143,7 @@ class Blueprint:
     def add_tex_label(self, dot:Dot, tex:str, radius=0.5, direction_deg=45, **kwargs)-> MathTex:
         r"""
         Usage:
-        ```python
+        ```pycon
         >>> from manim_euclid import Blueprint
         >>> import manim as mn
         >>> def draw():
@@ -181,9 +180,47 @@ class Blueprint:
         return self.add_label(dot, label, radius, direction_deg)
 
     def add_text_label(self, dot:Dot, text:str, radius=0.5, direction_deg=45, **kwargs)-> Text:
+        r"""
+
+        ![BlueprintAddTextLabel](../zzz-media/images/BlueprintAddTextLabel.png)
+
+        Usage:
+
+        ```pycon
+        >>> from manim_euclid import Blueprint
+        >>> import manim as mn
+        >>> def draw():
+        ...     x_range = [0, 3]; y_range = [0, 3.5]
+        ...     grid = Blueprint.make_axis(x_range, y_range)
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     dA = bp.draw_point( 2+3j )
+        ...     label = bp.add_text_label(dA, r"Pkt mit Beschriftung: $\alpha$",
+        ...         radius=0.5, direction_deg=90,
+        ...         **{"fill_color": mn.RED})
+        ...     ilabel = bp.add_text_label(dA, r"Koordinaten: $2 + 3i$",
+        ...         radius=0.5, direction_deg=270)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "BlueprintAddTextLabel")
+        >>> img.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        dot
+        text
+        radius
+        direction_deg
+        kwargs
+
+        Returns
+        -------
+
+        """
         style = STYLE.label
         label_config = merge(style, kwargs).to_dict()
-        label = Text(text, **label_config)
+        label = Tex(text, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
     def draw_labeled_points(self, *points_with_label:tuple[complex,str], radius=0.5, direction_deg=45, **kwargs) \
