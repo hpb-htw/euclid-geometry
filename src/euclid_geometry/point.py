@@ -94,8 +94,23 @@ class Point(complex):
         return abs(self)
 
     @property
-    def mtx(self):
-        return Matrix(self)
+    def mtx(self)-> Matrix:
+        """
+        Usage:
+
+        ```pycon
+        >>> pA = Point(2, -1)
+        >>> pA.mtx
+        [[2], [-1]]
+        >>>
+        ```
+
+        Returns
+        -------
+        Matrix
+            the matrix
+        """
+        return Matrix([[self.re],[self.im]])
 
     @classmethod
     def polar(cls, r: float, an:float)-> "Point":
@@ -281,7 +296,8 @@ class Point(complex):
 
         Returns
         -------
-
+        Point
+            the east point
         """
         x, y = self.get()
         x -= d
@@ -319,6 +335,14 @@ class Point(complex):
         >>> img.is_file()
         True
         >>>
+        ```
+
+        ```pycon
+        >>> pA = Point(0,0)
+        >>> pA.normalize()  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        PointError:
         ```
 
         ```pycon
@@ -384,6 +408,22 @@ class Point(complex):
         True
         >>> img.name
         'PointOrthogonal.png'
+        >>>
+        ```
+
+        Points next to Origin or the origin cause error:
+
+        ```pycon
+        >>> origin = Point(0, 0)
+        >>> origin.orthogonal(1) # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        PointError
+        >>> next_to_origin = Point(0+1e-33, 0+1e-33)
+        >>> next_to_origin.orthogonal(1) # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        PointError
         >>>
         ```
 
@@ -467,7 +507,7 @@ class Point(complex):
 
         Returns
         -------
-
+        Point
         """
         return Point(self + pC)
 

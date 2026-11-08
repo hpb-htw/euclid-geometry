@@ -193,7 +193,7 @@ class Vector:
         -------
         Number
         """
-        return abs(self.displacement)
+        return abs(self.z)
 
     @property
     def mtx(self)-> Matrix:
@@ -286,7 +286,7 @@ class Vector:
         """
         if not isinstance(other, Vector):
             return NotImplemented
-        return Vector(self.tail, self.head + other.displacement)
+        return Vector(self.tail, self.head + other.z)
 
     def __sub__(self, other: "Vector")-> "Vector":
         r""" Vector subtraction. This method does not modify `self` and `other`.
@@ -337,15 +337,4 @@ class Vector:
         return Vector(self.tail, self.tail + self.displacement / k)
 
 
-    # other methods and properties
-    @property
-    def displacement(self)-> "Point":
-        """
-        returns a Point which has same coordinate with this vector.
-
-        Returns
-        -------
-
-        """
-        return self._head - self._tail
-    pass
+    pass # end of Vector

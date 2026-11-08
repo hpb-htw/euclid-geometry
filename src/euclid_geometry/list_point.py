@@ -88,7 +88,7 @@ class ListPoint:
             self._points.append(point)
         return self
 
-    def barycenter(self):
+    def barycenter(self)-> float|None:
         """
 
         ```pycon
@@ -100,12 +100,18 @@ class ListPoint:
         'Point'
         >>> center
         (-0.1,5.4)
+        >>> empty_list = ListPoint()
+        >>> print(empty_list.barycenter())
+        None
         >>>
         ```
 
         Returns
         -------
-
+        barray center: float
+            the bary center of the points in the list with equal weight (1)
+        none: None
+            if the list is empty
         """
         if (n := len(self._points)) == 0:
             return None

@@ -20,3 +20,4 @@ site/
 /packages/manim-euclid/htmlcov/
 /packages/manim-euclid/.coverage
 /htmlcov/
+/.coverage

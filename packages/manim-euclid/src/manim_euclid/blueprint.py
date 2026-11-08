@@ -104,11 +104,12 @@ class Blueprint:
         Parameters
         ----------
         points
-        kwargs
+        **kwargs
 
         Returns
         -------
-
+        list[Dot]
+            dots which represent the plotted points
         """
         dots = [self.draw_point(d, **kwargs) for d in points]
         return dots
@@ -172,7 +173,7 @@ class Blueprint:
 
         Returns
         -------
-
+        MathTeX
         """
         style = STYLE.label
         label_config = merge(style, kwargs).to_dict()
@@ -181,6 +182,7 @@ class Blueprint:
 
     def add_text_label(self, dot:Dot, text:str, radius=0.5, direction_deg=45, **kwargs)-> Text:
         r"""
+        Add mixed label next to a Manim Dot
 
         ![BlueprintAddTextLabel](../zzz-media/images/BlueprintAddTextLabel.png)
 
@@ -216,15 +218,16 @@ class Blueprint:
 
         Returns
         -------
-
+        Tex
+            Manim Tex Object
         """
         style = STYLE.label
         label_config = merge(style, kwargs).to_dict()
         label = Tex(text, **label_config)
         return self.add_label(dot, label, radius, direction_deg)
 
-    def draw_labeled_points(self, *points_with_label:tuple[complex,str], radius=0.5, direction_deg=45, **kwargs) \
-            -> list[tuple[Dot,MathTex]]:
+    def draw_labeled_points(self, *points_with_label:tuple[complex,str],
+                            radius=0.5, direction_deg=45, **kwargs) -> list[tuple[Dot,MathTex]]:
         labeled_dots = []
         for p,l in points_with_label:
             dot = self.draw_point(p, **kwargs)
@@ -370,7 +373,8 @@ class Blueprint:
 
         Returns
         -------
-
+        Line
+            Manim Line represents the drawn vector
         """
         ab = self.draw_segment(pA,pB)
         self.add_tex_label_to_line(ab, label,at=at,**label_kwargs)
@@ -404,7 +408,8 @@ class Blueprint:
 
         Returns
         -------
-
+        Line
+            Manim Line, which represents the vector
         """
         vector_style = STYLE.vector
         vector_style = merge(vector_style, vector_kwargs).to_dict()
@@ -439,15 +444,21 @@ class Blueprint:
 
         Parameters
         ----------
-        pA
-        pB
-        label
-        at
-        label_kwargs
+        pA:
+            first point (tail) of vector
+        pB:
+            second point (head) of vector
+        label:
+            label of vector
+        at:
+            postion of label: 0= at tail, 1 = at head
+        **label_kwargs
+            (optical) Option, forwards to constructor of label
 
         Returns
         -------
-
+        Line
+            Manim Line
         """
         ab = self.draw_segment(pA,pB)
         ab.add_tip( ArrowTriangleFilledTip() )

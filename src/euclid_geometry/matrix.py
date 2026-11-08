@@ -1,5 +1,5 @@
 from numbers import Number
-from typing import Any, Iterable
+from typing import Sequence
 import numpy as np
 
 from .aux import DIGITS, EPSILON
@@ -7,7 +7,7 @@ from .aux import DIGITS, EPSILON
 
 class Matrix:
 
-    def __init__(self, object:Iterable[Number]):
+    def __init__(self, object:Sequence[Sequence[Number]]):
         r"""
 
         Usage:
