@@ -458,10 +458,10 @@ class Point(complex):
         >>> def draw():
         ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
         ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
-        ...     bp.draw_segments(*[(pO, pC), (pA,pB)])
-        ...     bp.draw_labeled_points(*[
+        ...     bp.draw_segments((pO, pC), (pA,pB))
+        ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
-        ...     ])
+        ...     )
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "PointAtEasy")
         >>> img.is_file()
@@ -530,8 +530,8 @@ class Point(complex):
         >>> def draw():
         ...     grid = Blueprint.make_axis([0, 4], [0, 3])
         ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
-        ...     bp.draw_segments(*[(pA, pAp), (pA,pB), (pA,pD)])
-        ...     bp.draw_labeled_points(*[(pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-")])
+        ...     bp.draw_segments( (pA, pAp), (pA,pB), (pA,pD) )
+        ...     bp.draw_labeled_points( (pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-") )
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "PointShiftOrthogonalEasy")
         >>> img.is_file()
@@ -575,10 +575,10 @@ class Point(complex):
         >>> def draw():
         ...     grid = Blueprint.make_axis([-1, 3], [0, 2])
         ...     bp = Blueprint(grid, add_coordinates=False)
-        ...     bp.draw_segments(*[(pA, pB), (pA, pC)])
-        ...     bp.draw_labeled_points(*[
+        ...     bp.draw_segments( (pA, pB), (pA, pC) )
+        ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), (pC, "C")
-        ...     ])
+        ...     )
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "PointShiftCollinearTo")
         >>> img.is_file()
@@ -688,6 +688,18 @@ class Point(complex):
 
 
     def __sub__(self, other)-> "Point":
+        """
+        Usage:
+
+        ```pycon
+        >>> pA = Point(5, 4)
+        >>> pB = Point(2, -1)
+        >>> pC = pA - pB
+        >>> pC.get()
+        (3.0, 5.0)
+        >>>
+        ```
+        """
         result = complex.__sub__(self, other)
         if result is NotImplemented:
             return NotImplemented
@@ -700,18 +712,40 @@ class Point(complex):
         return Point(result)
 
     def __mul__(self, other)-> "Point":
+        """Complex multiplication:
+
+        ```pycon
+        >>> pA = Point(3 , 5); pB = Point(1, 6)
+        >>> pC = pA * pB # complex * complex
+        >>> pC.get()
+        (-27.0, 23.0)
+        >>> 2*pA
+        (6,10)
+        >>> pA*2
+        (6,10)
+        >>>
+        ```
+        """
         result = complex.__mul__(self, other)
         if result is NotImplemented:
             return NotImplemented
         return Point(result)
 
-    def __rmul__(self, other)-> "Point":
-        result = complex.__rmul__(self, other)
-        if result is NotImplemented:
-            return NotImplemented
-        return Point(result)
+    __rmul__ = __mul__ # commutative
 
     def __truediv__(self, other)->"Point":
+        """
+        Division of complex number
+
+        ```pycon
+        >>> pA = Point(2, 3)
+        >>> 1/pA # pytest: +ELLIPSIS
+        (0.154...,-0.231...)
+        >>> pA/2 # pytest: +ELLIPSIS
+        (1,1.5)
+        >>>
+        ```
+        """
         result = complex.__truediv__(self, other)
         if result is NotImplemented:
             return NotImplemented
@@ -730,14 +764,17 @@ class Point(complex):
     def __matmul__(self, other:Number)-> float:
         """ dot product: `a @ b`
 
-        Parameters
-        ----------
-        other
+        ```pycon
+        >>> pA = Point(-3, 2)
+        >>> pA @ (2 + 3j)
+        0.0
+        >>> pA @ 2
+        -6.0
+        >>> 2@pA
+        -6.0
+        >>>
+        ```
 
-        Returns
-        -------
-        float
-            dot product of two (vector)-Point
         """
         if not isinstance(other, Number):
             return NotImplemented
@@ -754,13 +791,15 @@ class Point(complex):
         \begin{vmatrix} a_x & a_y \\ b_x & b_y \end{vmatrix}
         $$
 
-        Parameters
-        ----------
-        other
-
-        Returns
-        -------
-        float:
+        ```pycon
+        >>> pA = Point(2, 3)
+        >>> pB = Point(1, 4)
+        >>> pA ^ pB
+        5.0
+        >>> pB ^ pA
+        -5.0
+        >>>
+        ```
 
         """
         try:

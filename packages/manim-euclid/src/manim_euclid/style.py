@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, fields, is_dataclass, asdict, replace
 from typing import Any, Final, Self, get_type_hints, Iterator, Mapping
 
 import manim as mm
-from manim import ArrowVectorField, ArrowTriangleFilledTip
+from manim import ArrowTriangleFilledTip
 
 
 class _FromDict:
@@ -45,7 +45,7 @@ class DotStyle(_FromDict):
     fill_color: mm.ManimColor = mm.WHITE
     stroke_color: mm.ManimColor = mm.BLACK
     stroke_width: float = 1
-    radius: float = 0.025
+    radius: float = 0.05
 
 
 @dataclass()
@@ -212,13 +212,13 @@ def styling(style: Mapping[str, Any]) -> Iterator[Style]:
     ```python
     >>> from manim_euclid import Style, STYLE
     >>> custom = Style()
-    >>> custom.dot.radius = 0.05
+    >>> custom.dot.radius = 0.1
     >>> print(STYLE.dot.radius)        #
-    0.025
+    0.05
     >>> with styling(custom):
     ...     print(STYLE.dot.radius, STYLE.axis.font_size)
     ...     # customized value for dot.radius, but default value for axis.font_size
-    0.05 24
+    0.1 24
     >>>
     ```
 

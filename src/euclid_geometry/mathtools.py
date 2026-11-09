@@ -1,7 +1,9 @@
 import math
 from numbers import Number
 
-from .aux import TAU
+from .point import Point
+from .aux import TAU, EPSILON
+
 
 def angle_normalize(a:float)-> float:
     """
@@ -22,3 +24,43 @@ def angle_normalize(a:float)-> float:
     ```
     """
     return a % TAU
+
+def oriented_area2_(x1:float, y1:float,
+                    x2:float, y2:float,
+                    x3:float, y3:float)-> float:
+    r"""
+    Computes the 2D cross product (signed area) of the triangle
+  formed by (x1,y1), (x2,y2), and (x3,y3).
+
+  Returns:
+    > 0 if counter-clockwise (left turn),
+    < 0 if clockwise (right turn),
+    = 0 if colinear.
+
+  Equivalent to the imaginary part of the complex wedge product:
+    (z2 - z1) ^ (z3 - z1)
+  where zi = xi + i*yi
+    Parameters
+    ----------
+    x1
+    y1
+    x2
+    y2
+    x3
+    y3
+
+    Returns
+    -------
+    float
+        oriented area inside three points
+    """
+    return (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1)
+
+def det3pt_(z1:Point, z2:Point, z3:Point)-> float:
+    """
+    # det3pt_ (orient2d): determinant of three points
+    """
+    return oriented_area2_(z1.re, z1.im, z2.re, z2.im, z3.re, z3.im)
+
+def is_linear_(z1:Point, z2:Point, z3:Point)->bool:
+    return abs(det3pt_(z1, z2, z3)) < EPSILON

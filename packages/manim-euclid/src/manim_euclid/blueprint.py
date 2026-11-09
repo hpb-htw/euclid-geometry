@@ -79,7 +79,7 @@ class Blueprint:
         self.scene.add(dot)
         return dot
 
-    def draw_points(self, *points:list[complex], **kwargs ):
+    def draw_points(self, *points:complex, **kwargs ):
         """
         Draw a list of points:
 
@@ -466,7 +466,7 @@ class Blueprint:
         return ab
 
 
-    def draw_segments(self, *segments:list[tuple[complex,complex]], **kwargs)-> list[Line]:
+    def draw_segments(self, *segments:tuple[complex,complex], **kwargs)-> list[Line]:
         """
 
         Parameters
