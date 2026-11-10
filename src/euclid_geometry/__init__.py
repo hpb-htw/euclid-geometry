@@ -1,7 +1,7 @@
 # Algebra
 from .vector import Vector
 from .matrix import Matrix
-from .aux import DIGITS
+from .aux import DIGITS, EPSILON, PointRelation, LineCircleRelation, LineLineRelation
 
 # Geometry
 from .point import Point
@@ -19,5 +19,5 @@ __all__ = [
     # Tools
     "mathtools",
     # auxiliary
-    "DIGITS"
+    "DIGITS", "EPSILON", "PointRelation", "LineCircleRelation", "LineLineRelation"
 ]

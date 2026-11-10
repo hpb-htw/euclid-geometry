@@ -1,12 +1,12 @@
 import math
-import sys
+from enum import Enum
 from typing import Final
 
 DIGITS: Final = 3
 """Default number of decimal digits used by display a number.
 Example:
 
-```python
+```pycon
 >>> import euclid_geometry as e
 >>> x = 12
 >>> print(f"{x:{e.DIGITS}g}")
@@ -14,11 +14,46 @@ Example:
 ```
 """
 
-EPSILON: Final[float] = sys.float_info.epsilon
-"""Absolute numeric tolerance"""
-
+EPSILON: Final[float] = 1E-12 #sys.float_info.epsilon
+"""Absolute numeric tolerance: `1E-12`. Don't use `sys.float_info.epsilon`. This is very strict!"""
 
 TAU: Final[float] = 2*math.pi
+r"""Constant for `2*math.pi`"""
+
+
+class PointRelation(Enum):
+    r"""
+    [tkz-elements:38.5.] Geometric objects provide a unified classification interface based on three possible states:
+
+    Attributes
+    ----------
+    ON : PointRelation
+        point on the object
+    IN : PointRelation
+        point inside the object (line: in segment)
+    OUT : PointRelation
+        point outside the object
+    BEFORE :
+    AFTER :
+    BETWEEN :
+    """
+    ON = "ON"
+    IN = "IN"
+    OUT = "OUT"
+    BEFORE = "BEFORE"
+    AFTER = "AFTER"
+    BETWEEN = "BETWEEN"
+
+class LineCircleRelation(Enum):
+    DISJOIN = "DISJOIN"
+    TANGENT = "TANGENT"
+    SECANT = "SECANT"
+
+
+class LineLineRelation(Enum):
+    IDENTICAL = "IDENTICAL"
+    PARALLEL = "PARALLEL"
+    INTERSECT = "INTERSECT"
 
 
 def format_complex(z, digits=DIGITS, tol=EPSILON):

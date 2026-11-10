@@ -650,7 +650,7 @@ class Point(complex):
             return _rotate_point(self, an, object)
         else:
             rotated_points = [self.rotate(an, p) for p in object]
-            return type(object)(rotated_points)
+            return type(object)(*rotated_points)
 
 
     def __add__(self, other)-> "Point":

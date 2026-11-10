@@ -64,3 +64,7 @@ def det3pt_(z1:Point, z2:Point, z3:Point)-> float:
 
 def is_linear_(z1:Point, z2:Point, z3:Point)->bool:
     return abs(det3pt_(z1, z2, z3)) < EPSILON
+
+
+
+

@@ -22,6 +22,9 @@ nav = [
       {"Matrix"    = "2_algebra-tools/02_matrix.md"},
       {"ListPoint" = "2_algebra-tools/04_list_point.md"},
   ]},
+  {"Auxiliary" = [
+      "3_auxiliary/01_auxiliary.md"
+  ]},
   { "Manim Euclid" = [
       {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
       {"Styling"   = "3_manim-euclid/2_styling.md"},
