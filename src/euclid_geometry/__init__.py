@@ -1,23 +1,33 @@
 # Algebra
 from .vector import Vector
 from .matrix import Matrix
-from .aux import DIGITS, EPSILON, PointRelation, LineCircleRelation, LineLineRelation
+from .list_point import ListPoint
+
+# auxiliary
+from .aux import DIGITS, EPSILON
 
 # Geometry
-from .point import Point
+from .point import Point, PointPosition
 from .line import Line
+from .circle import Circle
 
-# Algebra
+from . import intersection
+from .relation import (point_line_position, point_segment_position, is_parallel, is_orthogonal, line_line_position,
+                       PointLineRelation, LineCircleRelation, LineLineRelation)
+
+# Tools
 from . import mathtools
-from .list_point import ListPoint
 
 __all__ = [
     # Geometry core
-    "Point", "Line",
+    "Point", "PointPosition",
+    "Line",
+
     # Algebra
     "Vector", "Matrix", "ListPoint",
+    "intersection", "relation",
     # Tools
     "mathtools",
     # auxiliary
-    "DIGITS", "EPSILON", "PointRelation", "LineCircleRelation", "LineLineRelation"
+    "DIGITS", "EPSILON",
 ]

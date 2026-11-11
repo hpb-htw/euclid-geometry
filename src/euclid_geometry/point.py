@@ -1,5 +1,6 @@
 import cmath
 import math
+from enum import Enum
 from numbers import Number
 from typing import Any, Protocol
 
@@ -825,3 +826,24 @@ class PointError(ValueError):
 def _rotate_point(center:Point, a:float, pt:Point)-> "Point":
     r = Point(math.cos(a), math.sin(a))
     return r * (pt - center) + center
+
+
+class PointPosition(Enum):
+    r"""
+    [tkz-elements:38.5.] Geometric objects provide a unified classification interface based on three possible states:
+
+    Attributes
+    ----------
+    ON : PointPosition
+        point on the object
+    IN : PointPosition
+        point inside the object (line: in segment)
+    OUT : PointPosition
+        point outside the object
+    BEFORE :
+    AFTER :
+    BETWEEN :
+    """
+    ON = "ON"
+    IN = "IN"
+    OUT = "OUT"

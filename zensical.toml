@@ -13,9 +13,10 @@ site_name = "Documentation"
 nav = [
   { "Quickstart" = "get-started.md" },
   {"Geometry core" = [
-      { "Point" = "1_geometry-core/11_point.md" },
-      { "Line"  = "1_geometry-core/12_line.md" },
-
+      { "Point"        = "1_geometry-core/11_point.md" },
+      { "Line"         = "1_geometry-core/12_line.md" },
+      { "Intersection" = "1_geometry-core/98_intersection.md"},
+      { "Relation"     = "1_geometry-core/99_relation.md" },
   ]},
   { "Algebra tools" = [
       {"Vector"    = "2_algebra-tools/01_vector.md"},

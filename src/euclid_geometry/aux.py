@@ -21,39 +21,7 @@ TAU: Final[float] = 2*math.pi
 r"""Constant for `2*math.pi`"""
 
 
-class PointRelation(Enum):
-    r"""
-    [tkz-elements:38.5.] Geometric objects provide a unified classification interface based on three possible states:
 
-    Attributes
-    ----------
-    ON : PointRelation
-        point on the object
-    IN : PointRelation
-        point inside the object (line: in segment)
-    OUT : PointRelation
-        point outside the object
-    BEFORE :
-    AFTER :
-    BETWEEN :
-    """
-    ON = "ON"
-    IN = "IN"
-    OUT = "OUT"
-    BEFORE = "BEFORE"
-    AFTER = "AFTER"
-    BETWEEN = "BETWEEN"
-
-class LineCircleRelation(Enum):
-    DISJOIN = "DISJOIN"
-    TANGENT = "TANGENT"
-    SECANT = "SECANT"
-
-
-class LineLineRelation(Enum):
-    IDENTICAL = "IDENTICAL"
-    PARALLEL = "PARALLEL"
-    INTERSECT = "INTERSECT"
 
 
 def format_complex(z, digits=DIGITS, tol=EPSILON):

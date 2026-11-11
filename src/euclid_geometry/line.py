@@ -1,9 +1,8 @@
 import math
 
 
-from .aux import EPSILON, PointRelation, LineLineRelation
+from .aux import EPSILON
 from .point import Point
-from .circle import Circle
 from .vector import Vector
 from .mathtools import angle_normalize, is_linear_
 
@@ -227,132 +226,6 @@ class Line:
         if abs(det) < EPSILON: return 0
         return 1 if (det > 0) else -1
 
-
-    def is_parallel(self, l: "Line")-> bool:
-        r"""
-
-        ![LineIsParallel](../zzz-media/images/LineIsParallel.png)
-
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import Blueprint, render_manim_image
-        >>> pA = Point(0, 0); pB = Point(4, 2)
-        >>> lAB = Line(pA, pB)
-        >>> pC = Point(1, 2); pD = Point(5, 4)
-        >>> lCD = Line(pC, pD)
-        >>> lAB.is_parallel(lCD)
-        True
-        >>> def draw():
-        ...     grid = Blueprint.make_axis([0, 5], [0, 4])
-        ...     bp = Blueprint(grid, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"),
-        ...         direction_deg=90
-        ...      )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineIsParallel")
-        >>> img.exists()
-        True
-        >>>
-        ```
-
-        Parameters
-        ----------
-        l
-
-        Returns
-        -------
-
-        """
-        pa, pb = self.get()
-        pc, pd = l.get()
-        return is_parallel_(pa, pb, pc, pd)
-
-    def is_orthogonal(self, l:"Line")-> bool:
-        r"""
-
-        ![LineIsOrthogonal](../zzz-media/images/LineIsOrthogonal.png)
-
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import Blueprint, render_manim_image
-        >>> pA = Point(0, 0); pB = Point(0, 4)
-        >>> lAB = Line(pA, pB)
-        >>> pC = Point(5, 4)
-        >>> lBC = Line(pB, pC)
-        >>> lAB.is_orthogonal(lBC) # doctest: +SKIP
-        True
-        >>> pCenter = Point(2.5, 0); an = -math.pi / 6
-        >>> lABp = pCenter.rotate(an, lAB)
-        >>> lBCp = pCenter.rotate(an, lBC)
-        >>> lABp.is_orthogonal(lBCp)
-        True
-        >>> def draw():
-        ...     grid = Blueprint.make_axis([0, 5], [0, 4])
-        ...     bp = Blueprint(grid, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pB); bp.draw_line(pA, pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pC, "C"), direction_deg=-45
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (pB, "B"), (pCenter, r"\text{r.Center}")
-        ...     )
-        ...     bp.draw_line(*lABp.get())
-        ...     bp.draw_line(*lBCp.get())
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineIsOrthogonal")
-        >>> img.exists()
-        True
-        >>>
-        ```
-
-        Parameters
-        ----------
-        l
-
-        Returns
-        -------
-
-        """
-        pA, pB = self.get()
-        pC, pD = l.get()
-        return is_orthogonal_(pA, pB, pC, pD)
-
-    def position(self, object:"Point|Line|Circle", epsilon=EPSILON):
-        r"""
-
-        Parameters
-        ----------
-        object
-        epsilon
-
-        Returns
-        -------
-
-        """
-        if isinstance(object, Point):
-            return PointRelation.ON if line_on_(self.pa, self.pb, object, epsilon) else PointRelation.OUT
-        elif isinstance(object, Line):
-            return line_line_position_(self, object, epsilon)
-        elif isinstance(object, Circle):
-            raise ValueError("Line-Circle not supported for now")
-        raise LineError(Line.position, "Unsupported object")
-
-    def position_segment(self, pt:Point, epsilon:float=EPSILON):
-        r"""
-
-        Parameters
-        ----------
-        pt
-        epsilon
-
-        Returns
-        -------
-
-        """
-        return PointRelation.ON if on_segment_(self.pa, self.pb, pt, epsilon) else PointRelation.OUT
-
     def where_on_line(self, pt:Point):
         pass
 
@@ -379,25 +252,4 @@ def projection_(pa: Point, pb: Point, pt: Point):
         z = ((pt - pa) @ v) / (v @ v)  # .. dot product
         return pa + z * v
 
-def is_parallel_(pa: Point, pb:Point, pc:Point, pd:Point)-> bool:
-    det = (pb - pa) ^ (pd - pc)
-    return  abs(det) < EPSILON
 
-def is_orthogonal_(pa, pb, pc, pd)-> bool:
-    dot = (pb - pa) @ (pd - pc)
-    return abs(dot) < EPSILON
-
-def line_on_(a:Point, b:Point, pt:Point, epsilon:float)-> bool:
-    return abs( (b - a) ^ (pt -a) ) < epsilon
-
-def line_line_position_(l1:"Line", l2:"Line", epsilon:float):
-    if is_parallel_(l1.pa, l1.pb, l2.pa, l2.pb):
-        if line_on_(l1.pa, l1.pb, l2.pa, epsilon):
-            return LineLineRelation.IDENTICAL
-        else:
-            return LineLineRelation.PARALLEL
-    else:
-        return LineLineRelation.INTERSECT
-
-def on_segment_(a:Point, b:Point, pt:Point, epsilon:float)-> bool:
-    return (pt - a).modulus + (pt - b).modulus - (b - a).modulus <= epsilon

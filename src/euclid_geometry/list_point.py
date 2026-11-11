@@ -1,6 +1,6 @@
 from typing import Callable, Any
 
-from . import DIGITS
+from .aux import DIGITS
 from .point import Point
 
 
