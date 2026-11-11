@@ -30,6 +30,9 @@ nav = [
       {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
       {"Styling"   = "3_manim-euclid/2_styling.md"},
   ]},
+  {"Development" = [
+      {"Architectur" = "architecture.md"}
+  ]},
 ]
 
 # extra_css = ["stylesheets/extra.css"]

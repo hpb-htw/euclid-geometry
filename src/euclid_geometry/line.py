@@ -131,7 +131,7 @@ class Line:
     def pb(self):
         return self._pb
 
-    def __getitem__(self, index: int) -> "Point":
+    def __getitem__(self, index: int) -> Point:
         if index == 0: return self.pa
         if index == 1: return self.pb
         raise IndexError("Index must be 0 or 1")
@@ -170,7 +170,7 @@ class Line:
 
     def side_line(self, pt:Point)-> int:
         r"""
-        Check side of a point in relation with line.
+        Checks side of a point in relation with line.
 
         ![LineSideLine](../zzz-media/images/LineSideLine.png)
 

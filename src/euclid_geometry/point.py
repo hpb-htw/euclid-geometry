@@ -17,7 +17,7 @@ class PointSequence(Protocol):
 
 class Point(complex):
 
-    """Complex number that also acts as a 2D-point.
+    """A point in `euclid_geometry` is a complex number that also acts as a 2D-point.
 
     A point can be created by a pair of coordinate, or a complex number:
 
@@ -840,9 +840,6 @@ class PointPosition(Enum):
         point inside the object (line: in segment)
     OUT : PointPosition
         point outside the object
-    BEFORE :
-    AFTER :
-    BETWEEN :
     """
     ON = "ON"
     IN = "IN"
