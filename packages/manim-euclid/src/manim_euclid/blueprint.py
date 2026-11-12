@@ -277,7 +277,7 @@ class Blueprint:
         self.scene.add(polygon)
         return polygon
 
-    def draw_line(self, pA:complex, pB:complex, k:float=0.2, **kwargs)-> Line:
+    def draw_line(self, pA:complex, pB:complex, k:float=0.2, ka:float=None, kb:float=None, **kwargs)-> Line:
         """
         Draws a line through pA and pB with extend to both end of k times the length of segment (pA,pB).
 
@@ -289,6 +289,8 @@ class Blueprint:
             Second Point
         k:
             extend factor
+        ka
+        kb
         kwargs:
             forward to Constructor of Line
 
@@ -297,9 +299,11 @@ class Blueprint:
         Line:
             Manim Line include the extended length
         """
+        if ka is None: ka = k;
+        if kb is None: kb = k;
         ab = pB - pA
-        pC = pB + k*ab
-        pD = pA - k*ab
+        pC = pB + kb*ab # extend B to k*ab
+        pD = pA - ka*ab # extend A to k*ab
         dC = self.complex_plane.n2p(pC)
         dD = self.complex_plane.n2p(pD)
         style = STYLE.cline

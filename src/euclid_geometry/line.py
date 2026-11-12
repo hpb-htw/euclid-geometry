@@ -559,34 +559,308 @@ class Line:
         else:
             return LineRelation.INTERSECT
 
-    def report(self, d:float, pt:Point=None)-> Point:
+    def report(self, r:float, pt:Point=None)-> Point:
+        r"""
+        [tkz-elements:12.7.2]
+        This method constructs and returns a point located at a given distance r from a reference point
+        along the direction of the line.
+
+        It generalizes the idea of “reporting a length” on a line segment. Depending on whether a reference point is
+        specified, the method either measures from the first endpoint of the line or from a user-defined origin.
+
+        ![LineReport](../zzz-media/images/LineReport.png)
+
+        ```pycon
+        >>> from euclid_geometry import Line, Point
+        >>> pA = Point(0, 0); pB = Point(4, 3)
+        >>> lAB =  Line(pA, pB)
+        >>> pM = Point(0, 2)
+        >>> pN = lAB.report(2.5, pM)
+        >>> pO = lAB.report(2.5)
+        >>> pP = lAB.report(-lAB.length/3, pM)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 4],[0, 4])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB); bp.draw_line(pP, pN)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pM, "M"), (pN, "N"), (pP, "P"), (pO, "O"),
+        ...         direction_deg=0
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineReport")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        r
+        pt
+
+        Returns
+        -------
+
+        """
         if abs(self.length) < EPSILON:
             raise LineError(Line.report, "the line is degenerate (its two points are identical)")
-        t = d / self.length
+        t = r / self.length
         result = barycenter( (self.pa, 1 - t), (self.pb, t) )
         if pt :
             return Point(result + pt - self.pa)
         return Point(result)
 
     def barycenter(self, ka:float, kb:float)-> Point:
+        r"""
+        [tkz-elements:12.7.3]
+        This method returns the barycenter of the two points that define the line, weighted by the coefficients ka and kb.
+        Geometrically, the barycenter lies on the line segment [𝐴𝐵] (or its extension) and divides it internally or
+        externally, depending on the sign and ratio of the coefficients.
+
+        ![LineBarycenter](../zzz-media/images/LineBarycenter.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0, -1); pB = Point(4, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pG = lAB.barycenter(1, 2)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 4], [-1, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB)
+        ...     bp.draw_labeled_points( (pA, "A"), (pB, "B"), (pG, "G"), direction_deg=0 )
+        ...     return bp.get_scene()
+        ...     pass
+        >>> img = render_manim_image(draw, "LineBarycenter")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        ka
+        kb
+
+        Returns
+        -------
+
+        """
         return Point( barycenter((self.pa, ka), (self.pb, kb)) )
 
     def point(self, r:float)-> Point:
+        r"""
+        [tkz-elements:12.7.4]
+        This method is very useful: it allows you to place a point on the line, based on a real parameter r.
+
+        * If r = 0, the result is the point pa.
+        * If r = 1, the result is the point pb.
+        * If r = 0.5, the result is the midpoint of the segment [AB].
+        * Any value of r is allowed: a negative value places the point before pa, a value greater than 1 places it
+            beyond pb.
+
+        ![LinePoint](../zzz-media/images/LinePoint.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(-1, -1); pB = Point(1, 1)
+        >>> lAB = Line(pA, pB)
+        >>> pI = lAB.point(0.75); pJ = lAB.point(1.25)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1,2], [-1, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB, k=0.4)
+        ...     bp.draw_labeled_points( (pA, "A"), (pB, "B"), (pI, "I"), (pJ, "J"), direction_deg=0 )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LinePoint")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+
+        Parameters
+        ----------
+        r
+
+        Returns
+        -------
+
+        """
         return Point( barycenter((self.pa, 1 - r),(self.pb, r)) )
 
-    def midpoint(self)-> Point:
-        return (self.pa + self.pb) / 2
-
     def harmonic_int(self, pt:Point)-> Point:
-        pass
+        r"""
+        [tkz-elements:12.7.6]
+        Given a point on the line but located outside the segment $[AB]$, this method returns a point on the segment
+        that maintains a harmonic ratio.
+
+        Let $AB$ be a line, and let $D$ be a point such that $D \in (AB)$ but $D \not\in [AB]$.
+        The method returns a point $C \in [AB]$ such that:
+
+        \[
+        \frac{AC}{BC} = \frac{AD}{BD}
+        \]
+
+        This construction is particularly useful in projective geometry and when working with harmonic divisions.
+
+        ![LineHarminicInt](../zzz-media/images/LineHarmonicInt.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(6,0)
+        >>> lAB = Line(pA, pB)
+        >>> pD = Point(8, 0)
+        >>> pC = lAB.harmonic_int(pD)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 8], [0,1])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA,pB, ka=0.2, kb=0.6)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineHarmonicInt")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+
+        Parameters
+        ----------
+        pt
+
+        Returns
+        -------
+
+        """
+        return div_harmonic_int_(*self.get(), pt)
 
     def harmonic_ext(self, pt:Point)-> Point:
-        pass
+        r"""[tkz-elements:12.7.7]
+        This method returns a point located outside the segment $[AB]$ that satisfies a harmonic relation with a given
+        point on the segment.
+
+        Let $AB$ be a line segment, and let $C$ be a point on $[AB]$ (but not its midpoint). The method returns a point $D$
+        lying on the line $(AB)$ but outside the segment $[AB]$, such that:
+
+        \[
+            \frac{AC}{BC} = \frac{AD}{BD}
+        \]
+
+        This is the inverse of the operation performed by the method `harmonic_int(pt)`.
+
+        ![LineHarminicExt](../zzz-media/images/LineHarmonicExt.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(6,0)
+        >>> lAB = Line(pA, pB)
+        >>> pD = Point(5, 0)
+        >>> pC = lAB.harmonic_ext(pD)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 8], [0,1])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA,pB, ka=0.2, kb=0.6)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineHarmonicExt")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+
+        Parameters
+        ----------
+        pt
+
+        Returns
+        -------
+
+        """
+        return div_harmonic_ext_(*self.get(), pt)
 
     def harmonic_both(self, k:float)-> tuple[Point,Point]:
-        pass
+        r"""
+
+        ![LineHarmonicBoth](../zzz-media/images/LineHarmonicBoth.png)
+
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(6,0)
+        >>> lAB = Line(pA, pB)
+        >>> pC, pD = lAB.harmonic_both(5)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 8], [0,1])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA,pB, ka=0.2, kb=0.6)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineHarmonicBoth")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        k
+
+        Returns
+        -------
+
+        """
+        pa,pb = self.get()
+        return Point(barycenter((pa, 1),(pb, k))), Point(barycenter((pa, 1),(pb, -k)))
 
     def gold_ratio(self)-> Point:
+        r"""[tkz-elements:12.7.10]
+        This method returns a point 𝐶 on the segment $[AB]$ that divides it according to the golden ratio $\varphi$:
+
+        \[
+            \frac{AC}{CB} = \varphi = \frac{1+\sqrt{5}}{2} \approx 1.618
+        \]
+
+        ![LineGoldRatio](../zzz-media/images/LineGoldRatio.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(6,0)
+        >>> lAB = Line(pA, pB)
+        >>> pC = lAB.gold_ratio()
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 6], [0,1])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA,pB)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineGoldRatio")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+
+        Returns
+        -------
+
+        """
         return self.pa + (self.pb - self.pa) * INV_PHI
 
     def normalize(self)-> Point:
@@ -693,4 +967,11 @@ def projection_(pa: Point, pb: Point, pt: Point):
         z = ((pt - pa) @ v) / (v @ v)  # .. dot product
         return pa + z * v
 
+def div_harmonic_int_(a:Point, b:Point, n:Point)-> Point:
+    k = abs(a - n) / abs(b - n)
+    return Point( barycenter( (a, 1), (b, k) ) )
 
+
+def div_harmonic_ext_(a:Point, b:Point, n:Point)-> Point:
+    k = abs(a - n) / abs(b - n)
+    return Point( barycenter((a, 1), (b, -k)) )

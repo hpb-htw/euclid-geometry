@@ -75,3 +75,6 @@ def barycenter(*pw:tuple[complex,float])->complex:
         raise ValueError("the sum of the weights is zero")
     return summ / weight
 
+def length(a:complex, b:complex)-> float:
+    # TODO
+    pass
