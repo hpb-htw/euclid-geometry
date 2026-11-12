@@ -21,7 +21,8 @@ TAU: Final[float] = 2*math.pi
 r"""Constant for `2*math.pi`"""
 
 
-
+INV_PHI: Final[float] = (math.sqrt(5) - 1) / 2
+r"the inverted gold ration"
 
 
 def format_complex(z, digits=DIGITS, tol=EPSILON):

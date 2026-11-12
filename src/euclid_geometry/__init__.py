@@ -8,12 +8,11 @@ from .aux import DIGITS, EPSILON
 
 # Geometry
 from .point import Point, PointPosition
-from .line import Line
+from .line import Line, LineRelation, PointLineRelation
 from .circle import Circle
 
-from . import intersection
-from .relation import (point_line_position, point_segment_position, is_parallel, is_orthogonal, line_line_position,
-                       PointLineRelation, LineCircleRelation, LineLineRelation)
+
+from .relation import (LineCircleRelation)
 
 # Tools
 from . import mathtools
@@ -21,11 +20,11 @@ from . import mathtools
 __all__ = [
     # Geometry core
     "Point", "PointPosition",
-    "Line",
+    "Line", "LineRelation", "PointLineRelation",
 
     # Algebra
     "Vector", "Matrix", "ListPoint",
-    "intersection", "relation",
+
     # Tools
     "mathtools",
     # auxiliary

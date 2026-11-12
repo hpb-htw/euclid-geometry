@@ -66,5 +66,12 @@ def is_linear_(z1:Point, z2:Point, z3:Point)->bool:
     return abs(det3pt_(z1, z2, z3)) < EPSILON
 
 
-
+def barycenter(*pw:tuple[complex,float])->complex:
+    summ = 0; weight = 0
+    for c,w in pw:
+        summ += c * w
+        weight += w
+    if abs(weight) < EPSILON:
+        raise ValueError("the sum of the weights is zero")
+    return summ / weight
 

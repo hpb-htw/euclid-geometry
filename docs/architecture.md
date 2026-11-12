@@ -30,3 +30,12 @@ This is consistent with the existing method <br/>
 which determines the position of one `Point` relative to another.
 
 
+The same rule is applied to relation of geometric object of same type.
+Each geometric class implements a method<br/>
+`relation(self, other:...) -> ...` and <br/>
+`intersect(self, other:...) -> set[Point]`<br/>
+of the same type.
+
+
+
+

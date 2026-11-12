@@ -1,10 +1,10 @@
 import math
+from enum import Enum
 
-
-from .aux import EPSILON
-from .point import Point
+from .aux import EPSILON, INV_PHI
+from .point import Point, PointPosition
 from .vector import Vector
-from .mathtools import angle_normalize, is_linear_
+from .mathtools import angle_normalize, barycenter, is_linear_
 
 
 class Line:
@@ -226,8 +226,434 @@ class Line:
         if abs(det) < EPSILON: return 0
         return 1 if (det > 0) else -1
 
-    def where_on_line(self, pt:Point):
+    def position(self, pt: Point, eps: float = EPSILON)-> PointPosition:
+        r"""check if a point is on a line.
+
+        ![RelationPointLinePosition](../zzz-media/images/RelationPointLinePosition.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from euclid_geometry import PointPosition
+        >>> pA = Point(-1, -1); pB = Point(2, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pO = Point(1.5, 1.5)
+        >>> lAB.position(pO) == PointPosition.ON
+        True
+        >>> pG = Point(0, 1)
+        >>> lAB.position(pG) == PointPosition.OUT
+        True
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 2], [-1, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB)
+        ...     bp.draw_labeled_points(
+        ...         (pO, "O"), (pG, "G"), direction_deg=90
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "RelationPointLinePosition")
+        >>> img.exists()
+        True
+        >>>
+        ```
+        """
+        a = self.pa; b = self.pb
+        det = (b - a) ^ (pt - a)
+        return PointPosition.ON if abs(det) < eps else PointPosition.OUT
+
+    def segment_position(self, pt: Point, eps: float = EPSILON)-> PointPosition:
+        r"""check if a point is on the segment [a,b]
+
+        ![RelationPointSegmentPosition](../zzz-media/images/RelationPointSegmentPosition.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from euclid_geometry import PointPosition
+        >>> pA = Point(-1, 0); pB = Point(2, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pC = Point(0.5, 1)
+        >>> lAB.segment_position(pC) == PointPosition.ON
+        True
+        >>> pD = pA.shift_collinear_to(pB, -0.75)
+        >>> lAB.segment_position(pD) == PointPosition.OUT
+        True
+        >>> pE = pA.shift_orthogonal_to(pB, 1)
+        >>> lAB.segment_position(pE) == PointPosition.OUT
+        True
+        >>> from manim_euclid import Blueprint, render_manim_image, STYLE
+        >>> import manim as mn
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-1, 2], [-1, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(*lAB.get(), k=0.5)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pE, "E"),
+        ...         direction_deg=-90
+        ...     )
+        ...     dD = bp.draw_point(pD)
+        ...     labelD = mn.MathTex(r"D \in (AB)", **STYLE.label.to_dict())
+        ...     labelD.align_to(dD, mn.RIGHT*1.5 + mn.DOWN)
+        ...     labelD2 = mn.MathTex(r"D \not\in [AB]", **STYLE.label.to_dict())
+        ...     labelD2.move_to(dD.get_center() + mn.LEFT + mn.DOWN*.5 )
+        ...     bp.get_scene().add(labelD)
+        ...     bp.get_scene().add(labelD2)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "RelationPointSegmentPosition")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pt
+            Point to be checked
+        l
+            line, which defines the segment
+        eps
+            numeric tolerance
+
+        Returns
+        -------
+        PointRelation.OUT
+            point is out of segment (but may be on the line)
+        PointRelation.IN
+            point is in the segment
+        """
+        if self.position(pt) == PointPosition.OUT:
+            return PointPosition.OUT
+        a = self.pa; b = self.pb
+        is_on_segment = (pt - a).modulus + (pt - b).modulus - (b - a).modulus < eps
+        return PointPosition.ON if is_on_segment else PointPosition.OUT
+
+    def where_on_line(self, pt:Point, epsilon:float=EPSILON)-> 'PointLineRelation|None':
+        r"""
+        ![LineWhereOnLine](../zzz-media/images/LineWhereOnLine.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line, PointLineRelation
+        >>> pA = Point(5, 6); pB = Point(11,3)
+        >>> lAB = Line(pA, pB)
+        >>> pC = Point(9, 4); pD = Point(3, 7); pE = Point(13, 2); pF = Point(4,3)
+        >>> lAB.where_on_line(pC) == PointLineRelation.BETWEEN
+        True
+        >>> lAB.where_on_line(pD) == PointLineRelation.BEFORE
+        True
+        >>> lAB.where_on_line(pE) == PointLineRelation.AFTER
+        True
+        >>> lAB.where_on_line(pF) is None
+        True
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([2, 13], [1,8])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
+        ...         direction_deg=90
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineWhereOnLine")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pt
+        epsilon
+
+        Returns
+        -------
+
+        """
+        if self.position(pt, epsilon) != PointPosition.ON:
+            return None
+        t = self._abscissa(pt, epsilon)
+        if t < -epsilon    : return PointLineRelation.BEFORE
+        if t > 1 + epsilon : return PointLineRelation.AFTER
+        return PointLineRelation.BETWEEN
+
+    def _abscissa(self, pt:Point, epsilon:float=EPSILON)-> float:
+        """
+        Parameter of orthogonal projection of pt on the oriented line pa->pb
+        -- t < 0 : before pa ; 0..1 : between ; t > 1 : after pb
+        Parameters
+        ----------
+        pt
+        epsilon
+
+        Returns
+        -------
+        t < 0:
+            pt before pa
+        [0,1]:
+            pt between pa and pb
+        t > 1:
+            pt after pb
+        """
+        a, b = self.get()
+        u = b - a
+        uu = (u @ u) # dot product
+        if uu <= epsilon*epsilon:
+            raise LineError(Line._abscissa, "the line is degenerate (its two points are identical)")
+        return ((pt - a) @ u ) / uu
+
+    def is_parallel(self, line2: "Line", eps:float=EPSILON) -> bool:
+        r"""
+
+        ![LineIsParallel](../zzz-media/images/LineIsParallel.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> pA = Point(0, 0); pB = Point(4, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pC = Point(1, 2); pD = Point(5, 4)
+        >>> lCD = Line(pC, pD)
+        >>> lAB.is_parallel(lCD)
+        True
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 5], [0, 4])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"),
+        ...         direction_deg=90
+        ...      )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineIsParallel")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        line2
+        eps
+
+        Returns
+        -------
+        True
+        False
+        """
+        pa, pb = self.get()
+        pc, pd = line2.get()
+        det = (pb - pa) ^ (pd - pc)
+        return abs(det) < eps
+
+    def is_orthogonal(self, line2: "Line", eps: float = EPSILON) -> bool:
+        r"""
+
+        ![LineIsOrthogonal](../zzz-media/images/LineIsOrthogonal.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> import math
+        >>> pA = Point(0, 0); pB = Point(0, 4)
+        >>> lAB = Line(pA, pB)
+        >>> pC = Point(5, 4)
+        >>> lBC = Line(pB, pC)
+        >>> lAB.is_orthogonal(lBC)
+        True
+        >>> pCenter = Point(2.5, 0); angle = -math.pi / 6
+        >>> lABp = pCenter.rotate(angle, lAB)
+        >>> lBCp = pCenter.rotate(angle, lBC)
+        >>> lABp.is_orthogonal(lBCp)
+        True
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 5], [0, 4])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pB); bp.draw_line(pA, pC)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pC, "C"), direction_deg=-45
+        ...     )
+        ...     bp.draw_labeled_points(
+        ...         (pB, "B"), (pCenter, r"\text{r.Center}")
+        ...     )
+        ...     bp.draw_line(*lABp.get())
+        ...     bp.draw_line(*lBCp.get())
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineIsOrthogonal")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        line2
+
+        Returns
+        -------
+        True
+        False
+        """
+        pA, pB = self.get()
+        pC, pD = line2.get()
+        dot = (pB - pA) @ (pD - pC)
+        return abs(dot) < eps
+
+    def relation(self, l2: "Line", epsilon: float = EPSILON):
+        r"""
+
+        ![RelationLineLinePosition](../zzz-media/images/RelationLineLinePosition.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from euclid_geometry import LineRelation
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> pA = Point(0, 0); pB = Point(3, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pC = Point(0, 1); pD = Point(2, 2)
+        >>> lCD = Line(pC, pD)
+        >>> lAB.relation(lCD) == LineRelation.INTERSECT
+        True
+        >>> pE = Point(0,-1); pF = Point(3,1)
+        >>> lEF = Line(pE, pF)
+        >>> lAB.relation(lEF) == LineRelation.PARALLEL
+        True
+        >>> pG = Point(1, 2/3); pH = Point(2, 1 + 1/3)
+        >>> lGH = Line(pG, pH)
+        >>> lAB.relation(lGH) == LineRelation.IDENTICAL
+        True
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 3], [0, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(*lAB.get())
+        ...     bp.draw_line(*lCD.get())
+        ...     bp.draw_line(*lEF.get())
+        ...     bp.draw_line(*lGH.get(), **{"stroke_color":"#FF0000"})
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"), (pG, "G"), (pH, "H"),
+        ...         direction_deg=0
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "RelationLineLinePosition")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        l2
+        epsilon
+
+        Returns
+        -------
+        LineRelation.IDENTICAL
+        LineRelation.PARALLEL
+        LineRelation.INTERSECT
+        """
+        det = (self.pb - self.pa) ^ (l2.pb - l2.pa) # parallel of identical
+        if abs(det) < EPSILON:
+            line_on = (self.pb - self.pa) ^ (l2.pa - self.pa) # check if l2.pa is on self.
+            if abs(line_on) < epsilon:
+                return LineRelation.IDENTICAL
+            else:
+                return LineRelation.PARALLEL
+        else:
+            return LineRelation.INTERSECT
+
+    def report(self, d:float, pt:Point=None)-> Point:
+        if abs(self.length) < EPSILON:
+            raise LineError(Line.report, "the line is degenerate (its two points are identical)")
+        t = d / self.length
+        result = barycenter( (self.pa, 1 - t), (self.pb, t) )
+        if pt :
+            return Point(result + pt - self.pa)
+        return Point(result)
+
+    def barycenter(self, ka:float, kb:float)-> Point:
+        return Point( barycenter((self.pa, ka), (self.pb, kb)) )
+
+    def point(self, r:float)-> Point:
+        return Point( barycenter((self.pa, 1 - r),(self.pb, r)) )
+
+    def midpoint(self)-> Point:
+        return (self.pa + self.pb) / 2
+
+    def harmonic_int(self, pt:Point)-> Point:
         pass
+
+    def harmonic_ext(self, pt:Point)-> Point:
+        pass
+
+    def harmonic_both(self, k:float)-> tuple[Point,Point]:
+        pass
+
+    def gold_ratio(self)-> Point:
+        return self.pa + (self.pb - self.pa) * INV_PHI
+
+    def normalize(self)-> Point:
+        """Normalize line (point at one unit distance) from pa"""
+        return self.pa + (self.pb - self.pa) * self.length
+
+    def normalize_inv(self)-> Point:
+        pass
+
+    def collinear_ratio(self, pt:Point, ratio:float=1)-> Point:
+        return pt + ratio*(self.pb - self.pa)
+
+    def collinear_length(self, pt:Point, length:float)-> Point:
+        ratio = length/self.length
+        return self.collinear_ratio(pt, ratio)
+
+    def orthogonal_ratio(self, pt:Point, ratio:float=1)-> Point:
+        pass
+
+    def orthogonal_length(self, pt:Point, length:float)-> Point:
+        pass
+
+    def random(self)-> Point:
+        pass
+
+    def ll_from(self, pt:Point)-> "Line":
+        r"""
+
+        Parameters
+        ----------
+        pt
+
+        Returns
+        -------
+
+        """
+        pass
+
+    parallel_from = ll_from
+    """alias of ll_from"""
+
+    def ortho_from(self, pt:Point)->"Line":
+        pass
+
+    def mediator(self)-> "Line":
+        pass
+
+    def equidistant_with(self, l:"Line")-> "Line":
+        """return the (two) locus of the points  equidistant from the line and from the line l"""
+        pass
+
+    def collinear_at_distance(self, d)-> "Line":
+        pass
+
+    def swap_line(self)-> "Line":
+        pass
+
+    # Methods return triangle -> return a tuple of three vertices of triangle
+
+    # Method return a sacred triangle -> return a tuple of three vertices of triangle
+
+    # Method return a circle -> return a pair of center and through points of a circle
+
+    # Method return a square -> return a pair of adjacent vertex of a square
+
+    # Transformation
+
 
 
 class LineError(ValueError):
@@ -238,6 +664,21 @@ class LineError(ValueError):
     def __str__(self):
         name = getattr(self.method, "__qualname__", str(self.method))
         return f"{name}: {super().__str__()}"
+
+
+class LineRelation(Enum):
+    IDENTICAL = "IDENTICAL"
+    PARALLEL = "PARALLEL"
+    INTERSECT = "INTERSECT"
+
+
+class PointLineRelation(Enum):
+    """
+
+    """
+    BEFORE = "BEFORE"
+    AFTER = "AFTER"
+    BETWEEN = "BETWEEN"
 
 # --------------------
 def distance_(a, b, pt) -> float:
