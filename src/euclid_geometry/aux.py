@@ -1,5 +1,4 @@
 import math
-from enum import Enum
 from typing import Final
 
 DIGITS: Final = 3

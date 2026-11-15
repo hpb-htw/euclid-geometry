@@ -11,7 +11,8 @@ site_name = "Documentation"
 # edit_uri = "edit/main/docs/"
 
 nav = [
-  { "Quickstart" = "get-started.md" },
+  {"Home" = [{"Home"="index.md"}] },
+  {"Quickstart" = [{"Get started" = "get-started.md" }] },
   {"Geometry core" = [
       { "Point"        = "1_geometry-core/11_point.md" },
       { "Line"         = "1_geometry-core/12_line.md" },

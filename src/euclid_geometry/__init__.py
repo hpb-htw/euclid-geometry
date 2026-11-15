@@ -4,7 +4,7 @@ from .matrix import Matrix
 from .list_point import ListPoint
 
 # auxiliary
-from .aux import DIGITS, EPSILON
+from .aux import DIGITS, EPSILON, TAU
 
 # Geometry
 from .point import Point, PointPosition
@@ -28,5 +28,5 @@ __all__ = [
     # Tools
     "mathtools",
     # auxiliary
-    "DIGITS", "EPSILON",
+    "DIGITS", "EPSILON", "TAU"
 ]

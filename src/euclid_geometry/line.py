@@ -1,7 +1,7 @@
 import math
 from enum import Enum
 
-from .aux import EPSILON, INV_PHI
+from .aux import EPSILON, INV_PHI, TAU
 from .point import Point, PointPosition
 from .vector import Vector
 from .mathtools import angle_normalize, barycenter, is_linear_
@@ -864,11 +864,44 @@ class Line:
         return self.pa + (self.pb - self.pa) * INV_PHI
 
     def normalize(self)-> Point:
-        """Normalize line (point at one unit distance) from pa"""
-        return self.pa + (self.pb - self.pa) * self.length
+        r"""
+        Normalize line (point at one unit distance) from pa
+
+        ![LineNormalize](../zzz-media/images/LineNormalize.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line, TAU
+        >>> pA = Point(1, 1)
+        >>> pB = Point(5, 4)
+        >>> lAB = Line(pA, pB)
+        >>> pC = lAB.normalize(); pD = lAB.normalize_inv()
+        >>> parts = 16; roundsAboutA = []; roundsAboutB = []
+        >>> for i in range(parts):
+        ...     angle = (i+1) * TAU/parts
+        ...     roundsAboutA.append( pA.rotate(angle, pC) )
+        ...     roundsAboutB.append( pB.rotate(angle, pD) )
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 5], [0, 4])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB)
+        ...     bp.draw_points(*roundsAboutA); bp.draw_points(*roundsAboutB)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"),
+        ...         direction_deg=-90
+        ...     )
+        ...     return  bp.get_scene()
+        >>> img = render_manim_image(draw, "LineNormalize")
+        >>> img.exists()
+        True
+        >>>
+        ```
+        """
+        return self.pa + (self.pb - self.pa) / self.length
 
     def normalize_inv(self)-> Point:
-        pass
+        """S. `normalize_inv`"""
+        return self.pb + (self.pa - self.pb) / self.length
 
     def collinear_ratio(self, pt:Point, ratio:float=1)-> Point:
         return pt + ratio*(self.pb - self.pa)
