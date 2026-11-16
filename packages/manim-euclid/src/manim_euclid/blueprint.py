@@ -306,7 +306,7 @@ class Blueprint:
         pD = pA - ka*ab # extend A to k*ab
         dC = self.complex_plane.n2p(pC)
         dD = self.complex_plane.n2p(pD)
-        style = STYLE.cline
+        style = STYLE.line
         line_style = merge(style, kwargs).to_dict()
         line = Line(dC, dD, **line_style)
         self.scene.add(line)
@@ -332,7 +332,7 @@ class Blueprint:
         """
         dC = self.complex_plane.n2p(pA)
         dD = self.complex_plane.n2p(pB)
-        style = STYLE.cline
+        style = STYLE.line
         line_style = merge(style, kwargs).to_dict()
         line = Line(dC, dD, **line_style)
         self.scene.add(line)

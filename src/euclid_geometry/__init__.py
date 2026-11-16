@@ -32,6 +32,11 @@ __all__ = [
 ]
 
 """
+
+```pycon
+>>> from euclid_geometry import Point, Line
+>>> pA = Point(, ); pB = Point(, )
+>>> lAB = Line(pA, pB)
 >>> from manim_euclid import Blueprint, render_manim_image
 >>> def draw():
 ...     grid = Blueprint.make_axis([],[])
@@ -41,4 +46,5 @@ __all__ = [
 >>> img.exists()
 TRUE
 >>>
+```
 """

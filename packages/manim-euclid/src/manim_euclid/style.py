@@ -36,7 +36,7 @@ class _FromDict:
 
 @dataclass()
 class SceneStyle(_FromDict):
-    background_color: str = "#CCCCCC"
+    background_color: str = "#F5F5F5"
 
 
 @dataclass()
@@ -49,13 +49,7 @@ class DotStyle(_FromDict):
 
 
 @dataclass()
-class MeStyle(_FromDict):
-    """extend line to the relative length"""
-    add: float = 0.2
-
-
-@dataclass()
-class ClineStyle(_FromDict):
+class LineStyle(_FromDict):
     """STYLE for construction line (most lines are construction line)"""
     fill_color: mm.ManimColor = mm.TEAL_C
     stroke_color: mm.ManimColor = mm.TEAL_C
@@ -151,7 +145,7 @@ class BackgroundLineStyle(_FromDict):
 class Style(_FromDict):
     scene: SceneStyle = field(default_factory=SceneStyle)
     dot: DotStyle = field(default_factory=DotStyle)
-    cline: ClineStyle = field(default_factory=ClineStyle)
+    line: LineStyle = field(default_factory=LineStyle)
     vector: VectorStyle = field(default_factory=VectorStyle)
     label: LabelStyle = field(default_factory=LabelStyle)
     axis: AxisStyle = field(default_factory=AxisStyle)

@@ -7,9 +7,12 @@ Make sure tests run well:
 ```bash
 uv sync --all-packages      # setup local development environment:
                             #  * create a new .venv  
-                            #  * download all dependencies 
+                            #  * download all dependencies
+# Fail fast 
 uv run pytest -x --cov --cov-report=html
-                            # this also create images 
+                            # this also create images
+# run all tests
+uv run pytest --cov --cov-report=html             
 ```
 
 Create PyPi-ready packages:

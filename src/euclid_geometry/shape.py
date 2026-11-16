@@ -1,3 +1,4 @@
+from collections import namedtuple
 from typing import NamedTuple
 
 from .point import Point
@@ -68,3 +69,9 @@ class TriangleShape(NamedTuple):
     pB: Point
     pC: Point
 
+class SquareShape(NamedTuple):
+    r"""
+
+    """
+    pA:Point
+    pB:Point

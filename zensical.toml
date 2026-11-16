@@ -19,6 +19,7 @@ nav = [
   {"Geometry core" = [
       { "Point"        = "1_geometry-core/11_point.md" },
       { "Line"         = "1_geometry-core/12_line.md" },
+      { "Circle"       = "1_geometry-core/13_circle.md" },
       { "Intersection" = "1_geometry-core/98_intersection.md"},
       { "Relation"     = "1_geometry-core/99_relation.md" },
   ]},
