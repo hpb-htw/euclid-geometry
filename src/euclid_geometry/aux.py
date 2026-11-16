@@ -72,3 +72,8 @@ def format_complex(z, digits=DIGITS, tol=EPSILON):
         return f"{real_str}+{imag_str}" if real_str else imag_str
     else:
         return f"{real_str}-{imag_str}" if real_str else f"-{imag_str}"
+
+
+
+def signum(x):
+    return (x > 0) - (x < 0)

@@ -10,7 +10,7 @@ from .aux import DIGITS, EPSILON, TAU
 from .point import Point, PointPosition
 from .line import Line, LineRelation, PointLineRelation
 from .circle import Circle
-
+from .apollonius import Apollonius
 
 from .relation import (LineCircleRelation)
 
@@ -21,7 +21,7 @@ __all__ = [
     # Geometry core
     "Point", "PointPosition",
     "Line", "LineRelation", "PointLineRelation",
-
+    "Apollonius",
     # Algebra
     "Vector", "Matrix", "ListPoint",
 
@@ -30,3 +30,15 @@ __all__ = [
     # auxiliary
     "DIGITS", "EPSILON", "TAU"
 ]
+
+"""
+>>> from manim_euclid import Blueprint, render_manim_image
+>>> def draw():
+...     grid = Blueprint.make_axis([],[])
+...     bp = Blueprint(grid)
+...     return bp.get_scene()
+>>> img = render_manim_image(draw, "")
+>>> img.exists()
+TRUE
+>>>
+"""

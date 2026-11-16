@@ -1,29 +1,31 @@
 # Euclid Geometry
 
-Dieses Paket implementiert eine 2D-Geometrie-Engine, die die Konstruktion
-klassischer euklidischer Figuren erleichtern soll.
-Die Konstruktionen lassen sich mit [PyCairo](https://pycairo.readthedocs.io/en/latest/)
-(statische Bilder) oder [Manim](https://www.manim.community/)
-(Animationen und statische Bilder) rendern.
-Parallel dazu entsteht das Paket `manim-euclid`, das eine Brücke zur Manim-API schlägt.
+This package implements a 2D geometry engine designed to make it easier to
+construct classical Euclidean figures.
+The constructions can be rendered with [PyCairo](https://pycairo.readthedocs.io/en/latest/)
+(static images) or [Manim](https://www.manim.community/)
+(animations and static images).
+In parallel, the package `manim-euclid` is being developed, which bridges the gap to the Manim API.
 
-Euclid Geometry ist stark vom exzellenten LaTeX-Paket
-[tkz-elements](https://ctan.org/pkg/tkz-elements) inspiriert und im Wesentlichen
-eine Portierung davon nach Python. Dank der ausführlichen Dokumentation von
-tkz-elements lässt sich die Portierung zuverlässig umsetzen.
+Euclid Geometry is heavily inspired by the excellent LaTeX package
+[tkz-elements](https://ctan.org/pkg/tkz-elements) by Alain Matthes (al-ma-dev) and is essentially
+a port of it to Python. Thanks to the thorough documentation of
+tkz-elements, the port can be carried out reliably.
 
-Die Beispiele in den folgenden Abschnitten stammen aus der Dokumentation von
-tkz-elements und sind hier in Python umgesetzt.
+The examples in the following sections come from the documentation of
+tkz-elements and have been reimplemented here in Python.
+
+* Geometry core
 
 
-## Herkunft und Lizenz
+## Origin and License
 
-Der Quellcode von Euclid Geometry steht unter der MIT-Lizenz (siehe `LICENCE`).
+The source code of Euclid Geometry is licensed under the MIT License (see `LICENSE.md`).
 
-Teile dieses Projekts sind von [tkz-elements](https://ctan.org/pkg/tkz-elements)
-abgeleitet (Konzept, großen Teil von API-Design, Beispiele aus der Dokumentation). 
-tkz-elements steht unter der LaTeX Project Public License 1.3c. Für diese Teile gelten die
-Bedingungen der LPPL weiterhin; Details in `THIRD_PARTY.md`.
+Parts of this project are derived from [tkz-elements](https://ctan.org/pkg/tkz-elements)
+(the concept, a large part of the API design, and the examples from the documentation).
+tkz-elements is licensed under the LaTeX Project Public License 1.3c. The terms of the
+LPPL continue to apply to these parts; see `THIRD_PARTY.md` for details.
 
-tkz-elements steht unter der
+tkz-elements is licensed under the
 [LaTeX Project Public License (LPPL), Version 1.3c](https://www.latex-project.org/lppl/lppl-1-3c/).

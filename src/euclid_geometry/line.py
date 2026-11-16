@@ -1,8 +1,10 @@
 import math
 from enum import Enum
+from random import random
 
-from .aux import EPSILON, INV_PHI, TAU
+from .aux import EPSILON, INV_PHI, TAU, signum
 from .point import Point, PointPosition
+from .shape import TriangleShape, CircleShape
 from .vector import Vector
 from .mathtools import angle_normalize, barycenter, is_linear_
 
@@ -308,8 +310,6 @@ class Line:
         ----------
         pt
             Point to be checked
-        l
-            line, which defines the segment
         eps
             numeric tolerance
 
@@ -903,24 +903,164 @@ class Line:
         """S. `normalize_inv`"""
         return self.pb + (self.pa - self.pb) / self.length
 
-    def collinear_ratio(self, pt:Point, ratio:float=1)-> Point:
+    def r_collinear_at(self, pt:Point, ratio:float=1)-> Point:
+        r"""
+
+        ![LineRCollinar](../zzz-media/images/LineRCollinear.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(4, 0); pC = Point(1, 3)
+        >>> lAB = Line(pA, pB)
+        >>> pD = lAB.r_collinear_at(pC, 0.5)
+        >>> pE = lAB.r_collinear_at(pC)
+        >>> pF = lAB.l_collinear_at(pC, -3)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([-2, 4], [0, 3])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB)
+        ...     bp.draw_line(pE, pF)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
+        ...         direction_deg=-90
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineRCollinear")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pt
+        ratio
+
+        Returns
+        -------
+
+        """
         return pt + ratio*(self.pb - self.pa)
 
-    def collinear_length(self, pt:Point, length:float)-> Point:
+    def l_collinear_at(self, pt:Point, length:float)-> Point:
+        r""" S `r_collinear_at`
+
+        Parameters
+        ----------
+        pt
+        length
+
+        Returns
+        -------
+
+        """
         ratio = length/self.length
-        return self.collinear_ratio(pt, ratio)
+        return self.r_collinear_at(pt, ratio)
 
-    def orthogonal_ratio(self, pt:Point, ratio:float=1)-> Point:
-        pass
+    def r_orthogonal_at(self, pt:Point, ratio:float=1)-> Point:
+        r"""
 
-    def orthogonal_length(self, pt:Point, length:float)-> Point:
-        pass
+        ![LineROrthogonalAt](../zzz-media/images/LineROrthogonalAt.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0, 0); pB = Point(2, 0); pC = Point(1, 1)
+        >>> lAB = Line(pA, pB)
+        >>> pD = lAB.r_orthogonal_at(pC, 0.5)
+        >>> pE = lAB.r_orthogonal_at(pC)
+        >>> pF = lAB.l_orthogonal_at(pC, -3)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 2], [-3, 3])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB);
+        ...     bp.draw_line(pE, pF)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), direction_deg=-90
+        ...     )
+        ...     bp.draw_labeled_points(
+        ...         (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
+        ...         direction_deg=0
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineROrthogonalAt")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pt
+        ratio
+
+        Returns
+        -------
+
+        """
+        return orthogonal_at_(self.pa, self.pb, pt, ratio)
+
+
+    def l_orthogonal_at(self, pt:Point, length:float)-> Point:
+        r"""
+        S: `r_orthogonal_at`
+
+        Parameters
+        ----------
+        pt
+        length
+
+        Returns
+        -------
+
+        """
+        ratio = length / self.length
+        return orthogonal_at_(self.pa, self.pb, pt, ratio)
 
     def random(self)-> Point:
-        pass
+        r"""
+        [tkz-elements:12.7.14] returns a point belonging to the segment.
+
+        Returns
+        -------
+
+        """
+        return self.point(random())
 
     def ll_from(self, pt:Point)-> "Line":
         r"""
+        Alias: parallel_from
+
+        ![LineLlFrom](../zzz-media/images/LineLlFrom.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(1, 1); pB = Point(2, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pC = lAB.north_pa; pD = lAB.south_pa
+        >>> lCD = Line(pC, pD)
+        >>> lBE = lCD.parallel_from(pB)
+        >>> _, pE = lBE.get()
+        >>> lCD.is_parallel(lBE)
+        True
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 4], [-1, 2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pC, pD)
+        ...     bp.draw_line(pB, pE)
+        ...     bp.draw_segment(pB, pA)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"),
+        ...         direction_deg=-90
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineLlFrom")
+        >>> img.exists()
+        True
+        >>>
+        ```
 
         Parameters
         ----------
@@ -930,32 +1070,314 @@ class Line:
         -------
 
         """
-        pass
+        return Line(pt, pt + self.pb - self.pa)
 
     parallel_from = ll_from
     """alias of ll_from"""
 
     def ortho_from(self, pt:Point)->"Line":
-        pass
+        r"""
+
+        ![LineOrthoFrom](../zzz-media/images/LineOrthoFrom.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(1, 1); pB = Point(3, 2)
+        >>> lAB = Line(pA, pB)
+        >>> pC = Point(1, 3)
+        >>> lCD = lAB.ortho_from(pC)
+        >>> pD = lCD.pb
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 3],[1, 5])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineOrthoFrom")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        pt
+
+        Returns
+        -------
+
+        """
+        v = (self.pb - self.pa) * Point(0, 1)
+        return Line(pt - v, pt + v)
+
+    orthogonal_from = ortho_from
+    r"""Alias of ortho_from"""
 
     def mediator(self)-> "Line":
-        pass
+        r"""
 
-    def equidistant_with(self, l:"Line")-> "Line":
-        """return the (two) locus of the points  equidistant from the line and from the line l"""
-        pass
+        ![LineMediator](../zzz-media/images/LineMediator.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(5, 0)
+        >>> lAB = Line(pA, pB)
+        >>> pM = lAB.mid
+        >>> mediator = lAB.mediator()
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0,5],[-3,3])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB); bp.draw_segment(*mediator.get())
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pM, "M")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineMediator")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Returns
+        -------
+
+        """
+        m = self.mid
+        v = self.pb - m
+        pa = m + Point(-v.im,  v.re)
+        pb = m + Point( v.im, -v.re)
+        return Line( pa, pb )
 
     def collinear_at_distance(self, d)-> "Line":
-        pass
+        r"""
+
+        ![LineCollinearAtDistance](../zzz-media/images/LineCollinearAtDistance.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(5, 2)
+        >>> lAB = Line(pA, pB)
+        >>> ln = lAB.collinear_at_distance(-1)
+        >>> pC, pD = ln.get()
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0,5],[0,2])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), direction_deg=-90
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineCollinearAtDistance")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        d
+
+        Returns
+        -------
+
+        """
+        u = self.l_orthogonal_at(self.pa, d)
+        v = self.r_collinear_at(u)
+        return Line(u, v)
+
+    def intersect(self, other:"Line")-> Point|None:
+        r"""
+
+        ![LineIntersect](../zzz-media/images/LineIntersect.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> pI = Point(8,6); pA = Point(6,7); pB = Point(2, 9)
+        >>> pC = Point(10, 9); pD = Point(4, 0)
+        >>> lAB = Line(pA, pB); lCD = Line(pC, pD)
+        >>> calIntersection = lAB.intersect(lCD)
+        >>> pI.identity(calIntersection)
+        True
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 10],[0, 10], length_scale=0.75)
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB, ka=0.65); bp.draw_line(pC, pD,k=0.1)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), direction_deg=45
+        ...     )
+        ...     bp.draw_labeled_points(
+        ...         (pC, "C"), (pD, "D"), direction_deg=0
+        ...     )
+        ...     bp.draw_labeled_points(
+        ...         (pI, "I"), direction_deg=-90
+        ...     )
+        ...     bp.draw_point(calIntersection)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineIntersect")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        other
+
+        Returns
+        -------
+
+        """
+        la = self.length
+        lb = other.length
+        if la < EPSILON or lb < EPSILON:
+            return None
+
+        a, b = self.get()
+        c, d = other.get()
+        x1, y1 = a.re, a.im
+        x2, y2 = b.re, b.im
+        x3, y3 = c.re, c.im
+        x4, y4 = d.re, d.im
+        det = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+        if abs(det) < EPSILON*la*lb: # almost parallel
+            return None
+
+        nx = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)
+        ny = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)
+        return Point(nx/det, ny/det)
+
+    def equidistant_with(self, l:"Line")-> "list[Line]":
+        r"""return the (two) locus of the points  equidistant from the line and from the line l
+
+        ![LineEquidistantWith](../zzz-media/images/LineEquidistantWith.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(4, 1); pC = Point(0, 3); pD = Point(4, 2)
+        >>> lAB = Line(pA, pB); lCD = Line(pC, pD)
+        >>> b1,b2 = lAB.equidistant_with(lCD)
+        >>> pI = lAB.intersect(lCD)
+        >>> pE = b1.report(3, pI); pF = b1.report(-3, pI)
+        >>> pG = b2.report(3, pI); pH = b2.report(-3, pI)
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> import manim as mn
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 6],[0,3])
+        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     bp.draw_line(pA, pB, kb=1.1); bp.draw_line(pC, pD, kb=1.1)
+        ...     bp.draw_line(pE, pF, k=0.1, stroke_color=mn.RED)
+        ...     bp.draw_line(pG, pH, k=0, stroke_color=mn.RED_B)
+        ...     bp.draw_labeled_points(
+        ...         (pI, "I"), (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+        ...     )
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineEquidistantWith.png")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        l:Line
+
+        Returns
+        -------
+        """
+        return lines_equidistant_(self, l)
 
     def swap_line(self)-> "Line":
-        pass
+        r"""[tkz-elements:12.8.8]
+        This method is not intended for frequent use, but it can be useful in specific contexts.
+        When a line is created, it is defined by two points—pa and pb—which determine the direction of the line.
+        In certain geometric constructions (notably involving conics),
+        the orientation of the line can affect the outcome of computations or methods.
+
+        Returns
+        -------
+
+        """
+        return Line(self.pb, self.pa)
+
+    # -------------------------
+    # Method return a circle -> return a pair of center and through points of a circle
+    # -------------------------
+    def circle(self, swap=False)-> CircleShape:
+        r"""
+        returns a circle with center is pa, and though pb, or swapped if swap is true.
+        Parameters
+        ----------
+        swap
+
+        Returns
+        -------
+
+        """
+        if swap:
+            return CircleShape(self.pb, self.pa)
+        return CircleShape(self.pa, self.pb)
+
+    def diameter(self)-> CircleShape:
+        r"""
+        returns a circle with this segment as diameter
+
+        Returns
+        -------
+
+        """
+        center = self.mid
+        return CircleShape(center, self.pb)
+
 
     # Methods return triangle -> return a tuple of three vertices of triangle
+    def equilateral(self, swap=False)-> TriangleShape:
+        r"""
+
+        ![LineEquilateral](../zzz-media/images/LineEquilateral.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0, 2); pB = Point(3, 1)
+        >>> lAB = Line(pA, pB)
+        >>> pC = lAB.equilateral().pC
+        >>> pD = lAB.equilateral(swap=True).pC
+        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> def draw():
+        ...     grid = Blueprint.make_axis([0, 3],[0, 2])
+        ...     bp = Blueprint(grid)
+        ...     bp.draw_polygon(pA, pD, pB, pC)
+        ...     bp.draw_labeled_points(
+        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+        ...     )
+        ...     bp.draw_segment(pA, pB)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(draw, "LineEquilateral")
+        >>> img.exists()
+        TRUE
+        >>>
+        ```
+
+        Parameters
+        ----------
+        swap
+
+        Returns
+        -------
+
+        """
+        direction = -math.pi/3 if swap else math.pi/3
+        pt = self.pa.rotate(direction, self.pb)
+        return TriangleShape(self.pa, self.pb, pt)
 
     # Method return a sacred triangle -> return a tuple of three vertices of triangle
 
-    # Method return a circle -> return a pair of center and through points of a circle
+
 
     # Method return a square -> return a pair of adjacent vertex of a square
 
@@ -1008,3 +1430,25 @@ def div_harmonic_int_(a:Point, b:Point, n:Point)-> Point:
 def div_harmonic_ext_(a:Point, b:Point, n:Point)-> Point:
     k = abs(a - n) / abs(b - n)
     return Point( barycenter((a, 1), (b, -k)) )
+
+
+def orthogonal_at_(a:Point, b:Point, pt:Point, k:float=1):
+    return pt + k * (b - a) * Point(0, 1)
+
+def lines_equidistant_(l1:"Line", l2:"Line")-> "list[Line]":
+    c, d = l2.get()
+    if l1.is_parallel(l2):
+        distance = l2.distance(c)
+        sign = signum( l1.side_line(c) )
+        mid = l1.collinear_at_distance(sign * distance / 2)
+        return [mid]
+    i = l1.intersect(l2)
+    u = l1.report(1, i)
+    up = l1.report(-1, i)
+    v = l2.report( 1, i)
+    # vp = l2.report(-1, i)
+    b1 = Line(u, v).mediator()
+    b2 = Line(v, up).mediator()
+    return [b1, b2]
+
+

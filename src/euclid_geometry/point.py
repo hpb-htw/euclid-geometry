@@ -304,6 +304,31 @@ class Point(complex):
         x -= d
         return Point(x, y)
 
+    def identity(self, other:"Point"):
+        r"""
+        A point is considered to be identity to other point if the euclidian distance from this point
+        to other point is less than EPSILON.
+
+        ```pycon
+        >>> from euclid_geometry import Point
+        >>> pA = Point(0.3333333333333, 0.3333333333333)
+        >>> pB = Point(1/3, 1/3)
+        >>> pA.identity(pB)
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        other
+
+        Returns
+        -------
+
+        """
+        d = other - self
+        return abs(d) < EPSILON
+
     def normalize(self)-> "Point":
         """
         returns a new point located on the segment from the origin to the current point,

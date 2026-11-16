@@ -8,7 +8,8 @@ Make sure tests run well:
 uv sync --all-packages      # setup local development environment:
                             #  * create a new .venv  
                             #  * download all dependencies 
-uv run pytest               # run all test 
+uv run pytest -x --cov --cov-report=html
+                            # this also create images 
 ```
 
 Create PyPi-ready packages:
