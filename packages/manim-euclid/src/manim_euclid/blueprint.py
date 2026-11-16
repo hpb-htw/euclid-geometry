@@ -502,7 +502,7 @@ class Blueprint:
 
     @staticmethod
     def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y = None,
-                  length_ratio=1) -> tuple[ComplexPlane,VGroup]:
+                  length_scale=1) -> tuple[ComplexPlane,VGroup]:
         """Usage:
 
         ```python
@@ -529,8 +529,8 @@ class Blueprint:
             extend in x direction
         extend_y:
             extend in y drection
-        length_ratio:
-            Ration of x:y, default 1
+        length_scale:
+            scale length of x and y
 
 
         Returns
@@ -542,8 +542,8 @@ class Blueprint:
         _x_range = [*x_range]
         _y_range = [*y_range]
         complex_plane = ComplexPlane(
-            x_range=[*x_range, 1], x_length=x_length * length_ratio,
-            y_range=[*y_range, 1], y_length=y_length * length_ratio,
+            x_range=[*x_range, 1], x_length=x_length * length_scale,
+            y_range=[*y_range, 1], y_length=y_length * length_scale,
             x_axis_config=STYLE.axis,
             y_axis_config=STYLE.axis,
             background_line_style={"stroke_opacity": 0},
