@@ -685,8 +685,8 @@ def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WAR
         Path to generated image
     """
     manim_config = {
-        "pixel_width": 1280,
-        "pixel_height": 720,
+        "pixel_width": 3840,
+        "pixel_height": 2160,
         "frame_rate": 30,
         "save_last_frame": True,
         "format": "png",

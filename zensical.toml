@@ -41,7 +41,9 @@ nav = [
 ]
 
 # extra_css = ["stylesheets/extra.css"]
-extra_css = ["stylesheets/codeblock.css"]
+extra_css = ["stylesheets/codeblock.css",
+    "stylesheets/fontstack.css"
+]
 # extra_javascript = ["javascripts/extra.js"]
 extra_javascript = [
   "javascripts/mathjax.js",
@@ -83,6 +85,7 @@ features = [
   # "toc.follow",
   # "toc.integrate",
 ]
+font=false
 
 # logo = "assets/logo.png"
 
@@ -148,6 +151,8 @@ pymdownx.tabbed.alternate_style = true
 pymdownx.tabbed.combine_header_slug = true
 pymdownx.tasklist.custom_checkbox = true
 pymdownx.tilde = {}
+
+[project.markdown_extensions.zensical.extensions.glightbox]
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["src", "packages/manim-euclid/src"]   # where mylib lives; omit if it's in the project root
