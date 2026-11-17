@@ -7,6 +7,12 @@ from typing import Any, Final, Self, get_type_hints, Iterator, Mapping
 import manim as mm
 from manim import ArrowTriangleFilledTip
 
+COLORS = ['#1b9e77','#d95f02','#7570b3','#e7298a',
+          '#66a61e','#e6ab02','#a6761d','#666666']
+OBJECTS = ['line', 'circle', 'vector', 'polygon',
+           'ellipse', 'parable', 'hyperbole', 'others']
+
+COLOR_MAP = dict(zip(OBJECTS, COLORS))
 
 class _FromDict:
     """Variant 2: ignore unknown keys, recurse into nested dataclasses."""
@@ -51,17 +57,25 @@ class DotStyle(_FromDict):
 @dataclass()
 class LineStyle(_FromDict):
     """STYLE for construction line (most lines are construction line)"""
-    fill_color: mm.ManimColor = mm.TEAL_C
-    stroke_color: mm.ManimColor = mm.TEAL_C
+    fill_color: mm.ManimColor = COLOR_MAP['line']
+    stroke_color: mm.ManimColor = COLOR_MAP['line']
     stroke_width: float = 3
 
 @dataclass()
 class VectorStyle(_FromDict):
     """STYLE for vector"""
-    fill_color: mm.ManimColor = mm.TEAL_C
-    stroke_color: mm.ManimColor = mm.TEAL_C
+    fill_color: mm.ManimColor = COLOR_MAP['vector']
+    stroke_color: mm.ManimColor = COLOR_MAP['vector']
     stroke_width: float = 3
     tip: ArrowTriangleFilledTip = ArrowTriangleFilledTip()
+
+@dataclass()
+class CircleStyle(_FromDict):
+    r"""Style for Circle"""
+    fill_color: mm.ManimColor = COLOR_MAP['circle']
+    stroke_color: mm.ManimColor = COLOR_MAP['circle']
+    stroke_width: float = 3
+
 
 
 @dataclass()
@@ -147,6 +161,7 @@ class Style(_FromDict):
     dot: DotStyle = field(default_factory=DotStyle)
     line: LineStyle = field(default_factory=LineStyle)
     vector: VectorStyle = field(default_factory=VectorStyle)
+    circle: CircleStyle = field(default_factory=CircleStyle)
     label: LabelStyle = field(default_factory=LabelStyle)
     axis: AxisStyle = field(default_factory=AxisStyle)
     grid: GridStyle = field(default_factory=GridStyle)

@@ -59,8 +59,12 @@ class Circle:
 
         ```pycon
         >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
+        >>> pA = Point(0, 0); pB = Point(0,2)
+        >>> cAB = Circle(pA, pB)
+        >>> pC = Point(2, 2); pD = Point(2, 3)
+        >>> lCD = Line(pC, pD)
+        >>> cAB.is_tangent(lCD)
+        True
         >>> from manim_euclid import Blueprint, render_manim_image
         >>> def draw():
         ...     grid = Blueprint.make_axis([],[])

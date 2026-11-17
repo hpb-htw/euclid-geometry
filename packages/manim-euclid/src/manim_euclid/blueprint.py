@@ -488,6 +488,42 @@ class Blueprint:
         """
         return [ self.draw_segment(s[0], s[1], **kwargs) for s in segments ]
 
+    def draw_circle(self, center:complex, through:complex, **circle_kwarg):
+        r"""
+
+        ![BlueprintDrawCircle](../zzz-media/images/BlueprintDrawCircle.png)
+
+        ```python
+        >>> def construct() -> Scene:
+        ...     grid = Blueprint.make_axis([0,5], [0,5])
+        ...     bp = Blueprint(grid, add_grid=True)
+        ...     center = 2.5+2.5j
+        ...     bp.draw_circle( center, 0+0j )
+        ...     bp.draw_point(center)
+        ...     return bp.get_scene()
+        >>> img = render_manim_image(construct, "BlueprintDrawCircle")
+        >>> img.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        center
+        through
+        circle_kwarg
+
+        Returns
+        -------
+
+        """
+        c = self.complex_plane.n2p(center)
+        r = abs(through - center)
+        style = STYLE.circle
+        circle_style = merge(style, circle_kwarg).to_dict()
+        circle = Circle(radius=r, arc_center=c, **circle_style)
+        self.scene.add(circle)
+        return circle
 
     def get_scene(self):
         """
