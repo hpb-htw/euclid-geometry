@@ -34,7 +34,7 @@ __all__ = [
 """
 
 ```pycon
->>> from euclid_geometry import Point, Line
+>>> from euclid_geometry import Point, Circle
 >>> pA = Point(, ); pB = Point(, )
 >>> lAB = Line(pA, pB)
 >>> from manim_euclid import Blueprint, render_manim_image

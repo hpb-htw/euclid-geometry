@@ -12,6 +12,9 @@ class LineCircleRelation(Enum):
     TANGENT = "TANGENT"
     SECANT = "SECANT"
 
+def line_circle_position(line:"Line", circle:"Circle"):
+    pass
+
 
 
 
