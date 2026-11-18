@@ -58,9 +58,10 @@ class Blueprint:
         ```pycon
         >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
         >>> axis = Blueprint.make_axis([0,3], [0,3])
+        >>> p = 2 + 2j
         >>> class DrawPoint(BlueprintImg):
         ...     def construct(self) -> None:
-        ...         self.draw_point(2 + 2j)
+        ...         self.draw_point(p)
         >>> img = render_manim_image(lambda : DrawPoint(axis), "BlueprintDrawPoint")
         >>> img.exists()
         True
