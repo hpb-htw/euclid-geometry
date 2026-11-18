@@ -19,11 +19,10 @@ class BlueprintImg(Scene):
     def draw_point(self, p:complex, **kwargs) -> Dot:
         dot = self.bp.draw_point(p, **kwargs)
         self.play( Create(dot) )
-        return Dot
+        return dot
 
 
-    def get_scene(self):
-        return self.scene
+
 
     pass
 
