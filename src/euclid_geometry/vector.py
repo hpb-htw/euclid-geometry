@@ -61,12 +61,12 @@ class Vector:
         >>> w.head, w.tail
         ((4,3), (0,1))
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([0, 3], [0, 4])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([0, 3], [0, 4])
+        ...     bp = BlueprintImg(axis)
         ...     bp.draw_labeled_vector(*u.get(), r"\vec{u}", direction_deg=0)
         ...     bp.draw_labeled_vector(*v.get(), r"\vec{v}", direction_deg=-90)
         ...     bp.draw_labeled_vector(*w.get(), r"\vec{w}", at=1)
-        ...     bp.draw_vector(pB, w.head, stroke_color=mn.RED)
+        ...     bp.draw(pB, w.head, stroke_color=mn.RED)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "VectorHead")
         >>> img.exists()

@@ -11,6 +11,6 @@ def test_draw_circle():
          bp.draw_points(center, through)
          return bp.get_scene()
 
-    img = render_manim_image(construct, "BlueprintDrawCircle")
+    img = render_manim_image(construct, "CircleTest_DrawCircle")
     img.is_file()
 

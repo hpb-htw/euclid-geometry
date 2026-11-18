@@ -11,7 +11,7 @@ class DrawAVector:
         self.bp = BlueprintImg(grid)
 
     def draw(self):
-        self.bp.draw_vector(self.a, self.b, stroke_color=mn.RED_E)
+        self.bp.draw_points(self.a, self.b, stroke_color=mn.RED_E)
 
     def make_picture(self):
         self.initial()
@@ -20,7 +20,7 @@ class DrawAVector:
 
 def test_draw_vector_2():
     d = DrawAVector()
-    render_manim_image(lambda : d.make_picture(), "BlueprintDrawVector2")
+    render_manim_image(lambda : d.make_picture(), "VectorTest_DrawVector2")
 
 
 def test_draw_vector():
@@ -41,5 +41,5 @@ def test_draw_vector():
         initial()
         return draw()
 
-    img = render_manim_image(make_picture, "BlueprintDrawVector")
+    img = render_manim_image(make_picture, "VectorTest_DrawVector")
     img.exists()

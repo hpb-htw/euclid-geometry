@@ -32,9 +32,9 @@ class Point(complex):
     >>> pA = Point(1, 2)         # created from a pair of coordinates
     >>> pB = Point(1.5 + 1.5j)   # from a complex number
     >>> # define complex plan
-    >>> grid = BlueprintImg.make_axis([0, 1.5], [0, 2.5])
+    >>> axis = BlueprintImg.make_axis([0, 1.5], [0, 2.5])
     >>> def draw() -> Scene:
-    ...     bp = BlueprintImg(grid, add_grid=True)
+    ...     bp = BlueprintImg(axis, add_grid=True)
     ...     # Drawing
     ...     dA = bp.draw_point(pA)
     ...     dB = bp.draw_point(pB)
@@ -129,10 +129,10 @@ class Point(complex):
         >>> pA = Point.polar(distance,  angle)
         >>> pB = Point.polar(distance, -angle)
         >>> pC = Point.polar(distance, 0)
-        >>> grid = BlueprintImg.make_axis([0, 2], [-1.5, 1.5])
+        >>> axis = BlueprintImg.make_axis([0, 2], [-1.5, 1.5])
         >>> # draw
         >>> def draw() -> Scene:
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     dA = bp.draw_point(pA)
         ...     dB = bp.draw_point(pB)
         ...     dC = bp.draw_point(pC)
@@ -173,9 +173,9 @@ class Point(complex):
         >>> pA = Point.polar_deg(distance,  angle)
         >>> pB = Point.polar_deg(distance, -angle)
         >>> pC = Point.polar_deg(distance, 0)
-        >>> grid = BlueprintImg.make_axis([0, 2], [-1.5, 1.5])
+        >>> axis = BlueprintImg.make_axis([0, 2], [-1.5, 1.5])
         >>> def draw() -> Scene:
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     dA = bp.draw_point(pA)
         ...     dB = bp.draw_point(pB)
         ...     dC = bp.draw_point(pC)
@@ -238,8 +238,8 @@ class Point(complex):
         >>> pO = Point(0, 0); pA = pO.east(); pAp = pO.east(1).north(1)
         >>> pB = pO.north(); pC = pO.west(); pD = pO.south()
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-1,1],[-1,1])
-        ...     bp = BlueprintImg(grid, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([-1,1],[-1,1])
+        ...     bp = BlueprintImg(axis, add_coordinates=False)
         ...     bp.draw_polygon(pA, pB, pC, pD)
         ...     bp.draw_points(pO, pA, pB, pC, pD, pAp)
         ...     return bp.get_scene()
@@ -350,8 +350,8 @@ class Point(complex):
         >>> pU = pC.normalize_from(pB)
         >>> # draw
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([0, 4], [0, 5])
-        ...     bp = BlueprintImg(grid, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([0, 4], [0, 5])
+        ...     bp = BlueprintImg(axis, add_coordinates=False)
         ...     bp.draw_line(pA, pB); bp.draw_line(pB, pC)
         ...     bp.draw_segment(pA, pB, stroke_color=mn.RED_E)
         ...     points_with_label = [(pA, "A"), (pB,"B"), (pC,"C"), (pN,"N"), (pU,"U")]
@@ -420,8 +420,8 @@ class Point(complex):
         >>> pC = pA.orthogonal()
         >>> # drawing
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 3])
-        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([-1, 3], [0, 3])
+        ...     bp = BlueprintImg(axis, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments(*[
         ...           (pO, pC), (pO, pA)
         ...           ])
@@ -482,8 +482,8 @@ class Point(complex):
         >>> pC = Point(0.25, 1)
         >>> pB = pA.at(pC)
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 3])
-        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([-1, 3], [0, 3])
+        ...     bp = BlueprintImg(axis, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments((pO, pC), (pA,pB))
         ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
@@ -510,8 +510,8 @@ class Point(complex):
         >>> pD = pT.at(pC)
         >>> # draw
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 3])
-        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([-1, 3], [0, 3])
+        ...     bp = BlueprintImg(axis, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments(*[
         ...         (pO, pA), (pA,pB), (pA,pC), (pC, pD), (pO,pB)
         ...     ])
@@ -554,8 +554,8 @@ class Point(complex):
         >>> pB = pA.shift_orthogonal_to(pAp, 1.5)
         >>> pD = pA.shift_orthogonal_to(pAp, -1.5)
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([0, 4], [0, 3])
-        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([0, 4], [0, 3])
+        ...     bp = BlueprintImg(axis, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments( (pA, pAp), (pA,pB), (pA,pD) )
         ...     bp.draw_labeled_points( (pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-") )
         ...     return bp.get_scene()
@@ -599,8 +599,8 @@ class Point(complex):
         >>> pB = pA.shift_collinear_to(pC, 1.5)
         >>> # draw
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 2])
-        ...     bp = BlueprintImg(grid, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([-1, 3], [0, 2])
+        ...     bp = BlueprintImg(axis, add_coordinates=False)
         ...     bp.draw_segments( (pA, pB), (pA, pC) )
         ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), (pC, "C")
@@ -644,8 +644,8 @@ class Point(complex):
         ... )
         >>> rotated_points = pX.rotate(math.pi/4, others)
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-3,2], [-2, 3])
-        ...     bp = BlueprintImg(grid, add_coordinates=False)
+        ...     axis = BlueprintImg.make_axis([-3,2], [-2, 3])
+        ...     bp = BlueprintImg(axis, add_coordinates=False)
         ...     labels = ["A", "B", "C", "D"]
         ...     bp.draw_labeled_points(*list(zip(others, labels)))
         ...     r_label = [f"{p}'" for p in labels]

@@ -12,13 +12,13 @@ from .style import STYLE, merge
 
 
 class BlueprintImg:
-    """helper class to generate MObject in conjunction with a NumberPlane"""
+    """encapsulate draw commands in a Manim Scene to make images"""
 
     def __init__(self, grid:tuple[ComplexPlane, VGroup],
                  add_grid=True, add_coordinates=True):
         """Create a Blueprint in a Scene
 
-        ![Blueprint Constructor](../zzz-media/images/BlueprintConstructor.png )
+        ![Blueprint Constructor](../zzz-media/images/BlueprintImgageConstructor.png )
 
         Usage:
         ```python
@@ -26,13 +26,13 @@ class BlueprintImg:
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [1, 4]; y_range = [3, 5]
-        ...     grid = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis(x_range, y_range)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     dB = bp.draw_point( 4+5j )
         ...     # debug
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintConstructor")
+        >>> img = render_manim_image(draw, "BlueprintImgageConstructor")
         >>> img.is_file()
         True
         >>>
@@ -80,19 +80,19 @@ class BlueprintImg:
         """
         Draw a list of points:
 
-        ![Blueprint Draw Points](../zzz-media/images/BlueprintDrawPoints.png )
+        ![Blueprint Draw Points](../zzz-media/images/BlueprintImageDrawPoints.png )
 
         ```pycon
         >>> import cmath
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3]
-        ...     grid = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis(x_range, y_range)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     l = 3
         ...     a = 0 + 0j; b = cmath.rect(l, cmath.pi/3); c = l + 0j
         ...     p = bp.draw_points(a, b, c)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintDrawPoints")
+        >>> img = render_manim_image(draw, "BlueprintImageDrawPoints")
         >>> img.is_file()
         True
         >>>
@@ -140,25 +140,26 @@ class BlueprintImg:
 
     def add_tex_label(self, dot:Dot, tex:str, radius=0.5, direction_deg=45, **kwargs)-> MathTex:
         r"""
+
+        ![Blueprint.add_tex_label](../zzz-media/images/BlueprintImageAddTexLabel.png)
+
         Usage:
         ```pycon
         >>> from manim_euclid import BlueprintImg
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3.5]
-        ...     grid = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis(x_range, y_range)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     label = bp.add_tex_label(dA, r"\alpha", **{"fill_color": mn.RED})
         ...     ilabel = bp.add_tex_label(dA, f"2 + 3i", radius=0.5, direction_deg=180)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintAddTexLabel")
+        >>> img = render_manim_image(draw, "BlueprintImageAddTexLabel")
         >>> img.is_file()
         True
         >>>
         ```
-
-        ![Blueprint.add_tex_label](../zzz-media/images/BlueprintAddTexLabel.png)
 
         Parameters
         ----------
@@ -181,7 +182,7 @@ class BlueprintImg:
         r"""
         Add mixed label next to a Manim Dot
 
-        ![BlueprintAddTextLabel](../zzz-media/images/BlueprintAddTextLabel.png)
+        ![BlueprintAddTextLabel](../zzz-media/images/BlueprintImageAddTextLabel.png)
 
         Usage:
 
@@ -190,8 +191,8 @@ class BlueprintImg:
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3.5]
-        ...     grid = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis(x_range, y_range)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     label = bp.add_text_label(dA, r"Pkt mit Beschriftung: $\alpha$",
         ...         radius=0.5, direction_deg=90,
@@ -199,7 +200,7 @@ class BlueprintImg:
         ...     ilabel = bp.add_text_label(dA, r"Koordinaten: $2 + 3i$",
         ...         radius=0.5, direction_deg=270)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintAddTextLabel")
+        >>> img = render_manim_image(draw, "BlueprintImageAddTextLabel")
         >>> img.is_file()
         True
         >>>
@@ -236,7 +237,7 @@ class BlueprintImg:
     def draw_polygon(self, *points:complex, **kwargs):
         """
 
-        ![Blueprint Draw Points](../zzz-media/images/BlueprintDrawPolygon.png )
+        ![Blueprint Draw Points](../zzz-media/images/BlueprintImageDrawPolygon.png )
 
         Usage:
 
@@ -244,13 +245,13 @@ class BlueprintImg:
         >>> import cmath
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3]
-        ...     grid = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis(x_range, y_range)
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     l = 3
         ...     a = 0 + 0j; b = cmath.rect(l, cmath.pi/3); c = l + 0j
         ...     p = bp.draw_polygon(a, b, c)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintDrawPolygon")
+        >>> img = render_manim_image(draw, "BlueprintImageDrawPolygon")
         >>> img.is_file()
         True
         >>>
@@ -345,7 +346,7 @@ class BlueprintImg:
     def draw_labeled_segment(self, pA:complex, pB:complex,
                                label:str, at=0.5, **label_kwargs):
         r"""
-        ![Blueprint Draw labeld segment](../zzz-media/images/BlueprintDrawLabeledSegment.png)
+        ![BlueprintImage Draw labeld segment](../zzz-media/images/BlueprinImagetDrawLabeledSegment.png)
 
         Usage:
 
@@ -353,12 +354,12 @@ class BlueprintImg:
         >>> from manim_euclid import BlueprintImg,render_manim_image
         >>> def draw():
         ...     pA = 1 + 2j; pB = -3 + 2.5j
-        ...     grid = BlueprintImg.make_axis([-3,1], [0,3])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([-3,1], [0,3])
+        ...     bp = BlueprintImg(axis)
         ...     bp.draw_labeled_segment(pA, pB, r"\vec{v}",
         ...         at=0.25, direction_deg=90, radius=0.25)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintDrawLabeledSegment")
+        >>> img = render_manim_image(draw, "BlueprinImagetDrawLabeledSegment")
         >>> img.exists()
         True
         >>>
@@ -384,18 +385,18 @@ class BlueprintImg:
     def draw_vector(self, pA:complex, pB:complex, **vector_kwargs):
         r"""
 
-        ![BlueprintDrawvector](../zzz-media/images/BlueprintDrawVector.png)
+        ![BlueprintDrawvector](../zzz-media/images/BlueprintImageDrawVector.png)
 
         ```pycon
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> import manim as mn
         >>> a = 1 + 3j; b = -1 + 4j
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([-1,1], [3, 4])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([-1,1], [3, 4])
+        ...     bp = BlueprintImg(axis)
         ...     bp.draw_vector(a, b, stroke_color=mn.RED_E)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintDrawVector")
+        >>> img = render_manim_image(draw, "BlueprintImageDrawVector")
         >>> img.exists()
         True
         >>>
@@ -426,18 +427,18 @@ class BlueprintImg:
                             label:str, at=0.5, **label_kwargs):
         r"""
 
-        ![Draw labeled vector](../zzz-media/images/BlueprintDrawLabeledVector.png)
+        ![Draw labeled vector](../zzz-media/images/BlueprintImageDrawLabeledVector.png)
 
         ```pycon
         >>> from manim_euclid import BlueprintImg,render_manim_image
         >>> def draw():
         ...     pA = 1 + 2j; pB = -3 + 2.5j
-        ...     grid = BlueprintImg.make_axis([-3,1], [0,3])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([-3,1], [0,3])
+        ...     bp = BlueprintImg(axis)
         ...     bp.draw_labeled_vector(pA, pB, r"\vec{v}",
         ...         at=0.70, direction_deg=90, radius=0.25)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "BlueprintDrawLabeledVector")
+        >>> img = render_manim_image(draw, "BlueprintImageDrawLabeledVector")
         >>> img.exists()
         True
         >>>
@@ -485,20 +486,20 @@ class BlueprintImg:
         """
         return [ self.draw_segment(s[0], s[1], **kwargs) for s in segments ]
 
-    def draw_circle(self, center:complex, through:complex, **circle_kwarg):
+    def draw_circle(self, center:complex, through:complex, **circle_kwarg)-> Circle:
         r"""
 
-        ![BlueprintDrawCircle](../zzz-media/images/BlueprintDrawCircle.png)
+        ![BlueprintDrawCircle](../zzz-media/images/BlueprintImageDrawCircle.png)
 
         ```python
         >>> def construct() -> Scene:
-        ...     grid = BlueprintImg.make_axis([0,5], [0,5])
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis([0,5], [0,5])
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     center = 2.5+2.5j
         ...     bp.draw_circle( center, 0+0j )
         ...     bp.draw_point(center)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(construct, "BlueprintDrawCircle")
+        >>> img = render_manim_image(construct, "BlueprintImageDrawCircle")
         >>> img.is_file()
         True
         >>>
@@ -541,10 +542,10 @@ class BlueprintImg:
 
         ```python
         >>> def construct() -> Scene:
-        ...     grid = BlueprintImg.make_axis([2,4], [3,5])
-        ...     bp = BlueprintImg(grid, add_grid=True)
+        ...     axis = BlueprintImg.make_axis([2,4], [3,5])
+        ...     bp = BlueprintImg(axis, add_grid=True)
         ...     return bp.get_scene()
-        >>> img = render_manim_image(construct, "MakeAxis")
+        >>> img = render_manim_image(construct, "BlueprintImageImageMakeAxis")
         >>> img.is_file()
         True
         >>>
@@ -660,7 +661,7 @@ def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WAR
     >>> customized_style = Style()
     >>> customized_style.scene.background_color = "#7bffff"
     >>> with styling(customized_style):
-    ...     img = render_manim_image(lambda : SquareToCircle(), "SquareToCircle")
+    ...     img = render_manim_image(lambda : SquareToCircle(), "BlueprintImageSquareToCircle")
     >>> img.is_file()
     True
     >>>

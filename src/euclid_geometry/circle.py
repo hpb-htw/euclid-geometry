@@ -67,8 +67,8 @@ class Circle:
         True
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -96,8 +96,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -143,8 +143,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -192,8 +192,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -216,8 +216,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -243,8 +243,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -271,8 +271,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -299,8 +299,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -326,8 +326,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
@@ -354,8 +354,8 @@ class Circle:
         >>> lAB = Line(pA, pB)
         >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> def draw():
-        ...     grid = BlueprintImg.make_axis([],[])
-        ...     bp = BlueprintImg(grid)
+        ...     axis = BlueprintImg.make_axis([],[])
+        ...     bp = BlueprintImg(axis)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "")
         >>> img.exists()
