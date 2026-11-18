@@ -21,3 +21,4 @@ site/
 /packages/manim-euclid/.coverage
 /htmlcov/
 /.coverage
+/packages/manim-euclid/tests/media/
