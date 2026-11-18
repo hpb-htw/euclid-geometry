@@ -38,8 +38,6 @@ class Blueprint:
         >>>
         ```
 
-
-
         Parameters
         ----------
         grid
@@ -54,7 +52,6 @@ class Blueprint:
             self.scene.add(self.complex_plane)
             ticks = VGroup(self.complex_plane.x_axis.ticks, self.complex_plane.y_axis.ticks)
             self.scene.add(ticks)
-
         pass
 
     def draw_point(self, p:complex, **kwargs)-> Dot:
@@ -532,7 +529,7 @@ class Blueprint:
         Returns
         -------
         Scene:
-            the ready-to-render scence
+            the ready-to-render scene
         """
         return self.scene
 

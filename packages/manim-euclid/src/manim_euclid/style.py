@@ -15,8 +15,6 @@ OBJECTS = ['line', 'circle', 'vector', 'polygon',
 COLOR_MAP = dict(zip(OBJECTS, COLORS))
 
 class _FromDict:
-    """Variant 2: ignore unknown keys, recurse into nested dataclasses."""
-
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Self:
         hints = get_type_hints(cls)
@@ -218,7 +216,7 @@ def merge(base: Any, overrides: Mapping[str, Any]) -> "Dataclass":
     return replace(base, **changes)
 
 @contextmanager
-def styling(style: Mapping[str, Any]) -> Iterator[Style]:
+def styling(style: Style) -> Iterator[Style]:
     """customize styling. Usage:
 
     ```python

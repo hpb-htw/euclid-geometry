@@ -1642,7 +1642,9 @@ class Line:
         ```
         Parameters
         ----------
-        swap
+        d: float
+        an: float
+        swap: bool
 
         Returns
         -------
