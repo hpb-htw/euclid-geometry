@@ -1,5 +1,5 @@
 import manim as mn
-from manim_euclid import BlueprintImg, render_manim_image
+from manim_euclid import BlueprintImage, render_manim_image
 
 class DrawAVector:
     def __init__(self):
@@ -7,8 +7,8 @@ class DrawAVector:
         self.bp = None
 
     def initial(self):
-        grid = BlueprintImg.make_axis([-1, 1], [3, 4])
-        self.bp = BlueprintImg(grid)
+        grid = BlueprintImage.make_axis([-1, 1], [3, 4])
+        self.bp = BlueprintImage(grid)
 
     def draw(self):
         self.bp.draw_points(self.a, self.b, stroke_color=mn.RED_E)
@@ -28,8 +28,8 @@ def test_draw_vector():
     bp = None
     def initial():
         global bp
-        grid = BlueprintImg.make_axis([-1, 1], [3, 4])
-        bp = BlueprintImg(grid)
+        grid = BlueprintImage.make_axis([-1, 1], [3, 4])
+        bp = BlueprintImage(grid)
         return bp.get_scene()
 
     def draw():

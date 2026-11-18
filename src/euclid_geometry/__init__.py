@@ -37,10 +37,10 @@ __all__ = [
 >>> from euclid_geometry import Point, Circle
 >>> pA = Point(, ); pB = Point(, )
 >>> lAB = Line(pA, pB)
->>> from manim_euclid import BlueprintImg, render_manim_image
+>>> from manim_euclid import BlueprintImage, render_manim_image
 >>> def draw():
-...     axis = BlueprintImg.make_axis([],[])
-...     bp = BlueprintImg(axis)
+...     axis = BlueprintImage.make_axis([],[])
+...     bp = BlueprintImage(axis)
 ...     return bp.get_scene()
 >>> img = render_manim_image(draw, "")
 >>> img.exists()

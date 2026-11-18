@@ -48,7 +48,7 @@ class Vector:
 
         ```python
         >>> from euclid_geometry import Point, Vector
-        >>> from manim_euclid import BlueprintImg, render_manim_image
+        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> import manim as mn
         >>> pO = Point(0, 0)
         >>> pA = Point(0, 1)
@@ -61,8 +61,8 @@ class Vector:
         >>> w.head, w.tail
         ((4,3), (0,1))
         >>> def draw():
-        ...     axis = BlueprintImg.make_axis([0, 3], [0, 4])
-        ...     bp = BlueprintImg(axis)
+        ...     axis = BlueprintImage.make_axis([0, 3], [0, 4])
+        ...     bp = BlueprintImage(axis)
         ...     bp.draw_labeled_vector(*u.get(), r"\vec{u}", direction_deg=0)
         ...     bp.draw_labeled_vector(*v.get(), r"\vec{v}", direction_deg=-90)
         ...     bp.draw_labeled_vector(*w.get(), r"\vec{w}", at=1)

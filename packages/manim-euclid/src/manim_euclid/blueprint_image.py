@@ -11,7 +11,7 @@ from manim import *
 from .style import STYLE, merge
 
 
-class BlueprintImg:
+class BlueprintImage:
     """encapsulate draw commands in a Manim Scene to make images"""
 
     def __init__(self, grid:tuple[ComplexPlane, VGroup],
@@ -22,12 +22,12 @@ class BlueprintImg:
 
         Usage:
         ```python
-        >>> from manim_euclid import BlueprintImg
+        >>> from manim_euclid import BlueprintImage
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [1, 4]; y_range = [3, 5]
-        ...     axis = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis(x_range, y_range)
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     dB = bp.draw_point( 4+5j )
         ...     # debug
@@ -86,8 +86,8 @@ class BlueprintImg:
         >>> import cmath
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3]
-        ...     axis = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis(x_range, y_range)
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     l = 3
         ...     a = 0 + 0j; b = cmath.rect(l, cmath.pi/3); c = l + 0j
         ...     p = bp.draw_points(a, b, c)
@@ -145,12 +145,12 @@ class BlueprintImg:
 
         Usage:
         ```pycon
-        >>> from manim_euclid import BlueprintImg
+        >>> from manim_euclid import BlueprintImage
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3.5]
-        ...     axis = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis(x_range, y_range)
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     label = bp.add_tex_label(dA, r"\alpha", **{"fill_color": mn.RED})
         ...     ilabel = bp.add_tex_label(dA, f"2 + 3i", radius=0.5, direction_deg=180)
@@ -187,12 +187,12 @@ class BlueprintImg:
         Usage:
 
         ```pycon
-        >>> from manim_euclid import BlueprintImg
+        >>> from manim_euclid import BlueprintImage
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3.5]
-        ...     axis = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis(x_range, y_range)
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     dA = bp.draw_point( 2+3j )
         ...     label = bp.add_text_label(dA, r"Pkt mit Beschriftung: $\alpha$",
         ...         radius=0.5, direction_deg=90,
@@ -245,8 +245,8 @@ class BlueprintImg:
         >>> import cmath
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3]
-        ...     axis = BlueprintImg.make_axis(x_range, y_range)
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis(x_range, y_range)
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     l = 3
         ...     a = 0 + 0j; b = cmath.rect(l, cmath.pi/3); c = l + 0j
         ...     p = bp.draw_polygon(a, b, c)
@@ -351,11 +351,11 @@ class BlueprintImg:
         Usage:
 
         ```pycon
-        >>> from manim_euclid import BlueprintImg,render_manim_image
+        >>> from manim_euclid import BlueprintImage,render_manim_image
         >>> def draw():
         ...     pA = 1 + 2j; pB = -3 + 2.5j
-        ...     axis = BlueprintImg.make_axis([-3,1], [0,3])
-        ...     bp = BlueprintImg(axis)
+        ...     axis = BlueprintImage.make_axis([-3,1], [0,3])
+        ...     bp = BlueprintImage(axis)
         ...     bp.draw_labeled_segment(pA, pB, r"\vec{v}",
         ...         at=0.25, direction_deg=90, radius=0.25)
         ...     return bp.get_scene()
@@ -388,12 +388,12 @@ class BlueprintImg:
         ![BlueprintDrawvector](../zzz-media/images/BlueprintImageDrawVector.png)
 
         ```pycon
-        >>> from manim_euclid import BlueprintImg, render_manim_image
+        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> import manim as mn
         >>> a = 1 + 3j; b = -1 + 4j
         >>> def draw():
-        ...     axis = BlueprintImg.make_axis([-1,1], [3, 4])
-        ...     bp = BlueprintImg(axis)
+        ...     axis = BlueprintImage.make_axis([-1,1], [3, 4])
+        ...     bp = BlueprintImage(axis)
         ...     bp.draw_vector(a, b, stroke_color=mn.RED_E)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "BlueprintImageDrawVector")
@@ -430,11 +430,11 @@ class BlueprintImg:
         ![Draw labeled vector](../zzz-media/images/BlueprintImageDrawLabeledVector.png)
 
         ```pycon
-        >>> from manim_euclid import BlueprintImg,render_manim_image
+        >>> from manim_euclid import BlueprintImage,render_manim_image
         >>> def draw():
         ...     pA = 1 + 2j; pB = -3 + 2.5j
-        ...     axis = BlueprintImg.make_axis([-3,1], [0,3])
-        ...     bp = BlueprintImg(axis)
+        ...     axis = BlueprintImage.make_axis([-3,1], [0,3])
+        ...     bp = BlueprintImage(axis)
         ...     bp.draw_labeled_vector(pA, pB, r"\vec{v}",
         ...         at=0.70, direction_deg=90, radius=0.25)
         ...     return bp.get_scene()
@@ -493,8 +493,8 @@ class BlueprintImg:
 
         ```python
         >>> def construct() -> Scene:
-        ...     axis = BlueprintImg.make_axis([0,5], [0,5])
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis([0,5], [0,5])
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     center = 2.5+2.5j
         ...     bp.draw_circle( center, 0+0j )
         ...     bp.draw_point(center)
@@ -542,8 +542,8 @@ class BlueprintImg:
 
         ```python
         >>> def construct() -> Scene:
-        ...     axis = BlueprintImg.make_axis([2,4], [3,5])
-        ...     bp = BlueprintImg(axis, add_grid=True)
+        ...     axis = BlueprintImage.make_axis([2,4], [3,5])
+        ...     bp = BlueprintImage(axis, add_grid=True)
         ...     return bp.get_scene()
         >>> img = render_manim_image(construct, "BlueprintImageImageMakeAxis")
         >>> img.is_file()
