@@ -419,7 +419,7 @@ class Blueprint:
         vector_style = merge(vector_style, vector_kwargs).to_dict()
         tip = vector_style["tip"]
         tip.set_color( vector_style["stroke_color"] )
-        del vector_style["tip"]
+        del vector_style["tip"]; del vector_style['tip_length']; del vector_style['tip_width']
         ab = self.draw_segment(pA, pB, **vector_style)
         ab.add_tip(tip=tip)
         return ab
@@ -518,7 +518,8 @@ class Blueprint:
 
         """
         c = self.complex_plane.n2p(center)
-        r = abs(through - center)
+        t = self.complex_plane.n2p(through)
+        r = np.linalg.norm(c - t)
         style = STYLE.circle
         circle_style = merge(style, circle_kwarg).to_dict()
         circle = Circle(radius=r, arc_center=c, **circle_style)

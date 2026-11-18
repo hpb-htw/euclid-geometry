@@ -67,7 +67,10 @@ class VectorStyle(_FromDict):
     fill_color: mm.ManimColor = COLOR_MAP['vector']
     stroke_color: mm.ManimColor = COLOR_MAP['vector']
     stroke_width: float = 3
-    tip: ArrowTriangleFilledTip = ArrowTriangleFilledTip()
+    tip_length:float=0.4
+    tip_width:float=0.25
+    tip: ArrowTriangleFilledTip = ArrowTriangleFilledTip(fill_color=COLOR_MAP['vector'],
+                                                         length=tip_length, width=tip_width)
 
 @dataclass()
 class CircleStyle(_FromDict):
