@@ -1,6 +1,6 @@
-# Blueprint
+# BlueprintImg
 
-::: manim_euclid.Blueprint
+::: manim_euclid.BlueprintImg
     options:
       show_root_heading: true
       heading_level: 2

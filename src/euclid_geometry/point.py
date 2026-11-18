@@ -25,16 +25,16 @@ class Point(complex):
 
     ```pycon
     >>> from manim import MathTable, Scene
-    >>> from manim_euclid import Blueprint, render_manim_image
+    >>> from manim_euclid import BlueprintImg, render_manim_image
     >>> from euclid_geometry import Point
     >>> import manim as mn
     >>> # create points
     >>> pA = Point(1, 2)         # created from a pair of coordinates
     >>> pB = Point(1.5 + 1.5j)   # from a complex number
     >>> # define complex plan
-    >>> grid = Blueprint.make_axis([0, 1.5], [0, 2.5])
+    >>> grid = BlueprintImg.make_axis([0, 1.5], [0, 2.5])
     >>> def draw() -> Scene:
-    ...     bp = Blueprint(grid, add_grid=True)
+    ...     bp = BlueprintImg(grid, add_grid=True)
     ...     # Drawing
     ...     dA = bp.draw_point(pA)
     ...     dB = bp.draw_point(pB)
@@ -121,7 +121,7 @@ class Point(complex):
         ```pycon
         >>> from manim import Scene
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> import manim as mn
         >>> import math
         >>> # Construct
@@ -129,10 +129,10 @@ class Point(complex):
         >>> pA = Point.polar(distance,  angle)
         >>> pB = Point.polar(distance, -angle)
         >>> pC = Point.polar(distance, 0)
-        >>> grid = Blueprint.make_axis([0, 2], [-1.5, 1.5])
+        >>> grid = BlueprintImg.make_axis([0, 2], [-1.5, 1.5])
         >>> # draw
         >>> def draw() -> Scene:
-        ...     bp = Blueprint(grid, add_grid=True)
+        ...     bp = BlueprintImg(grid, add_grid=True)
         ...     dA = bp.draw_point(pA)
         ...     dB = bp.draw_point(pB)
         ...     dC = bp.draw_point(pC)
@@ -166,16 +166,16 @@ class Point(complex):
         ```pycon
         >>> from manim import Scene
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> import manim as mn
         >>> import math
         >>> distance = 2; angle = 30
         >>> pA = Point.polar_deg(distance,  angle)
         >>> pB = Point.polar_deg(distance, -angle)
         >>> pC = Point.polar_deg(distance, 0)
-        >>> grid = Blueprint.make_axis([0, 2], [-1.5, 1.5])
+        >>> grid = BlueprintImg.make_axis([0, 2], [-1.5, 1.5])
         >>> def draw() -> Scene:
-        ...     bp = Blueprint(grid, add_grid=True)
+        ...     bp = BlueprintImg(grid, add_grid=True)
         ...     dA = bp.draw_point(pA)
         ...     dB = bp.draw_point(pB)
         ...     dC = bp.draw_point(pC)
@@ -233,13 +233,13 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # Construction
         >>> pO = Point(0, 0); pA = pO.east(); pAp = pO.east(1).north(1)
         >>> pB = pO.north(); pC = pO.west(); pD = pO.south()
         >>> def draw():
-        ...     grid = Blueprint.make_axis([-1,1],[-1,1])
-        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([-1,1],[-1,1])
+        ...     bp = BlueprintImg(grid, add_coordinates=False)
         ...     bp.draw_polygon(pA, pB, pC, pD)
         ...     bp.draw_points(pO, pA, pB, pC, pD, pAp)
         ...     return bp.get_scene()
@@ -343,15 +343,15 @@ class Point(complex):
         ```pycon
         >>> from euclid_geometry import Point
         >>> import manim as mn
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # Construction
         >>> pA = Point(0, 0); pB = Point(4, 3); pC = Point(1, 5)
         >>> pN = pB.normalize()
         >>> pU = pC.normalize_from(pB)
         >>> # draw
         >>> def draw():
-        ...     grid = Blueprint.make_axis([0, 4], [0, 5])
-        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([0, 4], [0, 5])
+        ...     bp = BlueprintImg(grid, add_coordinates=False)
         ...     bp.draw_line(pA, pB); bp.draw_line(pB, pC)
         ...     bp.draw_segment(pA, pB, stroke_color=mn.RED_E)
         ...     points_with_label = [(pA, "A"), (pB,"B"), (pC,"C"), (pN,"N"), (pU,"U")]
@@ -412,7 +412,7 @@ class Point(complex):
         Usage:
 
         ```pycon
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> from euclid_geometry import Point
         >>> pA = Point(3, 1)
         >>> pB = pA.orthogonal(1)
@@ -420,8 +420,8 @@ class Point(complex):
         >>> pC = pA.orthogonal()
         >>> # drawing
         >>> def draw():
-        ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
-        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 3])
+        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments(*[
         ...           (pO, pC), (pO, pA)
         ...           ])
@@ -476,14 +476,14 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> pO = Point(0, 0)
         >>> pA = Point(3, 2)
         >>> pC = Point(0.25, 1)
         >>> pB = pA.at(pC)
         >>> def draw():
-        ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
-        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 3])
+        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments((pO, pC), (pA,pB))
         ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
@@ -501,7 +501,7 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # construct
         >>> pO = Point(0, 0)
         >>> pA = Point(3, 2)
@@ -510,8 +510,8 @@ class Point(complex):
         >>> pD = pT.at(pC)
         >>> # draw
         >>> def draw():
-        ...     grid = Blueprint.make_axis([-1, 3], [0, 3])
-        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 3])
+        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments(*[
         ...         (pO, pA), (pA,pB), (pA,pC), (pC, pD), (pO,pB)
         ...     ])
@@ -548,14 +548,14 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # construction
         >>> pA = Point(3, 2); pAp = Point(1, 1)
         >>> pB = pA.shift_orthogonal_to(pAp, 1.5)
         >>> pD = pA.shift_orthogonal_to(pAp, -1.5)
         >>> def draw():
-        ...     grid = Blueprint.make_axis([0, 4], [0, 3])
-        ...     bp = Blueprint(grid, add_grid=True, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([0, 4], [0, 3])
+        ...     bp = BlueprintImg(grid, add_grid=True, add_coordinates=False)
         ...     bp.draw_segments( (pA, pAp), (pA,pB), (pA,pD) )
         ...     bp.draw_labeled_points( (pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-") )
         ...     return bp.get_scene()
@@ -570,7 +570,7 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # construction
         >>> pA = Point(3, 2); pa = Point(3, 3)
         >>> pB = Point(7, 3); pb = Point(7, 4)
@@ -593,14 +593,14 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # Construction
         >>> pA = Point(3, 2); pC = Point(-1, 1)
         >>> pB = pA.shift_collinear_to(pC, 1.5)
         >>> # draw
         >>> def draw():
-        ...     grid = Blueprint.make_axis([-1, 3], [0, 2])
-        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([-1, 3], [0, 2])
+        ...     bp = BlueprintImg(grid, add_coordinates=False)
         ...     bp.draw_segments( (pA, pB), (pA, pC) )
         ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), (pC, "C")
@@ -637,15 +637,15 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point, ListPoint
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> pX = Point(-1, -2)
         >>> others = ListPoint(
         ...     Point(0, 0), Point(1, 0), Point(1, 1), Point(0, 1)
         ... )
         >>> rotated_points = pX.rotate(math.pi/4, others)
         >>> def draw():
-        ...     grid = Blueprint.make_axis([-3,2], [-2, 3])
-        ...     bp = Blueprint(grid, add_coordinates=False)
+        ...     grid = BlueprintImg.make_axis([-3,2], [-2, 3])
+        ...     bp = BlueprintImg(grid, add_coordinates=False)
         ...     labels = ["A", "B", "C", "D"]
         ...     bp.draw_labeled_points(*list(zip(others, labels)))
         ...     r_label = [f"{p}'" for p in labels]
@@ -685,7 +685,7 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import Blueprint, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> pA = Point(-1, 2); pB = Point(1, 3)
         >>> pC = pA + pB
         >>> pC.get() # pytest: +NUMBER
