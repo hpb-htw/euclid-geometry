@@ -51,6 +51,31 @@ class Blueprint:
         pass
 
     def draw_point(self, p:complex, **kwargs)-> Dot:
+        r"""
+
+        ![BlueprintDrawPoint](../zzz-media/images/BlueprintDrawPoint.png)
+
+        ```pycon
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0,3], [0,3])
+        >>> class DrawPoint(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.draw_point(2 + 2j)
+        >>> img = render_manim_image(lambda : DrawPoint(axis), "BlueprintDrawPoint")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        p
+        kwargs
+
+        Returns
+        -------
+
+        """
         style = STYLE.dot
         dot_config = merge(style, kwargs).to_dict()
         dot = Dot(self.complex_plane.n2p(p), **dot_config)

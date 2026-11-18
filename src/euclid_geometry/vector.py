@@ -66,7 +66,7 @@ class Vector:
         ...     bp.draw_labeled_vector(*u.get(), r"\vec{u}", direction_deg=0)
         ...     bp.draw_labeled_vector(*v.get(), r"\vec{v}", direction_deg=-90)
         ...     bp.draw_labeled_vector(*w.get(), r"\vec{w}", at=1)
-        ...     bp.draw(pB, w.head, stroke_color=mn.RED)
+        ...     bp.draw_vector(pB, w.head, stroke_color=mn.RED)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "VectorHead")
         >>> img.exists()
