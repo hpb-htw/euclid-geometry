@@ -71,7 +71,7 @@ class BlueprintImg(Scene):
         -------
 
         """
-        dot = self.bp.draw_point(p, **kwargs)
+        dot = self.bp.map_point(p, **kwargs)
         if animation is not None:
             self.play( animation(dot) )
         else:
@@ -91,7 +91,7 @@ class BlueprintImg(Scene):
         -------
 
         """
-        dots = self.bp.draw_points(*p, **kwargs)
+        dots = self.bp.map_points(*p, **kwargs)
         self.play( FadeIn(VGroup(dots)) )
         return dots
 
@@ -288,8 +288,8 @@ def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.WAR
     ...         self.play(mn.Create(self.bp.ticks), run_time=1)
     ...
     ...     def draw(self):
-    ...         a = self.bp.draw_point( 1 + 3j)
-    ...         b = self.bp.draw_point(-1 + 4j)
+    ...         a = self.bp.map_point( 1 + 3j)
+    ...         b = self.bp.map_point(-1 + 4j)
     ...         self.play( mn.Create(a), mn.Create(b) )
     ...
     ...     def construct(self) -> None:

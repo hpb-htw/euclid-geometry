@@ -67,8 +67,8 @@ class Blueprint:
     ...         self.play(mn.Create(self.bp.ticks), run_time=1)
     ...
     ...     def draw(self):
-    ...         a = self.bp.draw_point( 1 + 3j)
-    ...         b = self.bp.draw_point(-1 + 4j)
+    ...         a = self.bp.map_point( 1 + 3j)
+    ...         b = self.bp.map_point(-1 + 4j)
     ...         self.play( mn.Create(a), mn.Create(b) )
     ...
     ...     def construct(self) -> None:
@@ -92,7 +92,7 @@ class Blueprint:
         self.ticks = VGroup(self.complex_plane.x_axis.ticks, self.complex_plane.y_axis.ticks)
         pass
 
-    def draw_point(self, p:complex, **kwargs)-> Dot:
+    def map_point(self, p:complex, **kwargs)-> Dot:
         r"""
 
         ![BlueprintDrawPoint](../zzz-media/images/BlueprintDrawPoint.png)
@@ -126,7 +126,7 @@ class Blueprint:
         dot = Dot(self.complex_plane.n2p(p), **dot_config)
         return dot
 
-    def draw_points(self, *points:complex, **kwargs)-> list[Dot]:
+    def map_points(self, *points:complex, **kwargs)-> list[Dot]:
         r"""
         Draws a list of Points on the complex plane
 
@@ -156,7 +156,7 @@ class Blueprint:
         -------
 
         """
-        dots = [self.draw_point(d, **kwargs) for d in points]
+        dots = [self.map_point(d, **kwargs) for d in points]
         return dots
 
 
