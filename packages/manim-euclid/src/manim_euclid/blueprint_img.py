@@ -1,28 +1,16 @@
 # this class is a drop-in replacement for the deprecated BlueprintImage
 import logging
 from pathlib import Path
-from typing import Callable, NamedTuple
+from typing import Callable
 
 from .style import STYLE, merge
-from .blueprint import Blueprint
+from .blueprint import Blueprint, LabelPosition
 
 from manim import *
 
 import numpy as np
 
-class LabelPosition(NamedTuple):
-    r"""
-    describes the position of a label relative to a dot
 
-    Attributes
-    ----------
-    dir: float
-        Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
-    r: float
-        euclidian distance to the center of the dot
-    """
-    r: float = 0.5
-    dir:float=45
 
 
 
@@ -59,7 +47,24 @@ class BlueprintImg(Scene):
     def draw_point(self, p:complex, animation:Animation=None, **kwargs) -> Dot:
         r"""
         Draws a point on the complex plane of this scene.
-        See [`Bluepint.draw_point`][manim_euclid.Blueprint.draw_point]
+
+
+        ![BlueprintDrawPoint](../zzz-media/images/BlueprintDrawPoint.png)
+
+        ```pycon
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0,3], [0,3])
+        >>> p = 2 + 2j; o = 0 + 0j
+        >>> class DrawPoint(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_point(p)
+        ...         self.draw_point(o)
+        >>> img = render_manim_image(lambda : DrawPoint(), "BlueprintDrawPoint")
+        >>> img.exists()
+        True
+        >>>
+        ```
 
         Parameters
         ----------
@@ -81,7 +86,7 @@ class BlueprintImg(Scene):
     def draw_points(self, *p:complex, **kwargs)-> list[Dot]:
         r"""
         Draws a list of Points on the complex plane at the same time.
-        See [`Bluepint.draw_points`][manim_euclid.Blueprint.draw_points]
+        See [`Bluepint.map_points`][manim_euclid.Blueprint.map_points]
         Parameters
         ----------
         p
@@ -98,7 +103,7 @@ class BlueprintImg(Scene):
     def add_label(self, dot:Dot, label:Text|MathTex,
                   position:LabelPosition=LabelPosition(),
                   animation:Animation=None):
-        """add a label next to a dot.
+        """add a label next to a dot. (Low-level API to make annoying videos; Don't use it)
 
         Usage:
 
@@ -243,6 +248,7 @@ class BlueprintImg(Scene):
         dot
         text
         position
+        animation
         kwargs
 
         Returns
@@ -250,10 +256,62 @@ class BlueprintImg(Scene):
         Tex
             Manim Tex Object
         """
-        style = STYLE.label
-        label_config = merge(style, kwargs).to_dict()
-        label = Tex(text, **label_config)
-        return self.add_label(dot, label, position=position, animation=animation)
+        label = self.bp.map_text_label(dot, text, position, **kwargs)
+        if animation is not None:
+            self.play( animation(label) )
+        else:
+            self.add(label)
+        return label
+
+    def draw_labeled_points(self, *points_with_label:tuple[complex,str,LabelPosition|None],
+                            animation:Animation=None, **dot_config_kwargs):
+        r"""
+
+        ![BlueprintImgDrawLabeledPoints](../zzz-media/images/BlueprintImgDrawLabeledPoints.png)
+
+        ```pycon
+        >>> from manim import *
+        >>> from manim_euclid import (BlueprintImg,
+        ...                  render_manim_image,
+        ...                  LabelPosition as LP)
+        >>> n = 3
+        >>> an_unit = 360/(n+1)
+        >>> points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1)]
+        >>> axis = Blueprint.make_axis([-n,0], [0, n])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points(*points, animation=FadeIn)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
+        >>> result.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        points_with_label
+        animation
+        dot_config_kwargs
+
+        Returns
+        -------
+
+        """
+        labeled_dots = []
+        for p,l,lp in points_with_label:
+            dot,label = self.bp.map_labeled_point( (p, l, lp), dot_kwargs=dot_config_kwargs)
+            labeled_dot = VGroup(dot,label)
+            labeled_dots.append( labeled_dot )
+            if animation is None:
+                self.add( labeled_dot )
+        if animation:
+            all_dots = VGroup( *labeled_dots )
+            self.play( animation(all_dots) )
+        return labeled_dots
+
 
     pass
 

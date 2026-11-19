@@ -66,3 +66,42 @@ def test_add_text_label():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
     assert result.is_file()
+
+def test_draw_labeled_points():
+    n = 3
+    an_unit = 360/(n+1)
+    points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1)]
+    axis = Blueprint.make_axis([-n,0], [0, n])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_labeled_points(*points, animation=FadeIn)
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
+    assert result.is_file()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

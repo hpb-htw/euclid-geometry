@@ -1,14 +1,33 @@
 import math
+from typing import NamedTuple
 
+import numpy as np
 from manim import *
 
 from .style import STYLE, merge
 
+
+class LabelPosition(NamedTuple):
+    r"""
+    describes the position of a label relative to a dot
+
+    Attributes
+    ----------
+    dir: float
+        Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
+    r: float
+        euclidian distance to the center of the dot
+    """
+    r: float = 0.5
+    dir:float=45
+
+
 class Blueprint:
     r"""
-    generates MObject in conjunction with a ComplexPlane.
+    generates [`MObject`][manim.MObject] in conjunction with a [`ComplexPlane`][manim.ComplexPlane].
 
-    For most common usecases one can extend the ready-to-run class `BlueprintImg` as followings:
+    For most common usecases one can extend the ready-to-run class
+    [`BlueprintImg`][manim_euclid.BlueprintImg] as followings:
 
     ```pycon
     >>> # file: common-case.py
@@ -33,7 +52,8 @@ class Blueprint:
     >>>
     ```
 
-    Instead of using `render_manim_scene`, once can also call `manim` from CLI as usually:
+    Instead of using [`render_manim_scene`][manim_euclid.render_manim_scene],
+    once can also call `manim` from CLI as usually:
 
     ```bash
     uv run manim common-case.py DrawPoint
@@ -94,23 +114,9 @@ class Blueprint:
 
     def map_point(self, p:complex, **kwargs)-> Dot:
         r"""
+        converts a complex number into a [`manim.Dot`][manim.mobject.geometry.arc.Dot] on the complex plane of this Blueprint
 
-        ![BlueprintDrawPoint](../zzz-media/images/BlueprintDrawPoint.png)
-
-        ```pycon
-        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
-        >>> axis = Blueprint.make_axis([0,3], [0,3])
-        >>> p = 2 + 2j; o = 0 + 0j
-        >>> class DrawPoint(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_point(p)
-        ...         self.draw_point(o)
-        >>> img = render_manim_image(lambda : DrawPoint(), "BlueprintDrawPoint")
-        >>> img.exists()
-        True
-        >>>
-        ```
+        See [`BluepintImg.draw_point`][manim_euclid.BlueprintImg.draw_point]
 
         Parameters
         ----------
@@ -128,7 +134,7 @@ class Blueprint:
 
     def map_points(self, *points:complex, **kwargs)-> list[Dot]:
         r"""
-        Draws a list of Points on the complex plane
+        converts a list of complex numbers to [manim.Dot][manim.Dot] on the complex plane
 
         ![BlueprintDrawPoints](../zzz-media/images/BlueprintDrawPoints.png)
 
@@ -158,6 +164,83 @@ class Blueprint:
         """
         dots = [self.map_point(d, **kwargs) for d in points]
         return dots
+
+    def map_text_label(self, d:Dot, l:str, pos:LabelPosition, **kwargs)-> Tex:
+        r"""
+        converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
+        The label is placed next to the Dot and is ready to be used in a Scene.
+
+        S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
+
+        Parameters
+        ----------
+        d
+        l
+        pos
+        kwargs
+
+        Returns
+        -------
+
+        """
+        style = STYLE.label
+        label_config = merge(style, kwargs).to_dict()
+        label = Tex(l, **label_config)
+        pos = pos or LabelPosition()
+        x_dir = np.cos(np.deg2rad(pos.dir))
+        y_dir = np.sin(np.deg2rad(pos.dir))
+        offset = pos.r * np.array([x_dir, y_dir, 0])
+        label.move_to( d.get_center() + offset )
+        return label
+
+    def map_tex_label(self, d:Dot, l:str, pos:LabelPosition, **kwargs)-> Tex:
+        r"""
+        converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
+        The label is placed next to the Dot and is ready to be used in a Scene.
+
+        S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
+
+        Parameters
+        ----------
+        d
+        l
+        pos
+        kwargs
+
+        Returns
+        -------
+
+        """
+        style = STYLE.label
+        label_config = merge(style, kwargs).to_dict()
+        label = MathTex(l, **label_config)
+        pos = pos or LabelPosition()
+        x_dir = np.cos(np.deg2rad(pos.dir))
+        y_dir = np.sin(np.deg2rad(pos.dir))
+        offset = pos.r * np.array([x_dir, y_dir, 0])
+        label.move_to( d.get_center() + offset )
+        return label
+
+    def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
+                           dot_kwargs:dict=None, label_kwargs:dict=None)-> tuple[Dot,Tex]:
+        r"""
+        converts a tuple of complex, str, LabelPosition to a pair of Dot and Tex.
+
+        Parameters
+        ----------
+        point_with_label
+        dot_kwargs
+        label_kwargs
+
+        Returns
+        -------
+
+        """
+        dot_kwargs = dot_kwargs or {}
+        label_kwargs = label_kwargs or {}
+        dot = self.map_point(point_with_label[0], **dot_kwargs)
+        label = self.map_tex_label(dot, point_with_label[1], point_with_label[2], **label_kwargs)
+        return dot,label
 
 
     @staticmethod
