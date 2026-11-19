@@ -8,7 +8,47 @@ class Blueprint:
     r"""
     generates MObject in conjunction with a ComplexPlane.
 
-    ![BlueprintGeneralUsage](../zzz-media/images/BlueprintGeneralUsage.png)
+    For most common usecases one can extend the ready-to-run class `BlueprintImg` as followings:
+
+    ```pycon
+    >>> # file: common-case.py
+    >>> from manim_euclid import BlueprintImg, render_manim_scene, render_manim_image
+    >>> p = 1 + 3j; o = -1 + 4j
+    >>> # other construction ....
+    >>> axis = Blueprint.make_axis([-1, 1], [0, 4])
+    >>> class DrawPoint(BlueprintImg):
+    ...     def construct(self) -> None:
+    ...         # always call `setup_axis` at first to set up axis and the attribute
+    ...         # `bp:Blueprint`
+    ...         self.setup_axis(axis)
+    ...         self.draw_point(p)
+    ...         self.draw_point(o)
+    ...         self.wait()
+    >>> video = render_manim_scene(lambda : DrawPoint(), "BlueprintCommonCaseUsage")
+    >>> video.exists()
+    True
+    >>> img = render_manim_image(lambda : DrawPoint(), "BlueprintCommonCaseUsageImage")
+    >>> img.exists()
+    True
+    >>>
+    ```
+
+    Instead of using `render_manim_scene`, once can also call `manim` from CLI as usually:
+
+    ```bash
+    uv run manim common-case.py DrawPoint
+    ```
+
+    The result is shown below:
+
+    [Video: BlueprintCommonCaseUsage](../zzz-media/videos/2160p30/BlueprintCommonCaseUsage.mp4)
+
+    ![BlueprintCommonCaseUsageImage](../zzz-media/images/BlueprintCommonCaseUsageImage.png)
+
+    Here is an example of low-level usage of `Blueprint` as general purpose bridge between constructions and
+    Manim Scene.
+
+    ![BlueprintGeneralUsage](../zzz-media/images/BlueprintGeneralPurpose.png)
 
     ```pycon
     >>> import manim as mn
@@ -32,11 +72,13 @@ class Blueprint:
     ...         self.play( mn.Create(a), mn.Create(b) )
     ...
     ...     def construct(self) -> None:
+    ...         # one can comment out one of these method call to save time
+    ...         # during devlopment time
     ...         self.setup_background()
     ...         self.initial_grid()
     ...         self.draw()
     ...         self.wait()
-    >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintGeneralUsage")
+    >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintGeneralPurpose")
     >>> img.exists()
     True
     >>>
@@ -58,11 +100,13 @@ class Blueprint:
         ```pycon
         >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
         >>> axis = Blueprint.make_axis([0,3], [0,3])
-        >>> p = 2 + 2j
+        >>> p = 2 + 2j; o = 0 + 0j
         >>> class DrawPoint(BlueprintImg):
         ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
         ...         self.draw_point(p)
-        >>> img = render_manim_image(lambda : DrawPoint(axis), "BlueprintDrawPoint")
+        ...         self.draw_point(o)
+        >>> img = render_manim_image(lambda : DrawPoint(), "BlueprintDrawPoint")
         >>> img.exists()
         True
         >>>
@@ -81,6 +125,39 @@ class Blueprint:
         dot_config = merge(style, kwargs).to_dict()
         dot = Dot(self.complex_plane.n2p(p), **dot_config)
         return dot
+
+    def draw_points(self, *points:complex, **kwargs)-> list[Dot]:
+        r"""
+        Draws a list of Points on the complex plane
+
+        ![BlueprintDrawPoints](../zzz-media/images/BlueprintDrawPoints.png)
+
+        ```pycon
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 5], [0,5])
+        >>> points = [ i + i*1j for i in range(6)]
+        >>>
+        >>> class DrawPoints(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_points(*points)
+        >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintDrawPoints")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        points
+        kwargs
+
+        Returns
+        -------
+
+        """
+        dots = [self.draw_point(d, **kwargs) for d in points]
+        return dots
 
 
     @staticmethod

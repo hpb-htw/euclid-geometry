@@ -1,5 +1,5 @@
 import manim as mn
-from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE
+from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE, BlueprintImg, render_manim_scene
 
 
 class DrawPoints(mn.Scene):
@@ -28,10 +28,11 @@ class DrawPoints(mn.Scene):
         self.wait()
 
 
-
 def test_general_usage():
     style = Style()
     with styling(style):
         img = render_manim_image(lambda : DrawPoints(), "BlueprintTestDrawPoints")
         assert img.exists()
     pass
+
+

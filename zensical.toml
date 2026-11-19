@@ -15,7 +15,11 @@ license-files = ["LICENSE.md", "THIRD_PARTY.md"]
 
 nav = [
   {"Home" = [{"Home"="index.md"}] },
-  {"Quickstart" = [{"Get started" = "get-started.md" }] },
+  {"Author Manual" = [
+      {"Installation" = "usage-1-installation.md" },
+      {"First video"  = "usage-2-firstvideo.md"},
+      {"Workflow"     = "usage-3-workflow.md"}
+  ]},
   {"Geometry core" = [
       { "Point"        = "1_geometry-core/11_point.md" },
       { "Line"         = "1_geometry-core/12_line.md" },
@@ -33,7 +37,7 @@ nav = [
   ]},
   { "Manim Euclid" = [
       {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
-      {"BlueprintImage" = "3_manim-euclid/1_blueprint_img.md"},
+      {"BlueprintImg" = "3_manim-euclid/1_blueprint_img.md"},
       {"Styling"   = "3_manim-euclid/2_styling.md"},
   ]},
   {"Development" = [
