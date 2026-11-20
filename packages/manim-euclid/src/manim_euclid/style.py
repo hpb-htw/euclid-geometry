@@ -67,6 +67,7 @@ class VectorStyle(_FromDict):
     stroke_width: float = 3
     tip_length:float=0.4
     tip_width:float=0.25
+    buff:float = 0.05
     tip: ArrowTriangleFilledTip = ArrowTriangleFilledTip(fill_color=COLOR_MAP['vector'],
                                                          length=tip_length, width=tip_width)
 

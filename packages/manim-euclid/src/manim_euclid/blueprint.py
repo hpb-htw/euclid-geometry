@@ -272,11 +272,15 @@ class Blueprint:
         vector_style = STYLE.vector
         vector_style = merge(vector_style, vector_kwargs).to_dict()
         tip = vector_style["tip"]
-        tip.set_color(vector_style["stroke_color"])
         del vector_style["tip"]
         del vector_style['tip_length']
         del vector_style['tip_width']
-        ab = self.map_line(v_ab, (0,0), **vector_style)
+        #ab = self.map_line(v_ab, (0,0), **vector_style)
+        #ab.add_tip(tip)
+        a = Dot(self.complex_plane.n2p(v_ab[0]))
+        b = Dot(self.complex_plane.n2p(v_ab[1]))
+        ab = Arrow(a.get_center(), b.get_center(), **vector_style)
+        ab.pop_tips()
         ab.add_tip(tip)
         return ab
 

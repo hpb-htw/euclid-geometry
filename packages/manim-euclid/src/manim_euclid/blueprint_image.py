@@ -422,6 +422,7 @@ class BlueprintImage:
         tip = vector_style["tip"]
         tip.set_color( vector_style["stroke_color"] )
         del vector_style["tip"]; del vector_style['tip_length']; del vector_style['tip_width']
+        del vector_style['buff']
         ab = self.draw_segment(pA, pB, **vector_style)
         ab.add_tip(tip=tip)
         return ab

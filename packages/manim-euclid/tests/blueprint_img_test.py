@@ -137,7 +137,7 @@ def test_draw_vector():
             self.setup_axis(axis)
             self.draw_point( 0+0j )
             self.draw_points([pa, pb], animation=FadeIn )
-            self.draw_vector( (pa,pb), animation=FadeIn )
+            self.draw_vector( (pa,pb), animation=GrowArrow )
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawVector")

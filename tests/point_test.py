@@ -139,3 +139,48 @@ def test_orthogonal():
 
     result = render_manim_scene(lambda: Draw(), "PointOrthogonal")
     assert result.is_file()
+
+def test_at():
+    pO = Point(0, 0); pA = Point(3, 2); pC = Point(0.25, 1); pB = pA.at(pC)
+    axis = Blueprint.make_axis([-1, 3], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
+            ], animation=mn.FadeIn)
+            self.draw_segments([
+                (pO, pC), (pA,pB)
+            ], animation=mn.Create)
+            self.wait()
+            pass
+
+    result = render_manim_scene(lambda: Draw(), "PointAtEasy")
+    assert result.is_file()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
