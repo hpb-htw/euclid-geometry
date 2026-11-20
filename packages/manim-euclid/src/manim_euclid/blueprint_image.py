@@ -24,7 +24,7 @@ class BlueprintImage:
 
         Usage:
         ```python
-        >>> from manim_euclid import BlueprintImage
+        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [1, 4]; y_range = [3, 5]
@@ -147,7 +147,7 @@ class BlueprintImage:
 
         Usage:
         ```pycon
-        >>> from manim_euclid import BlueprintImage
+        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3.5]
@@ -189,7 +189,7 @@ class BlueprintImage:
         Usage:
 
         ```pycon
-        >>> from manim_euclid import BlueprintImage
+        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> import manim as mn
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3.5]
@@ -245,6 +245,7 @@ class BlueprintImage:
 
         ```pycon
         >>> import cmath
+        >>> from manim_euclid import render_manim_image
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3]
         ...     axis = BlueprintImage.make_axis(x_range, y_range)
@@ -494,6 +495,7 @@ class BlueprintImage:
         ![BlueprintDrawCircle](../zzz-media/images/BlueprintImageDrawCircle.png)
 
         ```python
+        >>> from manim_euclid import render_manim_image
         >>> def construct() -> Scene:
         ...     axis = BlueprintImage.make_axis([0,5], [0,5])
         ...     bp = BlueprintImage(axis, add_grid=True)
@@ -543,6 +545,7 @@ class BlueprintImage:
         """Usage:
 
         ```python
+        >>> from manim_euclid import render_manim_image
         >>> def construct() -> Scene:
         ...     axis = BlueprintImage.make_axis([2,4], [3,5])
         ...     bp = BlueprintImage(axis, add_grid=True)
@@ -641,70 +644,7 @@ def integer_grid(plane, extend=.5, extend_x=None, extend_y=None,
 
 
 
-def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:
-    r"""Rendern a Manim-Scene to image.
-    This function can only apply Manim configuration in the scene,
-    which is newly created in `scence_fn`.
 
-    ```python
-    >>> from manim_euclid import render_manim_image, STYLE, Style, styling
-    >>> from manim import *
-    >>> class SquareToCircle(Scene):
-    ...     def construct(self):
-    ...         self.camera.background_color = STYLE.scene.background_color
-    ...         circle = Circle().scale(0.5)
-    ...         circle.set_fill(PINK, opacity=0.5)
-    ...
-    ...         square = Square().scale(0.5)
-    ...         square.rotate(PI / 4)
-    ...
-    ...         self.play(Create(square))
-    ...         self.play(Transform(square, circle))
-    >>> customized_style = Style()
-    >>> customized_style.scene.background_color = "#7bffff"
-    >>> with styling(customized_style):
-    ...     img = render_manim_image(lambda : SquareToCircle(), "BlueprintImageSquareToCircle")
-    >>> img.is_file()
-    True
-    >>>
-    ```
-
-    Parameters
-    ----------
-    scene_fn:
-        a function, which return a Manim Scene
-
-    output_file:
-        path to the result image
-
-    log_level:
-        Log level for Manim
-
-    Returns
-    -------
-    Path:
-        Path to generated image
-    """
-    manim_config = {
-        "pixel_width": 3840,
-        "pixel_height": 2160,
-        "frame_rate": 30,
-        "save_last_frame": True,
-        "format": "png",
-        "use_opengl_renderer": False,
-        "progress_bar": "none",  # or "none" to disable progress bar
-        "output_file": output_file
-    }
-    manim_logger = logging.getLogger("manim")
-    manim_log_level = manim_logger.getEffectiveLevel()
-    try:
-        manim_logger.setLevel(log_level)
-        with tempconfig(manim_config):
-            scene = scene_fn()
-            scene.render()
-        return scene.renderer.file_writer.image_file_path
-    finally:
-        manim_logger.setLevel(manim_log_level)
 
 
 
