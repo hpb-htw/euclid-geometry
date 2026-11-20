@@ -133,7 +133,7 @@ class Blueprint:
         dot = Dot(self.complex_plane.n2p(p), **dot_config)
         return dot
 
-    def map_points(self, *points:complex, **kwargs)-> list[Dot]:
+    def map_points(self, points:list[complex], **kwargs)-> list[Dot]:
         r"""
         converts a list of complex numbers to [manim.Dot][manim.Dot] on the complex plane.
         See [`BluepintImg.draw_points`][manim_euclid.BlueprintImg.draw_points]

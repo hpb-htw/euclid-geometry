@@ -16,7 +16,7 @@ def test_draw_points():
     class DrawPoints(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_points(*points, animation=FadeIn)
+            self.draw_points(points, animation=FadeIn)
 
     video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
     assert video.exists()
@@ -76,12 +76,14 @@ def test_add_text_label():
 def test_draw_labeled_points():
     n = 3
     an_unit = 360/(n+1)
-    points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1)]
+    points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1) ]
+    reverted_points = [ (i-n + i*1j, f"I_{i}")            for i in range(n+1) ]
     axis = Blueprint.make_axis([-n,0], [0, n])
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_labeled_points(*points, animation=FadeIn)
+            self.draw_labeled_points(points, animation=FadeIn)
+            self.draw_labeled_points(reverted_points, animation=FadeIn)
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
@@ -93,7 +95,7 @@ def test_draw_line():
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_points([pa, pb], animation=FadeIn )
             self.draw_line( (pa,pb), animation=Create )
             self.wait()
 
@@ -107,11 +109,24 @@ def test_draw_segment():
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_points( [pa, pb], animation=FadeIn )
             self.draw_segment( (pa,pb), animation=Create )
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawSegment")
+    assert result.is_file()
+
+def test_draw_segments():
+    pa = 2.5 + 3.5j; pb = 0.5 + 1.5j
+    axis = Blueprint.make_axis([-3,3],[-4,4])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_points([pa, pb], animation=FadeIn )
+            self.draw_segments( [(pa,pb), (-pa, -pb)], animation=Create )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawSegments")
     assert result.is_file()
 
 def test_draw_vector():
@@ -121,7 +136,7 @@ def test_draw_vector():
         def construct(self) -> None:
             self.setup_axis(axis)
             self.draw_point( 0+0j )
-            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_points([pa, pb], animation=FadeIn )
             self.draw_vector( (pa,pb), animation=FadeIn )
             self.wait()
 
@@ -135,7 +150,7 @@ def test_draw_labeled_vector():
         def construct(self) -> None:
             self.setup_axis(axis)
             self.draw_point( 0+0j )
-            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_points([pa, pb], animation=FadeIn )
             vector_style = VectorStyle()
             vector_style.stroke_width = 8
             label_style = LabelStyle()
@@ -164,7 +179,7 @@ def test_draw_polygon():
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_points(*points)
+            self.draw_points(points)
             self.draw_polygon(points, animation=Create)
             self.wait()
 
@@ -180,7 +195,7 @@ def test_draw_circle():
         def construct(self) -> None:
             self.setup_axis(axix)
             self.draw_circle( (c, t), animation=Create )
-            self.draw_points(c, t)
+            self.draw_points([c, t])
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCircle")

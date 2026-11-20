@@ -9,7 +9,7 @@ from .style import (STYLE, styling, merge,
                     )
 
 __all__ = [
-    "Blueprint",
+    "Blueprint", "LabelPosition",
     "BlueprintImage", # replace
     "BlueprintImg",   # replacement of BlueprintImage
     "render_manim_image", "render_manim_scene",

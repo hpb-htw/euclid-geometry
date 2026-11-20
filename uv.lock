@@ -225,6 +225,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "manim" },
     { name = "mkdocstrings-python" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -237,6 +238,7 @@ requires-dist = [{ name = "mkdocstrings-python", specifier = ">=2.0.10" }]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "manim", specifier = ">=0.22.1" },
     { name = "mkdocstrings-python", specifier = ">=2.0.10" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },

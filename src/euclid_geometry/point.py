@@ -21,29 +21,27 @@ class Point(complex):
 
     A point can be created by a pair of coordinate, or a complex number:
 
-    ![Point Contructor](../zzz-media/images/PointConstructor.png)
+    ![PointConstructor](../zzz-media/images/PointConstructor.png)
 
     ```pycon
-    >>> from manim import MathTable, Scene
-    >>> from manim_euclid import BlueprintImage, render_manim_image
-    >>> from euclid_geometry import Point
+    >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
     >>> import manim as mn
-    >>> # create points
-    >>> pA = Point(1, 2)         # created from a pair of coordinates
-    >>> pB = Point(1.5 + 1.5j)   # from a complex number
-    >>> # define complex plan
-    >>> axis = BlueprintImage.make_axis([0, 1.5], [0, 2.5])
-    >>> def draw() -> Scene:
-    ...     bp = BlueprintImage(axis, add_grid=True)
-    ...     # Drawing
-    ...     dA = bp.draw_point(pA)
-    ...     dB = bp.draw_point(pB)
-    ...     # Labeling
-    ...     bp.add_tex_label(dA, "A", radius=0.5)
-    ...     bp.add_tex_label(dB, "B", direction_deg=0, radius=0.25)
-    ...     return bp.get_scene()
-    >>> img = render_manim_image(draw, "PointConstructor")
-    >>> img.is_file()
+    >>> a = Point(1, 2)
+    >>> b = Point(1.5 + 1.5j)
+    >>> axis = Blueprint.make_axis([0, 2], [0,2])
+    >>> class Draw(BlueprintImg):
+    ...     def construct(self) -> None:
+    ...         self.setup_axis(axis)
+    ...         self.draw_labeled_points([
+    ...             (a, "A", None),
+    ...             (b, "B", None)],
+    ...             animation=mn.FadeIn
+    ...         )
+    ...         self.wait()
+    ...         return
+    ...
+    >>> result = render_manim_image(lambda : Draw(), "PointConstructor")
+    >>> result.is_file()
     True
     >>>
     ```
@@ -116,29 +114,30 @@ class Point(complex):
     @classmethod
     def polar(cls, r: float, an:float)-> "Point":
         """A point can be created by given radius from origin and angle:
-        ![Point.polar](../zzz-media/images/PointPolar.png)
+        ![PointPolar](../zzz-media/images/PointPolar.png)
 
         ```pycon
-        >>> from manim import Scene
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
         >>> import manim as mn
-        >>> import math
-        >>> # Construct
         >>> distance = 2; angle = math.pi / 4
-        >>> pA = Point.polar(distance,  angle)
-        >>> pB = Point.polar(distance, -angle)
-        >>> pC = Point.polar(distance, 0)
-        >>> axis = BlueprintImage.make_axis([0, 2], [-1.5, 1.5])
-        >>> # draw
-        >>> def draw() -> Scene:
-        ...     bp = BlueprintImage(axis, add_grid=True)
-        ...     dA = bp.draw_point(pA)
-        ...     dB = bp.draw_point(pB)
-        ...     dC = bp.draw_point(pC)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointPolar")
-        >>> img.is_file()
+        >>> a = Point.polar(distance,  angle)
+        >>> b = Point.polar(distance, -angle)
+        >>> c = Point.polar(distance, 0)
+        >>> axis = Blueprint.make_axis([0, 2], [-1, 1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([
+        ...             (a, "A", None),
+        ...             (b, "B", None),
+        ...             (c, "C", None)],
+        ...             animation=mn.FadeIn
+        ...         )
+        ...         self.wait()
+        ...         return
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointPolar")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -161,27 +160,30 @@ class Point(complex):
     def polar_deg(cls,r:float, an:float)-> "Point":
         """A point can be created by given radius from origin and angle:
 
-        ![Point.polar_deg](../zzz-media/images/PointPolarDeg.png)
+        ![PointPolarDegree](../zzz-media/images/PointPolarDegree.png)
 
         ```pycon
-        >>> from manim import Scene
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
         >>> import manim as mn
-        >>> import math
         >>> distance = 2; angle = 30
-        >>> pA = Point.polar_deg(distance,  angle)
-        >>> pB = Point.polar_deg(distance, -angle)
-        >>> pC = Point.polar_deg(distance, 0)
-        >>> axis = BlueprintImage.make_axis([0, 2], [-1.5, 1.5])
-        >>> def draw() -> Scene:
-        ...     bp = BlueprintImage(axis, add_grid=True)
-        ...     dA = bp.draw_point(pA)
-        ...     dB = bp.draw_point(pB)
-        ...     dC = bp.draw_point(pC)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointPolarDeg")
-        >>> img.is_file()
+        >>> a = Point.polar(distance,  angle)
+        >>> b = Point.polar(distance, -angle)
+        >>> c = Point.polar(distance, 0)
+        >>> axis = Blueprint.make_axis([0, 2], [-1, 1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([
+        ...             (a, "A", None),
+        ...             (b, "B", None),
+        ...             (c, "C", None)],
+        ...             animation=mn.FadeIn
+        ...         )
+        ...         self.wait()
+        ...         return
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointPolarDegree")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -229,25 +231,28 @@ class Point(complex):
         The optional argument d represents the vertical distance.
         If omitted, a default value of 1 is used.
 
-        ![Point North](../zzz-media/images/PointNorth.png)
+        ![PointNorth](../zzz-media/images/PointNorth.png)
 
         ```pycon
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> # Construction
-        >>> pO = Point(0, 0); pA = pO.east(); pAp = pO.east(1).north(1)
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
+        >>> pO = Point(0,0)
+        >>> pA = pO.east(); pAp = pO.east(1).north(1)
         >>> pB = pO.north(); pC = pO.west(); pD = pO.south()
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1,1],[-1,1])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_polygon(pA, pB, pC, pD)
-        ...     bp.draw_points(pO, pA, pB, pC, pD, pAp)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointNorth")
-        >>> img.is_file()
+        >>> axis = Blueprint.make_axis([-1, 1], [-1, 1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon( [pA, pB, pC, pD], animation=mn.Create )
+        ...         self.draw_points([pO, pA, pB, pC, pD, pAp], animation=mn.FadeIn)
+        ...         self.wait()
+        ...         return
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointNorth")
+        >>> result.is_file()
         True
         >>>
         ```
+
         """
         x,y = self.get()
         y += d
@@ -256,7 +261,7 @@ class Point(complex):
 
     def south(self, d:float=1)-> "Point":
         """
-        See `.north()`
+        See [`Point.north`][euclid_geometry.Point.north]
 
 
         Parameters
@@ -273,7 +278,7 @@ class Point(complex):
 
     def east(self, d:float=1)-> "Point":
         """
-        See `.north()`
+        See [`Point.north`][euclid_geometry.Point.north]
 
         Parameters
         ----------
@@ -289,7 +294,7 @@ class Point(complex):
 
     def west(self, d:float=1)-> "Point":
         """
-        See Also `.north()`
+        See [`Point.north`][euclid_geometry.Point.north]
 
         Parameters
         ----------
@@ -338,27 +343,28 @@ class Point(complex):
         You can also use this method to construct a point at a fixed distance from another
         point along a given direction.
 
-        ![Point Normalize](../zzz-media/images/PointNormalize.png)
+        ![PointNormalize](../zzz-media/images/PointNormalize.png)
 
         ```pycon
-        >>> from euclid_geometry import Point
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image, LabelPosition as LP
         >>> import manim as mn
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> # Construction
         >>> pA = Point(0, 0); pB = Point(4, 3); pC = Point(1, 5)
         >>> pN = pB.normalize()
         >>> pU = pC.normalize_from(pB)
-        >>> # draw
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 4], [0, 5])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pB, pC)
-        ...     bp.draw_segment(pA, pB, stroke_color=mn.RED_E)
-        ...     points_with_label = [(pA, "A"), (pB,"B"), (pC,"C"), (pN,"N"), (pU,"U")]
-        ...     bp.draw_labeled_points(*points_with_label, direction_deg=-90, radius=0.25)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointNormalize")
-        >>> img.is_file()
+        >>> axis = Blueprint.make_axis([0, 4], [0, 5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_line( (pA,pB), animation=mn.Create )
+        ...         self.draw_line( (pB, pC), animation=mn.FadeIn )
+        ...         self.draw_segment( (pA, pB), stroke_color=mn.RED_E )
+        ...         points = [(pA, "A", LP(dir=90)), (pB, "B", LP(dir=90)), (pC, "C", LP()),
+        ...                   (pN, "N", LP(dir=90)), (pU, "U", LP())]
+        ...         self.draw_labeled_points(points, animation=mn.FadeIn)
+        ...         return
+        ...
+        >>> result = render_manim_image(lambda : Draw(), "PointNormalize")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -389,7 +395,8 @@ class Point(complex):
         return Point(self.re/d, self.im/d)
 
     def normalize_from(self, p:"Point")-> "Point":
-        """See `.normalize`"""
+        """See [`Point.normalize`][euclid_geometry.Point.normalize]
+        """
         u = self - p
         d = u.modulus
         if d < EPSILON:
@@ -411,29 +418,24 @@ class Point(complex):
 
         Usage:
 
+        ![PointOrthogonal](../zzz-media/images/PointOrthogonal.png)
+
         ```pycon
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> from euclid_geometry import Point
-        >>> pA = Point(3, 1)
-        >>> pB = pA.orthogonal(1)
-        >>> pO = Point(0, 0)
-        >>> pC = pA.orthogonal()
-        >>> # drawing
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 3], [0, 3])
-        ...     bp = BlueprintImage(axis, add_grid=True, add_coordinates=False)
-        ...     bp.draw_segments(*[
-        ...           (pO, pC), (pO, pA)
-        ...           ])
-        ...     bp.draw_labeled_points(*[
-        ...           (pA, "A"), (pB, "B"), (pO, "O"), (pC, "C")
-        ...           ])
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointOrthogonal")
-        >>> img.is_file()
+        >>> pA = Point(3, 1); pB = pA.orthogonal(1)
+        >>> pO = Point(0, 0); pC = pA.orthogonal()
+        >>> axis = Blueprint.make_axis([-1, 3], [0, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pO, "O"), (pC, "C")],
+        ...             animation=mn.FadeIn
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointOrthogonal")
+        >>> result.is_file()
         True
-        >>> img.name
-        'PointOrthogonal.png'
         >>>
         ```
 

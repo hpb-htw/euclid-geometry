@@ -85,6 +85,7 @@ class BlueprintImage:
         ![Blueprint Draw Points](../zzz-media/images/BlueprintImageDrawPoints.png )
 
         ```pycon
+        >>> from manim_euclid import render_manim_image
         >>> import cmath
         >>> def draw():
         ...     x_range = [0, 3]; y_range = [0, 3]

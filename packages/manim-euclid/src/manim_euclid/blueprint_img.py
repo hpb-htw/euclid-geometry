@@ -118,7 +118,7 @@ class BlueprintImg(Scene):
             self.add( dot )
         return dot
 
-    def draw_points(self, *p:complex, animation:Animation=None, **kwargs)-> list[Dot]:
+    def draw_points(self, p:list[complex], animation:type[Animation]=None, **kwargs)-> list[Dot]:
         r"""
         Draws a list of Points on the complex plane at the same time.
 
@@ -132,7 +132,7 @@ class BlueprintImg(Scene):
         >>> class DrawPoints(BlueprintImg):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
-        ...         self.draw_points(*points)
+        ...         self.draw_points(points)
         >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintDrawPoints")
         >>> img.exists()
         True
@@ -149,7 +149,7 @@ class BlueprintImg(Scene):
         -------
 
         """
-        dots = self.bp.map_points(*p, **kwargs)
+        dots = self.bp.map_points(p, **kwargs)
         for d in dots:
             d.z_index = Z_INDEX_DOT
         if animation is None:
@@ -323,8 +323,9 @@ class BlueprintImg(Scene):
             self.add(label)
         return label
 
-    def draw_labeled_points(self, *points_with_label:tuple[complex,str,LabelPosition|None],
-                            animation:Animation=None, **dot_config_kwargs):
+    def draw_labeled_points(self,
+            points_with_label:list[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
+            animation:type[Animation]=None, **dot_config_kwargs):
         r"""
 
         ![BlueprintImgDrawLabeledPoints](../zzz-media/images/BlueprintImgDrawLabeledPoints.png)
@@ -337,11 +338,13 @@ class BlueprintImg(Scene):
         >>> n = 3
         >>> an_unit = 360/(n+1)
         >>> points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1)]
+        >>> reverted_points = [ (i-n + i*1j, f"I_{i}")          for i in range(n+1) ]
         >>> axis = Blueprint.make_axis([-n,0], [0, n])
         >>> class Draw(BlueprintImg):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
-        ...         self.draw_labeled_points(*points, animation=FadeIn)
+        ...         self.draw_labeled_points(points, animation=FadeIn)
+        ...         self.draw_labeled_points(reverted_points, animation=FadeIn)
         ...         self.wait()
         ...
         >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
@@ -361,7 +364,10 @@ class BlueprintImg(Scene):
 
         """
         labeled_dots = []
-        for p,l,lp in points_with_label:
+        for point in points_with_label:
+            p = point[0]
+            l = point[1]
+            lp = point[2] if len(point) == 3 else None
             dot,label = self.bp.map_labeled_point( (p, l, lp), dot_kwargs=dot_config_kwargs)
             dot.z_index = Z_INDEX_DOT
             label.z_index = Z_INDEX_LABEL
@@ -377,7 +383,7 @@ class BlueprintImg(Scene):
 
     def draw_line(self, ab:tuple[complex,complex],
                   k:tuple[float,float|None]=(0.2,None),
-                  animation:Animation=None,
+                  animation:type[Animation]=None,
                   **kwargs):
         r"""
 
@@ -389,7 +395,7 @@ class BlueprintImg(Scene):
         >>> class Draw(BlueprintImg):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
-        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_points([pa, pb], animation=FadeIn )
         ...         self.draw_line( (pa,pb), animation=Create )
         ...         self.wait()
         ...
@@ -428,7 +434,7 @@ class BlueprintImg(Scene):
         >>> class Draw(BlueprintImg):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
-        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_points([pa, pb], animation=FadeIn )
         ...         self.draw_segment( (pa,pb), animation=Create )
         ...         self.wait()
         ...
@@ -455,6 +461,28 @@ class BlueprintImg(Scene):
             self.play(animation(line))
         return line
 
+    def draw_segments(self, abs:list[tuple[complex,complex]],
+                      animation:type[Animation]=None, **kwargs):
+        r"""
+
+        Parameters
+        ----------
+        abs
+        animation
+        kwargs
+
+        Returns
+        -------
+
+        """
+        segments = [ self.bp.map_line(l, (0,0), **kwargs) for l in abs ]
+        if animation is None:
+            self.add(*segments)
+        else:
+            seg_obj = VGroup(*segments)
+            self.play( animation(seg_obj) )
+        return segments
+
     def draw_vector(self, v_ab:tuple[complex,complex], animation:Animation=None, **kwargs)-> Line:
         r"""
 
@@ -467,7 +495,7 @@ class BlueprintImg(Scene):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
         ...         self.draw_point( 0+0j )
-        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_points([pa, pb], animation=FadeIn )
         ...         self.draw_vector( (pa,pb), animation=FadeIn )
         ...         self.wait()
         ...
@@ -508,7 +536,7 @@ class BlueprintImg(Scene):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
         ...         self.draw_point( 0+0j )
-        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_points([pa, pb], animation=FadeIn )
         ...         vector_style = VectorStyle()
         ...         vector_style.stroke_width = 8
         ...         label_style = LabelStyle()
@@ -563,7 +591,7 @@ class BlueprintImg(Scene):
         return ab, label
 
 
-    def draw_polygon(self, points:list[complex], animation:Animation=None, **kwargs):
+    def draw_polygon(self, points:list[complex], animation:type[Animation]=None, **kwargs):
         r"""
 
         ![BlueprintImgDrawPolygon](../zzz-media/images/BlueprintImgDrawPolygon.png)
@@ -581,7 +609,7 @@ class BlueprintImg(Scene):
         >>> class Draw(BlueprintImg):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axis)
-        ...         self.draw_points(*points)
+        ...         self.draw_points(points)
         ...         self.draw_polygon(points, animation=Create)
         ...         self.wait()
         ...
@@ -621,7 +649,7 @@ class BlueprintImg(Scene):
         ...     def construct(self) -> None:
         ...         self.setup_axis(axix)
         ...         self.draw_circle( (c, t), animation=Create )
-        ...         self.draw_points(c, t)
+        ...         self.draw_points([c, t])
         ...         self.wait()
         ...
         >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawCircle")
