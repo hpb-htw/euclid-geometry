@@ -3,6 +3,7 @@ from typing import NamedTuple
 
 import numpy as np
 from manim import *
+from pyglet.libs.x11.xlib import XPolygonRegion
 
 from .style import STYLE, merge
 
@@ -134,24 +135,9 @@ class Blueprint:
 
     def map_points(self, *points:complex, **kwargs)-> list[Dot]:
         r"""
-        converts a list of complex numbers to [manim.Dot][manim.Dot] on the complex plane
+        converts a list of complex numbers to [manim.Dot][manim.Dot] on the complex plane.
+        See [`BluepintImg.draw_points`][manim_euclid.BlueprintImg.draw_points]
 
-        ![BlueprintDrawPoints](../zzz-media/images/BlueprintDrawPoints.png)
-
-        ```pycon
-        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
-        >>> axis = Blueprint.make_axis([0, 5], [0,5])
-        >>> points = [ i + i*1j for i in range(6)]
-        >>>
-        >>> class DrawPoints(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_points(*points)
-        >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintDrawPoints")
-        >>> img.exists()
-        True
-        >>>
-        ```
 
         Parameters
         ----------
@@ -242,6 +228,73 @@ class Blueprint:
         label = self.map_tex_label(dot, point_with_label[1], point_with_label[2], **label_kwargs)
         return dot,label
 
+    def map_line(self, p_ab:tuple[complex,complex], k:tuple[float,float|None]=(0.2,None), **line_kwargs)-> Line:
+        r"""
+
+        S. [BlueprintImg.draw_line][manim_euclid.BlueprintImg.draw_line]
+
+        Parameters
+        ----------
+        p_ab
+        k
+        line_kwargs
+
+        Returns
+        -------
+
+        """
+        pa, pb = p_ab
+        ka, kb = k
+        if kb is None:
+            kb = ka
+        ab = pb - pa
+        pc = pb + kb*ab # extend b to k*ab
+        pd = pa - ka*ab # extend a to k*ab
+        d_c = self.complex_plane.n2p(pc)
+        d_d = self.complex_plane.n2p(pd)
+        line_style = merge(STYLE.line, line_kwargs).to_dict()
+        line = Line(d_d, d_c, **line_style)
+        return line
+
+    def map_vector(self,v_ab:tuple[complex,complex], **vector_kwargs)-> Line:
+        r"""
+
+        Parameters
+        ----------
+        v_ab
+            define a vector: (tail, head)
+        vector_kwargs
+            look-and-feel of a vector
+        Returns
+        -------
+
+        """
+        vector_style = STYLE.vector
+        vector_style = merge(vector_style, vector_kwargs).to_dict()
+        tip = vector_style["tip"]
+        tip.set_color(vector_style["stroke_color"])
+        del vector_style["tip"]
+        del vector_style['tip_length']
+        del vector_style['tip_width']
+        ab = self.map_line(v_ab, (0,0), **vector_style)
+        ab.add_tip(tip)
+        return ab
+
+    def map_polygon(self, points:list[complex], **kwargs)->Polygon:
+        dots = [self.complex_plane.n2p(p) for p in points]
+        style = STYLE.polygon
+        polygon_conf = merge(style, kwargs).to_dict()
+        polygon = Polygon(*dots, **polygon_conf)
+        return polygon
+
+    def map_circle(self, circle:tuple[complex, complex], **circle_kwarg):
+        center, through = circle
+        c = self.complex_plane.n2p(center)
+        t = self.complex_plane.n2p(through)
+        r = np.linalg.norm(c - t)
+        circle_style = merge(STYLE.circle, circle_kwarg).to_dict()
+        circle = Circle(radius=r, arc_center=c, **circle_style)
+        return circle
 
     @staticmethod
     def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y=None,

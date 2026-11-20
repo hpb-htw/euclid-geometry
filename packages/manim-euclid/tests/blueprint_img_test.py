@@ -1,7 +1,13 @@
+import math
+
 from manim_euclid import (BlueprintImg, Blueprint, STYLE,
                           render_manim_scene, render_manim_image,
-                          LabelPosition as LP)
+                          LabelPosition as LP,
+                          VectorStyle, LabelStyle)
 from manim import *
+
+
+
 
 def test_draw_points():
     axis = Blueprint.make_axis([0, 5], [0,5])
@@ -10,7 +16,7 @@ def test_draw_points():
     class DrawPoints(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_points(*points)
+            self.draw_points(*points, animation=FadeIn)
 
     video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
     assert video.exists()
@@ -81,16 +87,104 @@ def test_draw_labeled_points():
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
     assert result.is_file()
 
+def test_draw_line():
+    pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+    axis = Blueprint.make_axis([0,3],[0,5])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_line( (pa,pb), animation=Create )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLine")
+    assert result.is_file()
 
 
+def test_draw_segment():
+    pa = 2.5 + 3.5j; pb = 0.5 + 1.5j
+    axis = Blueprint.make_axis([0,3],[0,5])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_segment( (pa,pb), animation=Create )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawSegment")
+    assert result.is_file()
+
+def test_draw_vector():
+    pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+    axis = Blueprint.make_axis([0,3],[0,5])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_point( 0+0j )
+            self.draw_points(pa, pb, animation=FadeIn )
+            self.draw_vector( (pa,pb), animation=FadeIn )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawVector")
+    assert result.is_file()
+
+def test_draw_labeled_vector():
+    pa = 2 + 0.5j; pb = 0.5 + 4.5j
+    axis = Blueprint.make_axis([0,3],[0,5])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_point( 0+0j )
+            self.draw_points(pa, pb, animation=FadeIn )
+            vector_style = VectorStyle()
+            vector_style.stroke_width = 8
+            label_style = LabelStyle()
+            label_style.fill_color = "#FF0000"
+            self.draw_labeled_vector( (pa,pb), r"\vec{v}",
+                                      proportion=0.75, position=LP(0.5,80),
+                                      animation=FadeIn,
+                                      vector_style=vector_style.to_dict(),
+                                      label_style=label_style.to_dict()
+                                      )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledVector")
+    assert result.is_file()
 
 
+def test_draw_polygon():
+    parts = 5
+    unit = (2*math.pi)/parts
+    l = 2.5
+    phi = lambda i : i*unit + math.pi/4
+    x = lambda i : l*math.cos(phi(i))
+    y = lambda i : l*math.sin(phi(i))*1j
+    points = [ x(i) +  y(i) for i in range(parts) ]
+    axis = Blueprint.make_axis([-l,l], [-l, l])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_points(*points)
+            self.draw_polygon(points, animation=Create)
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawPolygon")
+    assert result.is_file()
 
 
+def test_draw_circle():
+    c = 2.5 + 2.5j
+    t = 0 + 0j
+    axix = Blueprint.make_axis([0, 5], [0, 5], length_scale=0.8)
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axix)
+            self.draw_circle( (c, t), animation=Create )
+            self.draw_points(c, t)
+            self.wait()
 
-
-
-
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCircle")
+    assert result.is_file()
 
 
 

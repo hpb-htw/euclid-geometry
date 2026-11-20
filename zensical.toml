@@ -10,8 +10,8 @@ copyright = "Copyright &copy; 2026 Hong-Phuc Bui"
 # repo_name = "user/repo"
 # edit_uri = "edit/main/docs/"
 
-license = "MIT"
-license-files = ["LICENSE.md", "THIRD_PARTY.md"]
+#licence = "MIT"
+#licence-files = ["LICENSE.md", "THIRD_PARTY.md"]
 
 nav = [
   {"Home" = [{"Home"="index.md"}] },
@@ -36,9 +36,9 @@ nav = [
       "3_auxiliary/01_auxiliary.md"
   ]},
   { "Manim Euclid" = [
-      {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
       {"BlueprintImg" = "3_manim-euclid/1_blueprint_img.md"},
       {"Styling"   = "3_manim-euclid/2_styling.md"},
+      {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
   ]},
   {"Development" = [
       {"Architectur" = "architecture.md"}

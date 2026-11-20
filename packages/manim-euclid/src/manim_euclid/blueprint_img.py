@@ -11,10 +11,44 @@ from manim import *
 import numpy as np
 
 
-
+Z_INDEX_DOT = 10
+Z_INDEX_LABEL = 5
 
 
 class BlueprintImg(Scene):
+    r"""
+    This class should be the drop-in replacement for class `Scene` of Manim.
+    It provides high-level methods to *draw* geometric objects on a plan.
+
+    It can be used in combination with a geometry engine, for example the package `euclid-geometry`,
+    which does the calculation operations in geometry and produces data (points, lines, circle, etc.).
+
+    ```py
+    # construct you geometry
+    # results are points, lines, circles
+    axis = Blueprint.make_axis([0,3],[0,5])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            # call methods to draw points, lines, circles, ect.
+    ```
+
+    Methods of this class should cover most common drawing situations,
+    so that an author doesn't have to do low-level mapping from complex numbers (data) to
+    Manim Dot(representation of data) himself.
+
+    Low-level mapping is done in [`Blueprint`][manim_euclid.Blueprint],
+    which is the attribute `bp` of `BlueprintImg`. So an author can use this class via
+
+    ```py
+    def construct(self):
+        # ....
+        self.bp
+    ```
+
+    if it is necessary.
+    """
+
 
     def setup_axis(self, axis:tuple[ComplexPlane, VGroup], add_coordinates=False, add_grid=True):
         r"""
@@ -77,19 +111,38 @@ class BlueprintImg(Scene):
 
         """
         dot = self.bp.map_point(p, **kwargs)
+        dot.z_index = Z_INDEX_DOT
         if animation is not None:
             self.play( animation(dot) )
         else:
             self.add( dot )
         return dot
 
-    def draw_points(self, *p:complex, **kwargs)-> list[Dot]:
+    def draw_points(self, *p:complex, animation:Animation=None, **kwargs)-> list[Dot]:
         r"""
         Draws a list of Points on the complex plane at the same time.
-        See [`Bluepint.map_points`][manim_euclid.Blueprint.map_points]
+
+        ![BlueprintDrawPoints](../zzz-media/images/BlueprintDrawPoints.png)
+
+        ```pycon
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 5], [0,5])
+        >>> points = [ i + i*1j for i in range(6)]
+        >>>
+        >>> class DrawPoints(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_points(*points)
+        >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintDrawPoints")
+        >>> img.exists()
+        True
+        >>>
+        ```
+
         Parameters
         ----------
         p
+        animation
         kwargs
 
         Returns
@@ -97,7 +150,12 @@ class BlueprintImg(Scene):
 
         """
         dots = self.bp.map_points(*p, **kwargs)
-        self.play( FadeIn(VGroup(dots)) )
+        for d in dots:
+            d.z_index = Z_INDEX_DOT
+        if animation is None:
+            self.add( *dots )
+        else:
+            self.play( animation(VGroup(dots)) )
         return dots
 
     def add_label(self, dot:Dot, label:Text|MathTex,
@@ -156,6 +214,7 @@ class BlueprintImg(Scene):
         y_dir = np.sin(np.deg2rad(position.dir))
         offset = position.r * np.array([x_dir, y_dir, 0])
         label.move_to(dot.get_center() + offset)
+        label.z_index = Z_INDEX_LABEL
         if animation is None:
             self.add(label)
         else:
@@ -257,6 +316,7 @@ class BlueprintImg(Scene):
             Manim Tex Object
         """
         label = self.bp.map_text_label(dot, text, position, **kwargs)
+        label.z_index = Z_INDEX_LABEL
         if animation is not None:
             self.play( animation(label) )
         else:
@@ -303,6 +363,8 @@ class BlueprintImg(Scene):
         labeled_dots = []
         for p,l,lp in points_with_label:
             dot,label = self.bp.map_labeled_point( (p, l, lp), dot_kwargs=dot_config_kwargs)
+            dot.z_index = Z_INDEX_DOT
+            label.z_index = Z_INDEX_LABEL
             labeled_dot = VGroup(dot,label)
             labeled_dots.append( labeled_dot )
             if animation is None:
@@ -311,6 +373,282 @@ class BlueprintImg(Scene):
             all_dots = VGroup( *labeled_dots )
             self.play( animation(all_dots) )
         return labeled_dots
+
+
+    def draw_line(self, ab:tuple[complex,complex],
+                  k:tuple[float,float|None]=(0.2,None),
+                  animation:Animation=None,
+                  **kwargs):
+        r"""
+
+        ![BlueprintImgDrawLine](../zzz-media/images/BlueprintImgDrawLine.png)
+
+        ```pycon
+        >>> pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+        >>> axis = Blueprint.make_axis([0,3],[0,5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_line( (pa,pb), animation=Create )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLine")
+        >>> result.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        ab
+        k
+        animation
+        kwargs
+
+        Returns
+        -------
+
+        """
+        line = self.bp.map_line(ab, k, **kwargs)
+        if animation is None:
+            self.add(line)
+        else:
+            self.play( animation(line) )
+        return line
+
+    def draw_segment(self, ab:tuple[complex, complex], animation:Animation=None, **kwargs)-> Line:
+        r"""
+
+        ![BlueprintImgDrawSegment](../zzz-media/images/BlueprintImgDrawSegment.png)
+
+        ```pycon
+        >>> pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+        >>> axis = Blueprint.make_axis([0,3],[0,5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_segment( (pa,pb), animation=Create )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawSegment")
+        >>> result.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        ab
+        animation
+        kwargs
+
+        Returns
+        -------
+
+        """
+        line = self.bp.map_line(ab, (0,0), **kwargs)
+        if animation is None:
+            self.add(line)
+        else:
+            self.play(animation(line))
+        return line
+
+    def draw_vector(self, v_ab:tuple[complex,complex], animation:Animation=None, **kwargs)-> Line:
+        r"""
+
+        ![BlueprintImgDrawVector](../zzz-media/images/BlueprintImgDrawVector.png)
+
+        ```pycon
+        >>> pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+        >>> axis = Blueprint.make_axis([0,3],[0,5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_point( 0+0j )
+        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         self.draw_vector( (pa,pb), animation=FadeIn )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawVector")
+        >>> result.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        v_ab
+
+        Returns
+        -------
+
+        """
+        ab = self.bp.map_vector(v_ab, **kwargs)
+        if animation is None:
+            self.add(ab)
+        else:
+            self.play(animation(ab))
+        return ab
+
+    def draw_labeled_vector(self, v_ab:tuple[complex,complex], l:str,
+                             proportion:float=0.5, position:LabelPosition=LabelPosition(),
+                            animation:Animation=None,
+                            vector_style:dict=None, label_style:dict=None):
+        r"""
+
+        ![BlueprintImgDrawLabeledVector](../zzz-media/images/BlueprintImgDrawLabeledVector.png)
+
+        ```pycon
+        >>> from manim_euclid import VectorStyle, LabelStyle, LabelPosition as LP
+        >>> pa = 2 + 0.5j; pb = 0.5 + 4.5j
+        >>> axis = Blueprint.make_axis([0,3],[0,5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_point( 0+0j )
+        ...         self.draw_points(pa, pb, animation=FadeIn )
+        ...         vector_style = VectorStyle()
+        ...         vector_style.stroke_width = 8
+        ...         label_style = LabelStyle()
+        ...         label_style.fill_color = "#FF0000"
+        ...         self.draw_labeled_vector( (pa,pb), r"\vec{v}",
+        ...                                   proportion=0.75, position=LP(0.5,80),
+        ...                                   animation=FadeIn,
+        ...                                   vector_style=vector_style.to_dict(),
+        ...                                   label_style=label_style.to_dict()
+        ...                                   )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLabeledVector")
+        >>> result.is_file()
+        True
+        >>>
+        ```
+
+        Parameters
+        ----------
+        v_ab
+            Vector ab
+        l
+            label for vector ab
+        proportion
+            where on vector ab should the label be placed
+        position
+            how should the label be placed
+        animation
+            how to animate the vector, None = no animation, just add to scene
+        vector_style
+            look-and-feel of vector
+        label_style
+            look-and-feel of label
+
+        Returns
+        -------
+
+        """
+
+        vector_style = vector_style or {}
+        label_style = label_style or {}
+        ab = self.bp.map_vector(v_ab, **vector_style)
+        label_anchor = ab.point_from_proportion(proportion)
+        label_anchor = Dot(label_anchor)
+        label = self.bp.map_tex_label(label_anchor, l, position, **label_style)
+        if animation is None:
+            self.add(ab, label)
+        else:
+            vector = VGroup(ab, label)
+            self.play(animation(vector))
+        return ab, label
+
+
+    def draw_polygon(self, points:list[complex], animation:Animation=None, **kwargs):
+        r"""
+
+        ![BlueprintImgDrawPolygon](../zzz-media/images/BlueprintImgDrawPolygon.png)
+
+        ```pycon
+        >>> import math
+        >>> parts = 5
+        >>> unit = (2*math.pi)/parts
+        >>> l = 2.5
+        >>> phi = lambda i : i*unit + math.pi/4
+        >>> x = lambda i : l*math.cos(phi(i))
+        >>> y = lambda i : l*math.sin(phi(i))*1j
+        >>> points = [ x(i) +  y(i) for i in range(parts) ]
+        >>> axis = Blueprint.make_axis([-l,l], [-l, l])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_points(*points)
+        ...         self.draw_polygon(points, animation=Create)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawPolygon")
+        >>> result.is_file()
+        True
+        >>>
+        ```
+
+
+        Parameters
+        ----------
+        points
+        kwargs
+
+        Returns
+        -------
+
+        """
+        polygon = self.bp.map_polygon(points, **kwargs)
+        if animation is None:
+            self.add(polygon)
+        else:
+            self.play( animation(polygon) )
+        return polygon
+
+    def draw_circle(self, circle:tuple[complex, complex], animation:Animation=None, **kwargs):
+        r"""
+
+        ![BlueprintImgDrawCircle](../zzz-media/images/BlueprintImgDrawCircle.png)
+
+        ```pycon
+        >>> c = 2.5 + 2.5j
+        >>> t = 0 + 0j
+        >>> axix = Blueprint.make_axis([0, 5], [0, 5], length_scale=0.8)
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axix)
+        ...         self.draw_circle( (c, t), animation=Create )
+        ...         self.draw_points(c, t)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawCircle")
+        >>> result.is_file()
+        TRUE
+        >>>
+        ```
+
+        Parameters
+        ----------
+        circle
+            tupel (center, through) of two complex numbers
+        animation
+            how to animate the circle (None = no animation, just add to scene)
+        kwargs
+            look-and-feel of the circle
+
+        Returns
+        -------
+
+        """
+        c = self.bp.map_circle(circle, **kwargs)
+        if animation is None:
+            self.add( c )
+        else:
+            self.play( animation(c) )
+        return c
 
 
     pass

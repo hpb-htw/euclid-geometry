@@ -5,7 +5,7 @@ from .blueprint_img import BlueprintImg, render_manim_scene
 # from .blueprint import Blueprint
 from .style import (STYLE, styling, merge,
                     AxisStyle, BackgroundLineStyle, LineStyle, DotStyle,
-                    LabelStyle, SceneStyle, Style
+                    VectorStyle, LabelStyle, SceneStyle, Style
                     )
 
 __all__ = [
@@ -16,7 +16,8 @@ __all__ = [
     # Styling
     "STYLE",
     "styling", "merge",
-    "AxisStyle", "BackgroundLineStyle", "LineStyle", "DotStyle", "LabelStyle", "SceneStyle", "Style",
+    "AxisStyle", "BackgroundLineStyle", "LineStyle", "VectorStyle",
+    "DotStyle", "LabelStyle", "SceneStyle", "Style",
 ]
 
 

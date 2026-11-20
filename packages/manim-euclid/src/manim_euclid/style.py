@@ -71,6 +71,13 @@ class VectorStyle(_FromDict):
                                                          length=tip_length, width=tip_width)
 
 @dataclass()
+class PolygonStyle(_FromDict):
+    """STYLE for construction line (most lines are construction line)"""
+    fill_color: mm.ManimColor = COLOR_MAP['polygon']
+    stroke_color: mm.ManimColor = COLOR_MAP['polygon']
+    stroke_width: float = 3
+
+@dataclass()
 class CircleStyle(_FromDict):
     r"""Style for Circle"""
     fill_color: mm.ManimColor = COLOR_MAP['circle']
@@ -162,6 +169,7 @@ class Style(_FromDict):
     dot: DotStyle = field(default_factory=DotStyle)
     line: LineStyle = field(default_factory=LineStyle)
     vector: VectorStyle = field(default_factory=VectorStyle)
+    polygon: PolygonStyle = field(default_factory=PolygonStyle)
     circle: CircleStyle = field(default_factory=CircleStyle)
     label: LabelStyle = field(default_factory=LabelStyle)
     axis: AxisStyle = field(default_factory=AxisStyle)
