@@ -474,58 +474,57 @@ class Point(complex):
         """Given a point A, this method
         creates a new Point B which is a translation of Point A along vector (O,C).
 
-        ![Point At easy](../zzz-media/images/PointAtEasy.png)
+        ![PointAtEasy](../zzz-media/images/PointAtEasy.png)
 
         ```pycon
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> pO = Point(0, 0)
-        >>> pA = Point(3, 2)
-        >>> pC = Point(0.25, 1)
-        >>> pB = pA.at(pC)
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 3], [0, 3])
-        ...     bp = BlueprintImage(axis, add_grid=True, add_coordinates=False)
-        ...     bp.draw_segments((pO, pC), (pA,pB))
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointAtEasy")
-        >>> img.is_file()
+        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
+        >>> import manim as mn
+        >>> pO = Point(0, 0); pA = Point(3, 2); pC = Point(0.25, 1); pB = pA.at(pC)
+        >>> axis = Blueprint.make_axis([-1, 3], [0, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([
+        ...             (pA, "A"), (pB, "B"), (pC, "C"), (pO, "O")
+        ...         ], animation=mn.FadeIn)
+        ...         self.draw_segments([
+        ...             (pO, pC), (pA,pB)
+        ...         ], animation=mn.Create)
+        ...         self.wait()
+        ...         pass
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointAtEasy")
+        >>> result.is_file()
         True
-        >>> img.name
-        'PointAtEasy.png'
         >>>
         ```
+
         Example in [tkz-element:11.3.8]
-        ![Point At](../zzz-media/images/PointAt.png)
+
+        ![PointAt](../zzz-media/images/PointAt.png)
 
         ```pycon
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> # construct
-        >>> pO = Point(0, 0)
-        >>> pA = Point(3, 2)
+        >>> pO = Point(0, 0); pA = Point(3, 2)
         >>> pB = pA.orthogonal(1); pC = pA + pB
-        >>> pT = pB.orthogonal(2)
-        >>> pD = pT.at(pC)
-        >>> # draw
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 3], [0, 3])
-        ...     bp = BlueprintImage(axis, add_grid=True, add_coordinates=False)
-        ...     bp.draw_segments(*[
-        ...         (pO, pA), (pA,pB), (pA,pC), (pC, pD), (pO,pB)
-        ...     ])
-        ...     bp.draw_labeled_points(*[
-        ...         (pO, "O"), (pA, "A"), (pB, "B"), (pC, "C"), (pT, "T"), (pD, "D")
-        ...     ], direction_deg=90)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointAt")
-        >>> img.is_file()
+        >>> pT = pB.orthogonal(2); pD = pT.at(pC)
+        >>> axis = Blueprint.make_axis([-1, 3], [0, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([
+        ...             (pO, "O"), (pA, "A"), (pB, "B"), (pC, "C"), (pT, "T"), (pD, "D")
+        ...         ])
+        ...         self.draw_segments([
+        ...             (pO, pA), (pA, pB)
+        ...         ], animation=mn.Create)
+        ...         self.draw_segments([
+        ...             (pA, pC), (pC, pD), (pO, pB)
+        ...         ], animation=mn.Create)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointAt")
+        >>> result.is_file()
         True
-        >>> img.name
-        'PointAt.png'
         >>>
         ```
 
@@ -546,33 +545,36 @@ class Point(complex):
         A positive distance corresponds to a rotation of the vector 𝐴𝐵 ⃗⃗⃗⃗⃗⃗⃗⃗  by +90°
         around the point A, while a negative distance corresponds to −90°.
 
-        ![Point ShiftOrthogonalEasy](../zzz-media/images/PointShiftOrthogonalEasy.png)
+        ![PointShiftOrthogonalEasy](../zzz-media/images/PointShiftOrthogonalEasy.png)
 
         ```pycon
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> # construction
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> import manim as mn
         >>> pA = Point(3, 2); pAp = Point(1, 1)
         >>> pB = pA.shift_orthogonal_to(pAp, 1.5)
         >>> pD = pA.shift_orthogonal_to(pAp, -1.5)
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 4], [0, 3])
-        ...     bp = BlueprintImage(axis, add_grid=True, add_coordinates=False)
-        ...     bp.draw_segments( (pA, pAp), (pA,pB), (pA,pD) )
-        ...     bp.draw_labeled_points( (pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-") )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointShiftOrthogonalEasy")
-        >>> img.is_file()
+        >>> axis = Blueprint.make_axis([0, 4], [0, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([
+        ...             (pA, 'A'), (pAp, "A'"), (pB, 'B+'), (pD, "D-")
+        ...         ], animation=mn.FadeIn)
+        ...         self.draw_segments([
+        ...             (pA, pAp), (pA,pB), (pA,pD)
+        ...         ], animation=mn.Create)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointShiftOrthogonalEasy")
+        >>> result.is_file()
         True
-        >>> img.name
-        'PointShiftOrthogonalEasy.png'
         >>>
         ```
 
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import BlueprintImg, render_manim_image
         >>> # construction
         >>> pA = Point(3, 2); pa = Point(3, 3)
         >>> pB = Point(7, 3); pb = Point(7, 4)
@@ -591,28 +593,30 @@ class Point(complex):
         returns the point obtained by shifting the current point A in the
         same direction that line (AB), at a signed distance dist.
 
-        ![Point Shift Collinear To](../zzz-media/images/PointShiftCollinearTo.png)
+        ![PointShiftCollinearTo](../zzz-media/images/PointShiftCollinearTo.png)
 
         ```pycon
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> # Construction
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> import manim as mn
         >>> pA = Point(3, 2); pC = Point(-1, 1)
         >>> pB = pA.shift_collinear_to(pC, 1.5)
-        >>> # draw
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 3], [0, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_segments( (pA, pB), (pA, pC) )
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointShiftCollinearTo")
-        >>> img.is_file()
+        >>> axis = Blueprint.make_axis([-1, 3], [0, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([
+        ...             (pA, "A"), (pC, "C")
+        ...         ])
+        ...         self.draw_segment((pA,pC))
+        ...         self.draw_segments([
+        ...             (pA, pB)
+        ...         ],animation=mn.Create, **{"stroke_color":mn.RED_E})
+        ...         self.draw_labeled_points([(pB, "B")], animation=mn.FadeIn)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointShiftCollinearTo")
+        >>> result.is_file()
         True
-        >>> img.name
-        'PointShiftCollinearTo.png'
         >>>
         ```
 
@@ -635,27 +639,39 @@ class Point(complex):
         """
         rotates a point around this point about the given angle (Radians).
 
-        ![Point Rotate](../zzz-media/images/PointRotate.png)
+        ![PointRotate](../zzz-media/images/PointRotate.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, ListPoint
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from euclid_geometry import ListPoint
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image, DotStyle
+        >>> import manim as mn
         >>> pX = Point(-1, -2)
         >>> others = ListPoint(
         ...     Point(0, 0), Point(1, 0), Point(1, 1), Point(0, 1)
         ... )
-        >>> rotated_points = pX.rotate(math.pi/4, others)
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-3,2], [-2, 3])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     labels = ["A", "B", "C", "D"]
-        ...     bp.draw_labeled_points(*list(zip(others, labels)))
-        ...     r_label = [f"{p}'" for p in labels]
-        ...     bp.draw_labeled_points(*list(zip(rotated_points, r_label)), **{"fill_color": "#FF0000"})
-        ...     dX = bp.draw_point(pX); bp.add_tex_label(dX, "X")
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "PointRotate")
-        >>> img.exists()
+        >>> labels = ["A", "B", "C", "D"]
+        >>> rotated_points = pX.rotate(math.pi / 4, others)
+        >>> axis = Blueprint.make_axis([-3, 2], [-2, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self) -> None:
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points([(pX,"X")])
+        ...         # show the given points
+        ...         origin_points = list(zip(others, labels))
+        ...         self.draw_labeled_points(origin_points, animation=mn.FadeIn)
+        ...         # next section
+        ...         self.show_rotated_points()
+        ...
+        ...     def show_rotated_points(self):
+        ...         r_label = [f"{p}'" for p in labels]
+        ...         r_p_l = list(zip(rotated_points, r_label))
+        ...         dot_option = DotStyle()
+        ...         dot_option.fill_color = "#FF0000"
+        ...         for p in r_p_l:
+        ...             self.draw_labeled_points([p], animation=mn.Create, **dot_option.to_dict())
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "PointRotate")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -687,7 +703,6 @@ class Point(complex):
 
         ```pycon
         >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> pA = Point(-1, 2); pB = Point(1, 3)
         >>> pC = pA + pB
         >>> pC.get() # pytest: +NUMBER

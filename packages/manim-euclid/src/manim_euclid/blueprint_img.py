@@ -678,7 +678,14 @@ class BlueprintImg(Scene):
             self.play( animation(c) )
         return c
 
-
+    """ #TODO: also create a PNG file do it later
+    def tear_down(self) -> None:
+        super().tear_down()
+        if not config.save_last_frame:
+            png_path = Path(self.renderer.file_writer.image_file_path)
+            png_path.parent.mkdir(parents=True, exist_ok=True)
+            self.renderer.camera.get_image().save(png_path)
+    """
     pass
 
 
