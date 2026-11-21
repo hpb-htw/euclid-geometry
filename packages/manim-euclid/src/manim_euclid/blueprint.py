@@ -3,7 +3,7 @@ from typing import NamedTuple
 
 import numpy as np
 from manim import *
-from pyglet.libs.x11.xlib import XPolygonRegion
+
 
 from .style import STYLE, merge
 
@@ -14,13 +14,26 @@ class LabelPosition(NamedTuple):
 
     Attributes
     ----------
-    dir: float
-        Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
     r: float
         euclidian distance to the center of the dot
+    dir: float
+        Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
+    a: np.ndarray
+        anchor of the label
+        one of
+            LEFT
+            RIGHT
+            UP
+            DOWN
+            UL   # Up-left
+            UR   # Up-right
+            DL   # Down-left
+            DR   # Down-right
+            ORIGIN
     """
     r: float = 0.5
     dir:float=45
+    a: np.ndarray=ORIGIN
 
 
 class Blueprint:
@@ -173,18 +186,23 @@ class Blueprint:
         label_config = merge(style, kwargs).to_dict()
         label = Tex(l, **label_config)
         pos = pos or LabelPosition()
+
         x_dir = np.cos(np.deg2rad(pos.dir))
         y_dir = np.sin(np.deg2rad(pos.dir))
         offset = pos.r * np.array([x_dir, y_dir, 0])
-        label.move_to( d.get_center() + offset )
+        # label.move_to( d.get_center() + offset )
+        p = Dot( d.get_center() + offset )
+        label.next_to(p, buff=0.0, aligned_edge=pos.a)
         return label
 
-    def map_tex_label(self, d:Dot, l:str, pos:LabelPosition, **kwargs)-> Tex:
+    def map_tex_label(self, d:Dot, l:str, pos:LabelPosition, **kwargs)-> MathTex:
         r"""
         converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
         The label is placed next to the Dot and is ready to be used in a Scene.
 
         S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
+
+        Bug: align_edge and anchor do not work well together
 
         Parameters
         ----------
@@ -204,11 +222,13 @@ class Blueprint:
         x_dir = np.cos(np.deg2rad(pos.dir))
         y_dir = np.sin(np.deg2rad(pos.dir))
         offset = pos.r * np.array([x_dir, y_dir, 0])
-        label.move_to( d.get_center() + offset )
+        #label.move_to( d.get_center() + offset )
+        p = Dot(d.get_center() + offset)
+        label.next_to(p, buff=0.0, aligned_edge=pos.a)
         return label
 
     def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
-                           dot_kwargs:dict=None, label_kwargs:dict=None)-> tuple[Dot,Tex]:
+                           dot_kwargs:dict=None, label_kwargs:dict=None)-> tuple[Dot,MathTex]:
         r"""
         converts a tuple of complex, str, LabelPosition to a pair of Dot and Tex.
 
@@ -325,7 +345,7 @@ class Blueprint:
 
         Returns
         -------
-        ComplexPlane
+        (ComplexPlane,Vgroup)
         """
         x_length = x_range[1] - x_range[0]
         y_length = y_range[1] - y_range[0]

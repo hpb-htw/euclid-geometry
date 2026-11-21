@@ -1,10 +1,11 @@
 from typing import Callable, Any
+from collections.abc import  Sequence
 
 from .aux import DIGITS
-from .point import Point
+from .point import Point,PointSequence
 
 
-class ListPoint:
+class ListPoint(Sequence,PointSequence):
     """[tkz-elements:25]
     The list_point class represents an ordered list of points.
     It is primarily intended as a lightweight container used to store
@@ -64,6 +65,7 @@ class ListPoint:
         ----------
         points
         """
+        super().__init__()
         if len(points) == 1 and not isinstance(points[0], Point):
             points = points[0]
         self._points:list[Point] = list(points)
@@ -73,6 +75,12 @@ class ListPoint:
 
     def __len__(self):
         return len(self._points)
+
+    """ # TODO
+    def __iter__(self):
+        # ...
+        
+    """
 
     def append(self, p:Point):
         """Append a new point to the ListPoint and returns itself"""

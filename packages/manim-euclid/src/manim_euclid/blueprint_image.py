@@ -577,7 +577,7 @@ class BlueprintImage:
 
         Returns
         -------
-        ComplexPlane
+        (ComplexPlane,VGroup)
         """
         x_length = x_range[1] - x_range[0]
         y_length = y_range[1] - y_range[0]

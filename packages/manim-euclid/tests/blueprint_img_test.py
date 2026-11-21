@@ -21,6 +21,27 @@ def test_draw_points():
     video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
     assert video.exists()
 
+def test_draw_labeled_point():
+    axis = Blueprint.make_axis([-4,4], [-4, 4])
+    point = 0+0j
+    text = r"O=(0,0)"
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            anchors = [LEFT, DL, DOWN, DR, RIGHT, UR, UP, UL]
+            u = 360/len(anchors)
+            direction = lambda i: i*u
+            anchor = lambda i: anchors[i]
+            for i in range(len(anchors)) :
+                self.draw_labeled_point(
+                    (point, text, LP(3, dir=direction(i), a=anchor(i) ) ),
+                    animation=Create
+                )
+            self.wait()
+    video = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoint")
+    assert video.exists()
+
+
 def test_add_label():
     axis = Blueprint.make_axis([0, 3], [0, 3])
     p = 1.5 + 1.5j

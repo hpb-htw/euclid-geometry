@@ -158,6 +158,34 @@ class BlueprintImg(Scene):
             self.play( animation(VGroup(dots)) )
         return dots
 
+    def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str],
+                           animation:type[Animation]=None,
+                           dot_kwargs:dict=None, label_kwargs:dict=None):
+        r"""
+
+        Parameters
+        ----------
+        point
+
+        Returns
+        -------
+
+        """
+        p = point[0]
+        l = point[1]
+        lp = point[2] if len(point) == 3 else LabelPosition()
+
+        dot, label = self.bp.map_labeled_point((p, l, lp), dot_kwargs=dot_kwargs, label_kwargs=label_kwargs)
+        dot.z_index = Z_INDEX_DOT
+        label.z_index = Z_INDEX_LABEL
+        if animation is None:
+            self.add(dot, label)
+        else:
+            all = VGroup(dot, label)
+            self.play(animation(all))
+        return dot, label
+
+
     def add_label(self, dot:Dot, label:Text|MathTex,
                   position:LabelPosition=LabelPosition(),
                   animation:Animation=None):
@@ -382,7 +410,7 @@ class BlueprintImg(Scene):
 
 
     def draw_line(self, ab:tuple[complex,complex],
-                  k:tuple[float,float|None]=(0.2,None),
+                  k:tuple[float,float]|float=(0.2,None),
                   animation:type[Animation]=None,
                   **kwargs):
         r"""
@@ -416,14 +444,22 @@ class BlueprintImg(Scene):
         -------
 
         """
-        line = self.bp.map_line(ab, k, **kwargs)
+        _k = (0.2, None)
+        if isinstance(k, float):
+            _k = (k, k)
+        elif isinstance(k, tuple):
+            if len(k) == 1:
+                _k = (k, k)
+            else:
+                _k = k
+        line = self.bp.map_line(ab, _k, **kwargs)
         if animation is None:
             self.add(line)
         else:
             self.play( animation(line) )
         return line
 
-    def draw_segment(self, ab:tuple[complex, complex], animation:Animation=None, **kwargs)-> Line:
+    def draw_segment(self, ab:tuple[complex, complex], animation:type[Animation]=None, **kwargs)-> Line:
         r"""
 
         ![BlueprintImgDrawSegment](../zzz-media/images/BlueprintImgDrawSegment.png)

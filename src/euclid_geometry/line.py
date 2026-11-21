@@ -634,7 +634,6 @@ class Line:
         ...     bp.draw_line(pA, pB)
         ...     bp.draw_labeled_points( (pA, "A"), (pB, "B"), (pG, "G"), direction_deg=0 )
         ...     return bp.get_scene()
-        ...     pass
         >>> img = render_manim_image(draw, "LineBarycenter")
         >>> img.exists()
         True
@@ -976,8 +975,7 @@ class Line:
         >>> def draw():
         ...     axis = BlueprintImage.make_axis([0, 2], [-3, 3])
         ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB);
-        ...     bp.draw_line(pE, pF)
+        ...     bp.draw_line(pA, pB); bp.draw_line(pE, pF)
         ...     bp.draw_labeled_points(
         ...         (pA, "A"), (pB, "B"), direction_deg=-90
         ...     )
@@ -1191,6 +1189,9 @@ class Line:
         u = self.l_orthogonal_at(self.pa, d)
         v = self.r_collinear_at(u)
         return Line(u, v)
+
+################################################## Part 1
+
 
     def intersect(self, other:"Line")-> Point|None:
         r"""
@@ -1618,6 +1619,9 @@ class Line:
 
         """
         return
+
+########################## part 2
+
 
     def  x_a_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         """
