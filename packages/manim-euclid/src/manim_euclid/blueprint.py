@@ -1,5 +1,5 @@
 import math
-from typing import NamedTuple
+from typing import NamedTuple, Protocol
 
 import numpy as np
 from manim import *
@@ -7,6 +7,8 @@ from manim import *
 
 from .style import STYLE, merge
 
+class TShape(Protocol):
+    def get(self)-> tuple[complex, ...]: ...
 
 class LabelPosition(NamedTuple):
     r"""
@@ -248,7 +250,10 @@ class Blueprint:
         label = self.map_tex_label(dot, point_with_label[1], point_with_label[2], **label_kwargs)
         return dot,label
 
-    def map_line(self, p_ab:tuple[complex,complex], k:tuple[float,float|None]=(0.2,None), **line_kwargs)-> Line:
+    def map_line(self,
+                 p_ab:tuple[complex,complex]|TShape,
+                 k:tuple[float,float|None]=(0.2,None),
+                 **line_kwargs)-> Line:
         r"""
 
         S. [BlueprintImg.draw_line][manim_euclid.BlueprintImg.draw_line]
@@ -263,7 +268,10 @@ class Blueprint:
         -------
 
         """
-        pa, pb = p_ab
+        if isinstance(p_ab, tuple):
+            pa, pb = p_ab
+        else:
+            pa, pb = p_ab.get()
         ka, kb = k
         if kb is None:
             kb = ka
@@ -311,8 +319,11 @@ class Blueprint:
         polygon = Polygon(*dots, **polygon_conf)
         return polygon
 
-    def map_circle(self, circle:tuple[complex, complex], **circle_kwarg):
-        center, through = circle
+    def map_circle(self, circle:tuple[complex, complex]|TShape, **circle_kwarg)-> Circle:
+        if isinstance(circle, tuple):
+            center, through = circle
+        else:
+            center, through = circle.get()
         c = self.complex_plane.n2p(center)
         t = self.complex_plane.n2p(through)
         r = np.linalg.norm(c - t)

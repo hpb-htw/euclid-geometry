@@ -9,10 +9,13 @@ from .aux import DIGITS, EPSILON, TAU
 # Geometry
 from .point import Point, PointPosition
 from .line import Line, LineRelation, PointLineRelation
-from .circle import Circle
+from .circle import ( Circle, position_lc, LineCircleRelation,
+                      CircleRelation)
 from .apollonius import Apollonius
 
-from .relation import (LineCircleRelation)
+#from .relation import (LineCircleRelation)
+
+
 
 # Tools
 from . import mathtools
@@ -21,7 +24,12 @@ __all__ = [
     # Geometry core
     "Point", "PointPosition",
     "Line", "LineRelation", "PointLineRelation",
+    "Circle", "position_lc", "LineCircleRelation",
     "Apollonius",
+
+    # intersection
+    "intersection_lc",
+
     # Algebra
     "Vector", "Matrix", "ListPoint",
 

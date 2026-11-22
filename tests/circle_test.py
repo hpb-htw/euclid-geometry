@@ -1,0 +1,479 @@
+import math
+import pytest
+
+from euclid_geometry import (Point, 
+    Line, 
+    Circle, LineCircleRelation, position_lc, CircleRelation
+)
+from manim_euclid import BlueprintImg, render_manim_scene, Blueprint
+
+import manim as mn
+
+# Construct a circle
+# ##################
+def test_constructor():
+    from euclid_geometry import Point
+    center = Point(1, 3)
+    through = Point(1, 2)
+    circle = Circle(center, through)
+    axis = Blueprint.make_axis([0, 2], [1, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_circle(circle.get(), animation=mn.Create)
+            self.draw_points([ circle.c, circle.t ], animation=mn.FadeIn)
+            # TODO: draw all attributes of circle            
+            pass
+
+    result = render_manim_scene(lambda: Draw(), "CircleConstructor")
+    assert result.exists()
+
+def test_through():
+    pA = Point(0, 0); pB = Point(2, 1)
+    cT = Circle.through(pA, math.sqrt(5), math.pi / 2)
+    lAB = Line(pA, pB)
+    ca = Circle( *lAB.diameter() )
+    pT = cT.t
+    cb = Circle(  *Line(pA, pT).diameter(swap=True) )
+
+    axis = Blueprint.make_axis([-3, 3], [-3,3], length_scale=0.75)
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_points([pA, pB] )
+            self.draw_circle( cT, animation=mn.Create)
+            self.draw_points([pT], mn.FadeIn)
+            self.draw_circle( ca, animation=mn.FadeIn)
+            self.draw_circle( cb, animation=mn.FadeIn)
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CircleThrough")
+    assert result.exists()
+
+# result is a bool
+# ################
+def test_is_tangent():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0); pB = Point(0,2)
+    cAB = Circle(pA, pB)
+    pC = Point(2, -2); pD = Point(2, 3)
+    lCD = Line(pC, pD)
+    assert cAB.is_tangent(lCD)
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2,2],[-3, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+            ])
+            self.draw_circle(cAB)
+            self.draw_line(lCD, k=0.1)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleIsTangent")
+    assert result.exists()
+
+def test_is_secant():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0); pB = Point(0,2)
+    cAB = Circle(pA, pB)
+    pC = Point(1.8, -2); pD = Point(1.8, 3)
+    lCD = Line(pC, pD)
+    assert cAB.is_secant(lCD)
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2,2],[-3, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+            ])
+            self.draw_circle(cAB)
+            self.draw_line(lCD, k=0.1)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleIsSecant")
+    assert result.exists()
+
+def test_is_disjoin():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0); pB = Point(0,2)
+    cAB = Circle(pA, pB)
+    pC = Point(2.2, -2); pD = Point(2.2, 3)
+    lCD = Line(pC, pD)
+    assert cAB.is_disjoint(lCD)
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2,2],[-3, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+            ])
+            self.draw_circle(cAB)
+            self.draw_line(lCD, k=0.1)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleIsDisjoin")
+    assert result.exists()
+
+# result is a float
+# #################
+# @pytest.mark.skip("not now")
+# Test is ported
+def test_power():
+    from euclid_geometry import Point, Circle
+    pO = Point(5, 0)
+    pA = Point(0, 0)
+    pR = Point(7, 0)
+    cOR = Circle(pO, pR)
+    pQ = cOR.point(0.15)
+    lAQ = Line(pA, pQ)
+    _, pP = cOR.line_intersect(lAQ)
+    lT = cOR.tangent_from(pA)
+    pT = lT.pb
+    # 
+    label_a = cOR.power(pA)
+    
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2, 2],[2, 2]) # anpassen
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, f"A ({label_a:.3f})"), (pO, "O"),
+                (pP, "P"), (pQ, "Q"), (pT, "T") , 
+                (pR, "R")
+            ])
+            self.draw_circle(cOR)
+            self.draw_segments([
+                (pA, pO), (pA, pQ), (pA, pT)
+            ])
+
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CirclePower")
+    assert result.exists()
+
+# result is an Enum
+# @pytest.mark.skip("not now")
+# test is ported
+def test_position(): # also test position_disk
+    pO = Point(0, 0)
+    pA = Point(1, 2)
+    cOA = Circle(pO, pA)
+    pN = Point(-2, 2)
+    pM = Point(1, 0)
+    pP = Point(2, 1)
+    PCm = cOA.position(pM)
+    PDm = cOA.position_disk(pM)
+    PCn = cOA.position(pN)
+    PDn = cOA.position_disk(pN)
+    PCp = cOA.position(pP)
+    PDp = cOA.position_disk(pP)
+    #
+    axis = Blueprint.make_axis([-2, 2], [-2, 2])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_circle(cOA)
+            self.draw_labeled_point(
+                (pM, f"{PCm} {PDm}")
+            )
+            self.draw_labeled_point(
+                (pN, f"{PCn} {PDn}" )
+            )
+            self.draw_labeled_point(
+                (pP, f"{PCp} {PDp}")
+            )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CirclePosition")
+    assert result.exists()
+
+
+# @pytest.mark.skip(reason="not now")
+# test ist ported
+def test_lines_position_secant():
+    pA = Point(0, 0)
+    pB = Point(3, -2)
+    lAB = Line(pA, pB)
+    pC = Point(-2, 3)
+    pD = Point(3, 1)
+    lCD = Line(pC, pD)
+    pO = Point(2, 4)
+    pX = pO + Point(0, -1)
+    cOX = Circle(pO, pX)
+    sectors = cOX.lines_position(lAB, lCD)
+    assert sectors == (1, 3, 5, 7)
+    axis = Blueprint.make_axis([-3, 3], [-3, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_circle(cOX)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
+            ])
+            self.draw_line(lAB); self.draw_line(lCD)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleTestLinesPositionSecant")
+    assert result.exists()
+    
+# @pytest.mark.skip(reason="not now")
+# test is ported
+def test_lines_position_parallel():
+    pA = Point(0, 0)
+    pB = Point(4, 0)
+    lAB = Line(pA, pB)
+    pC = Point(0, 3)
+    pD = Point(4, 3)
+    lCD = Line(pC, pD)
+    pO = Point(2, 1.5)
+    pT = pO + Point(0, 1)
+    cOT = Circle(pO, pT)
+    sectors = cOT.lines_position(lAB, lCD, parallel=True)
+    assert sectors == (2, 3, 5, 7)
+    axis = Blueprint.make_axis([-2, 2], [0,4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_circle(cOT)
+            self.draw_line(lCD)
+            self.draw_line(lAB)
+
+    result = render_manim_scene(lambda: Draw(), "CircleLinesPositionParallel")
+    assert result.exists()
+
+# @pytest.mark.skip(reason="not now")
+def test_circle_position():
+    from euclid_geometry import Point, Circle
+
+    pA = Point(0, 0)
+    pa = Point(3, 0)
+    pB = Point(2, 0)
+    pb = Point(3, 0)
+    cAa = Circle(pA, pa)
+    cBb = Circle(pB, pb)
+    position = cAa.circle_position(cBb)
+    if position == CircleRelation.TANGENT_INT:
+        color = mn.BLUE_E
+    else:
+        color = mn.ORANGE
+    axis = Blueprint.make_axis([-3, 3], [-3, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_circle(cAa, **{"stroke_color":color})
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleCirclePosition")
+    assert result.exists()
+
+
+#---------------------
+# methods return a Point
+# ---------------------
+def test_get():
+    pA = Point(1.345, 2.678)
+    pB = Point(-1.256, -2.653)
+    cAB = Circle(pA, pB)
+    a,b = cAB.get()
+    assert a == pA
+    assert b == pB
+
+
+def test_antipode():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0)
+    pO = Point(2, 1)
+    cOA = Circle(pO, pA)
+    pB = cOA.antipode(pA)
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2,2],[-2,2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pO, "O")
+            ])
+            self.draw_circle(cOA)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleAntipode")
+    assert result.exists()
+
+
+def test_midarc():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0)
+    pO = Point(2, 1)
+    cOA = Circle(pO, pA)
+    pB = cOA.point(0.25)
+    pM = cOA.midarc(pA, pB)
+    
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2,2],[-2,2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pO, "O"), (pM, "M")
+            ])
+            self.draw_circle(cOA)
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CircleMidarc")
+    assert result.exists()
+
+def test_point():
+    from euclid_geometry import Point, Circle
+    pO = Point(0, 0)
+    pA = Point(1, 2)
+    pE = Point(-1, 2)
+    cOA = Circle(pO, pA)
+    pB = cOA.point(1 / 6)
+    # from A (default)
+    pC = cOA.point(0.25)
+    pD = cOA.point(0.5)
+    pF = cOA.point(1 / 6, pE)
+    # from E (custom origin)
+    
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([],[])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
+                (pO, "O")
+            ])
+            self.draw_circle(cOA)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CirclePoint")
+    assert result.exists()
+
+
+def test_random():
+    from euclid_geometry import Point, Circle
+    pO = Point(0, 2)
+    pA = Point(2, 1)
+    cOA = Circle(pO, pA)
+    pM = cOA.random()
+    pN = cOA.random(inside=True)
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2,2],[2,2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_circle(cOA)
+            self.draw_labeled_points([
+                (pO, "O"), (pM, "M"), (pA, "A"), (pN, "N")
+            ])
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "CircleRandom")
+    assert result.exists()
+
+def test_internal_similitude():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0)
+    pa = Point(2, 2)
+    pB = Point(5, 2)
+    pb = Point(6, 1)
+    cAa = Circle(pA, pa)
+    cBb = Circle(pB, pb)
+    pI = cAa.internal_similitude(cBb)
+    lTA1, lTA2 = cAa.tangent_from(pI)
+    pA1 = lTA1.pb
+    pA2 = lTA2.pb
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-5, 6],[-2, 2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pa, "a"), (pb, "b"),
+                (pI, "I"), (pA1, "A_1"), (pA2, "A_2")
+            ])
+            self.draw_circles([cAa, cBb])
+            self.draw_lines([
+                (pA1, pI), (pA2, pI)
+            ], k=(1, 2))
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+def test_external_similitude():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0)
+    pa = Point(2, 2)
+    pB = Point(3, 2)
+    pb = Point(3.5, 1)
+    cAa = Circle(pA, pa)
+    cBb = Circle(pB, pb)
+    pI = cAa.external_similitude(cBb)
+    lTA1, lTA2 = cAa.tangent_from(pI)
+    pA1 = lTA1.pb
+    pA2 = lTA2.pb
+
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-3, 3],[-3, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pa, "a"), (pB, "B"), (pI, "I"),
+                (pA1, "A_1"), (pA2, "A_2")
+            ])
+            self.draw_circles([
+                cAa, cBb
+            ])
+            self.draw_lines([
+                (pA1, pI), (pA2, pI)
+            ])
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+
+
+
+################
+# Functions
+
+# result is an Enum
+def test_position_lc():
+    pA = Point(0, 0)
+    pB = Point(4, -2)
+    lAB = Line(pA, pB)
+    pO = Point(2, 2)
+    pX = pO + Point(0, -2)
+    cOX = Circle(pO, pX)
+    position = position_lc(lAB, cOX)
+    assert position == LineCircleRelation.DISJOIN
+    axis = Blueprint.make_axis([0, 4], [-3, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pO, "O"), (pX, "X")
+            ])
+            self.draw_line(lAB)
+            self.draw_circle(cOX)
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CirclePositionLC")
+    assert result.exists()
+
+
+
+
+
+
+
+
+
+
+
+

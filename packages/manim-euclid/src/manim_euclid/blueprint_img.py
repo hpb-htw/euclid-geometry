@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Callable
 
 from .style import STYLE, merge
-from .blueprint import Blueprint, LabelPosition
+from .blueprint import Blueprint, LabelPosition, TShape
 
 from manim import *
 
@@ -78,7 +78,8 @@ class BlueprintImg(Scene):
         return self
 
 
-    def draw_point(self, p:complex, animation:Animation=None, **kwargs) -> Dot:
+    def draw_point(self, p:complex, 
+                animation:type[Animation]|None=None, **kwargs) -> Dot:
         r"""
         Draws a point on the complex plane of this scene.
 
@@ -118,7 +119,8 @@ class BlueprintImg(Scene):
             self.add( dot )
         return dot
 
-    def draw_points(self, p:list[complex], animation:type[Animation]=None, **kwargs)-> list[Dot]:
+    def draw_points(self, p:list[complex], 
+            animation:type[Animation]|None=None, **kwargs)-> list[Dot]:
         r"""
         Draws a list of Points on the complex plane at the same time.
 
@@ -159,8 +161,8 @@ class BlueprintImg(Scene):
         return dots
 
     def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str],
-                           animation:type[Animation]=None,
-                           dot_kwargs:dict=None, label_kwargs:dict=None):
+                           animation:type[Animation]|None=None,
+                           dot_kwargs:dict={}, label_kwargs:dict={}):
         r"""
 
         Parameters
@@ -188,7 +190,7 @@ class BlueprintImg(Scene):
 
     def add_label(self, dot:Dot, label:Text|MathTex,
                   position:LabelPosition=LabelPosition(),
-                  animation:Animation=None):
+                  animation:type[Animation]|None=None):
         """add a label next to a dot. (Low-level API to make annoying videos; Don't use it)
 
         Usage:
@@ -251,7 +253,7 @@ class BlueprintImg(Scene):
 
     def add_tex_label(self, dot:Dot, tex:str,
                       position:LabelPosition=LabelPosition(),
-                      animation: Animation=None,
+                      animation: type[Animation]|None=None,
                       **kwargs)-> MathTex:
         r"""
 
@@ -298,8 +300,8 @@ class BlueprintImg(Scene):
 
     def add_text_label(self, dot:Dot, text:str,
                        position:LabelPosition=LabelPosition(),
-                       animation:Animation=None,
-                       **kwargs)-> Text:
+                       animation:type[Animation]|None=None,
+                       **kwargs)-> Tex:
         r"""
         Add mixed label next to a Manim Dot
 
@@ -353,7 +355,7 @@ class BlueprintImg(Scene):
 
     def draw_labeled_points(self,
             points_with_label:list[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
-            animation:type[Animation]=None, **dot_config_kwargs):
+            animation:type[Animation]|None=None, **dot_config_kwargs):
         r"""
 
         ![BlueprintImgDrawLabeledPoints](../zzz-media/images/BlueprintImgDrawLabeledPoints.png)
@@ -409,9 +411,9 @@ class BlueprintImg(Scene):
         return labeled_dots
 
 
-    def draw_line(self, ab:tuple[complex,complex],
-                  k:tuple[float,float]|float=(0.2,None),
-                  animation:type[Animation]=None,
+    def draw_line(self, ab:tuple[complex,complex]|TShape,
+                  k:tuple[float,float|None]|float=(0.2,None),
+                  animation:type[Animation]|None=None,
                   **kwargs):
         r"""
 
@@ -449,7 +451,7 @@ class BlueprintImg(Scene):
             _k = (k, k)
         elif isinstance(k, tuple):
             if len(k) == 1:
-                _k = (k, k)
+                _k = (k[0], k[k0])
             else:
                 _k = k
         line = self.bp.map_line(ab, _k, **kwargs)
@@ -459,7 +461,27 @@ class BlueprintImg(Scene):
             self.play( animation(line) )
         return line
 
-    def draw_segment(self, ab:tuple[complex, complex], animation:type[Animation]=None, **kwargs)-> Line:
+    def draw_lines(self, ab:list[tuple[complex,complex]|TShape], 
+                   k:tuple[float,float|None]|float=(0.2,None),
+                   animation:type[Animation]|None=None,
+                   **kwargs):
+        _k = (0.2, None)
+        if isinstance(k, float):
+            _k = (k, k)
+        elif isinstance(k, tuple):
+            if len(k) == 1:
+                _k = (k[0], k[k0])
+            else:
+                _k = k
+        lines = [ self.bp.map_line(l, _k, **kwargs) for l in ab ]
+        if animation is None:
+            self.add(*lines)
+        else:
+            group = VGroup(*lines)
+            self.play( animation(group) )
+
+    def draw_segment(self, ab:tuple[complex, complex], 
+                animation:type[Animation]|None=None, **kwargs)-> Line:
         r"""
 
         ![BlueprintImgDrawSegment](../zzz-media/images/BlueprintImgDrawSegment.png)
@@ -498,7 +520,7 @@ class BlueprintImg(Scene):
         return line
 
     def draw_segments(self, abs:list[tuple[complex,complex]],
-                      animation:type[Animation]=None, **kwargs):
+                      animation:type[Animation]|None=None, **kwargs):
         r"""
 
         Parameters
@@ -519,7 +541,8 @@ class BlueprintImg(Scene):
             self.play( animation(seg_obj) )
         return segments
 
-    def draw_vector(self, v_ab:tuple[complex,complex], animation:Animation=None, **kwargs)-> Line:
+    def draw_vector(self, v_ab:tuple[complex,complex], 
+            animation:type[Animation]|None=None, **kwargs)-> Line:
         r"""
 
         ![BlueprintImgDrawVector](../zzz-media/images/BlueprintImgDrawVector.png)
@@ -558,8 +581,8 @@ class BlueprintImg(Scene):
 
     def draw_labeled_vector(self, v_ab:tuple[complex,complex], l:str,
                              proportion:float=0.5, position:LabelPosition=LabelPosition(),
-                            animation:Animation=None,
-                            vector_style:dict=None, label_style:dict=None):
+                            animation:type[Animation]|None=None,
+                            vector_style:dict={}, label_style:dict={}):
         r"""
 
         ![BlueprintImgDrawLabeledVector](../zzz-media/images/BlueprintImgDrawLabeledVector.png)
@@ -627,7 +650,8 @@ class BlueprintImg(Scene):
         return ab, label
 
 
-    def draw_polygon(self, points:list[complex], animation:type[Animation]=None, **kwargs):
+    def draw_polygon(self, points:list[complex], 
+                animation:type[Animation]|None=None, **kwargs):
         r"""
 
         ![BlueprintImgDrawPolygon](../zzz-media/images/BlueprintImgDrawPolygon.png)
@@ -672,7 +696,8 @@ class BlueprintImg(Scene):
             self.play( animation(polygon) )
         return polygon
 
-    def draw_circle(self, circle:tuple[complex, complex], animation:Animation=None, **kwargs):
+    def draw_circle(self, circle:tuple[complex, complex]|TShape,
+                    animation:type[Animation]|None=None, **kwargs):
         r"""
 
         ![BlueprintImgDrawCircle](../zzz-media/images/BlueprintImgDrawCircle.png)
@@ -705,7 +730,6 @@ class BlueprintImg(Scene):
 
         Returns
         -------
-
         """
         c = self.bp.map_circle(circle, **kwargs)
         if animation is None:
@@ -724,6 +748,27 @@ class BlueprintImg(Scene):
     """
     pass
 
+    def draw_circles(self, circles:list[tuple[complex, complex]|TShape],
+                     animation:type[Animation]|None=None, **kwargs)-> list[Circle]:
+        r"""
+
+        Parameters
+        ----------
+        circles
+        animation
+        kwargs
+
+        Returns
+        -------
+
+        """
+        c = [self.bp.map_circle(ct, **kwargs) for ct in circles]
+        if animation is None:
+            self.add(*c)
+        else:
+            group = VGroup(*c)
+            self.play(animation(group))
+        return c
 
 
 

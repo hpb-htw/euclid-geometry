@@ -1,10 +1,11 @@
+import isosurfaces
 import cmath
 import math
 from enum import Enum
 from numbers import Number
 from typing import Any, Protocol, runtime_checkable
 
-from .aux import DIGITS, EPSILON
+from .aux import DIGITS, EPSILON, is_zero
 from .matrix import Matrix
 
 @runtime_checkable
@@ -73,22 +74,22 @@ class Point(complex):
         return "Point"
 
     @property
-    def re(self):
+    def re(self) -> float:
         """Real part of the point. Anonyme for property `real`"""
         return self.real
 
     @property
-    def im(self):
+    def im(self) -> float:
         """Imaginary part of the Point. Anonyme for property `img`"""
         return self.imag
 
     @property
-    def argument(self):
+    def argument(self) -> float:
         """Argument of the complex (angle in Radians)"""
         return cmath.phase(self)
 
     @property
-    def modulus(self):
+    def modulus(self) -> float:
         """Distance of the Point to the origin"""
         return abs(self)
 
@@ -403,7 +404,7 @@ class Point(complex):
             raise PointError(Point.normalize_from, f"the two points are identical")
         return Point(u.re/d, u.im/d) + p
 
-    def orthogonal(self, d:float|int=None)-> "Point":
+    def orthogonal(self, d:float|int|None=None)-> "Point":
         """
         [tkz-elements:11.3.7]
         Let 𝑂 be the origin of the plane, and let 𝐴 be a point distinct from 𝑂.
@@ -804,7 +805,7 @@ class Point(complex):
         return type(self)(super().__neg__())
 
 
-    def __matmul__(self, other:Number)-> float:
+    def __matmul__(self, other:float|complex)-> float:
         """ dot product: `a @ b`
 
         ```pycon
@@ -853,6 +854,17 @@ class Point(complex):
 
     def __repr__(self):
         return f"({self.re:.{DIGITS}g},{self.im:.{DIGITS}g})"
+
+
+    def __eq__(self, other:object) -> bool:
+        if self is other:
+            return True
+        if not isinstance(other, Point):
+            return NotImplemented
+        return is_zero( (self - other).modulus )
+
+    def __hash__(self) -> int:
+        return hash( (self.re, self.im) )
 
 
 class PointError(ValueError):

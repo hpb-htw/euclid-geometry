@@ -1,7 +1,14 @@
+from enum import Enum
+
 from .point import Point
 from .line import Line
 from .circle import Circle
+from .aux import EPSILON, is_zero
 
-def intersect(l:Line, c:Circle)-> Point:
-    # TODO
-    pass
+# Line <-> Circle
+def intersection_lc(l:Line, c:Circle) -> tuple[Point, ...]|None:
+    return ( Point(0,0), )
+
+
+
+        

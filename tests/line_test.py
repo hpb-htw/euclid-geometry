@@ -317,4 +317,183 @@ def test_s_a_x():
                 [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
             )
     result = render_manim_scene(lambda: Draw(), "LineSAX")
-    result.exists()
+    assert result.exists()
+
+##### part 2
+
+@pytest.mark.skip(reason="not now")
+def test_x_a_s():
+    from euclid_geometry import Point, Line
+    pA = Point(0,0); pB = Point(5,0)
+    lAB = Line(pA, pB)
+    tABC = lAB.x_a_s(3, math.pi/3)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0,5],[0,3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_polygon(pA, pB, tABC.pC)
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+            )
+    result = render_manim_scene(lambda: Draw(), "LineXAS")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_s_X_a():
+    from euclid_geometry import Point, Line
+    pA = Point(1, 2); pB = Point(3, 4)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2],[0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_a_X_s():
+    from euclid_geometry import Point, Line
+    pA = Point(1, 2); pB = Point(3, 4)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2],[0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_gold():
+    from euclid_geometry import Point, Line
+    pA = Point(1, 2); pB = Point(3, 4)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_golden():
+    from euclid_geometry import Point, Line
+    pA = Point(1, 2); pB = Point(3, 4)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_golden_gnomon():
+    from euclid_geometry import Point, Line
+    pA = Point(1, 2); pB = Point(3, 4)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_pythagoras():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_square():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_projection():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_projection_ll():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_affinity():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_translation():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+@pytest.mark.skip(reason="not now")
+def test_reflection():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 1); pB = Point(2, 3)
+    lAB = Line(pA, pB)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 2], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+    result = render_manim_scene(lambda: Draw(), "")
+    assert result.exists()
+
+
+

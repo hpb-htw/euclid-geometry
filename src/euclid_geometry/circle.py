@@ -1,6 +1,8 @@
+import math
 from enum import Enum
 
-from . import EPSILON
+from . import EPSILON, TAU
+from .aux import is_zero
 from .point import Point, PointPosition
 from .line import Line
 
@@ -8,47 +10,79 @@ class Circle:
     def __init__(self, center:Point, through:Point):
         r"""
 
-        ```pycon
-        >>> from euclid_geometry import Point
-        >>> center = Point(1, 3)
-        >>> through = Point(1, 2)
-        >>> circle = Circle(center, through)
-        >>>
-        ```
-
         Parameters
         ----------
         center
         through
         """
-        pass
+        self._c = center
+        self._t = through
+        self._ct = Line(self._c, self._t)
+        self._opp = None # antipode
+        self._radius = self.ct.length
+        self._south = self._c - Point(0, self._radius)
+        # ....
+        self._perimeter = TAU * self._radius
+        self._area = 0.5*TAU*self._radius*self._radius
+
+
+    @property
+    def type(self):
+        return "circle"
+
+    @property
+    def c(self):
+        return self._c
+
+    @property
+    def t(self):
+        return self._t
+
+    @property
+    def radius(self):
+        return self._radius
+
+    @property
+    def opp(self):
+        return self._opp
+
+    @property
+    def ct(self):
+        return  self._ct
+
+    @property
+    def perimeter(self):
+        return self._perimeter
+
+    @property
+    def area(self):
+        return self._area
 
     @classmethod
-    def through(cls, c:Point, r:float)-> "Circle":
+    def through(cls, c:Point, r:float, d:float=0)-> "Circle":
         r"""
         Static method to create a circle with c as center an r as radius
-
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> center = Point(0,0); radius = 5
-        >>> circle = Circle.through(center, radius)
-        ```
 
         Parameters
         ----------
         c
+            center
         r
+            radius
+        d
+            direction in radian
 
         Returns
         -------
 
         """
-        pt = c + Point(r, 0)
+        if d == 0:
+            pt = c + Point(r, 0)
+        else:
+            x = r*math.cos(d); y = r*math.sin(d)
+            pt = c + Point(x, y)
         return cls(c, pt)
 
-    @classmethod
-    def diameter(cls, pa:Point, pb:Point, swap:bool=False)-> "Circle":
-        return None
 
     def is_tangent(self, l:Line)-> bool:
         r"""
@@ -57,25 +91,6 @@ class Circle:
             * true if the line is tangent,
             * and false otherwise.
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(0, 0); pB = Point(0,2)
-        >>> cAB = Circle(pA, pB)
-        >>> pC = Point(2, 2); pD = Point(2, 3)
-        >>> lCD = Line(pC, pD)
-        >>> cAB.is_tangent(lCD)
-        True
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-
         Parameters
         ----------
         l
@@ -84,26 +99,13 @@ class Circle:
         -------
 
         """
-        return False
+        return position_lc(l, self) == LineCircleRelation.TANGENT
 
     def is_secant(self, l:Line):
         r"""
         S. `is_tangent`
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -113,7 +115,7 @@ class Circle:
         -------
 
         """
-        return False
+        return position_lc(l, self) == LineCircleRelation.SECANT
 
     def is_disjoint(self, l:Line)-> bool:
         r"""
@@ -127,8 +129,12 @@ class Circle:
         -------
 
         """
-        return False
+        return position_lc(l, self) == LineCircleRelation.DISJOIN
 
+
+    # ####################
+    # method return a number
+    # ####################
     def power(self, pt:Point)-> float:
         r"""
         [tkz-elements:13.3.4] The power method computes the power of a point with respect to the given circle. It is defined as:
@@ -137,20 +143,7 @@ class Circle:
             power(P) = OP^2 - r^2
         \]
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -162,9 +155,13 @@ class Circle:
         """
         return None
 
+    # ################
+    # result is an Enum
+    # ################
     def position(self, pt:Point)-> PointPosition:
         r"""
-
+        classifies the position of a point relative to this circle.
+        
         Parameters
         ----------
         pt
@@ -175,55 +172,84 @@ class Circle:
         """
         return None
 
-    def relation(self, c2:"Circle", epsilon:float=EPSILON)-> "CircleRelation":
+    def position_disk(self, pt:Point):
+        r"""
+        classifies the position of a point relative to the disk bounded by this circle.
+
+        Parameters
+        ----------
+        pt
+
+        Returns
+        -------
+
+        """
+        return
+    
+
+    def lines_position(self, 
+            l1:Line, l2:Line, 
+            parallel:bool=False) -> tuple[int, int, int, int]:
+        r"""
+        [tkz-elements:13.3.8]
+        This method determines the relative position of a circle with respect to two lines. 
+        It analyzes which angular or strip sectors are touched by the circle depending on 
+        whether the lines are parallel or secant. 
+
+        The result is returned as a list of integers (=sectors) corresponding to the sectors intersected 
+        by the circle.
+
+        Return value: a tuple of 4 integers representing the indices of the sectors touched 
+        by the circle.
+
+        * For secant lines:
+            * sectors are numbered counterclockwise from the first line to the second: 1, 2, 3, 4;
+            * for example, 
+                * [1] means the circle is entirely inside the first sector, and 
+                * [4, 1, 2] means the circle touches three adjacent sectors.
+        * For parallel lines:
+            * sectors are numbered as: 
+                * 1 -- between the lines, 
+                * 2 -- outside on the side of L1, 
+                * 3 -- outside on the side of L2;
+            * examples: 
+                * [1] → circle entirely between the lines; 
+                * [1,2] → tangent to L1; 
+                * [1,2,3] → circle large enough to cross both lines.
+
+        Remarks:
+            * The classification is purely geometric and does not compute intersection points.
+            * The tolerance tkz.epsilon is used to handle numerical approximations in tangency detection.
+        """
         return None
+
+
+    def circle_position(self, other:"Circle", epsilon:float=EPSILON)-> "CircleRelation":
+        r"""
+        classifies relation of this circle to other circle
+        """
+        return None
+
+
 
     # method circles_position wird nicht implementiert (nutze relation)
 
     #---------------------
     # methods return a Point
     # ---------------------
-    def get(self):
+    def get(self) -> tuple[Point,Point]:
         r"""
-
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
 
         Returns
         -------
 
         """
-        return (self.center, self.through)
+        return (self.c, self.t)
 
     def antipode(self, pt:Point):
         r"""
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -237,20 +263,8 @@ class Circle:
 
     def midarc(self, pA:Point, pB:Point)-> Point:
         r"""
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+
+        
         Parameters
         ----------
         pA
@@ -262,23 +276,10 @@ class Circle:
         """
         return
 
-    def point(self, ration:float, pt:Point=None)-> Point:
+    def point(self, ration:float, pt:Point|None=None)-> Point:
         r"""
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -293,20 +294,7 @@ class Circle:
 
     def random(self, inside:bool=False)-> Point:
         r"""
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
         Parameters
         ----------
         inside
@@ -320,20 +308,7 @@ class Circle:
     def internal_similitude(self, c:"Circle")-> Point:
         r"""
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -348,20 +323,7 @@ class Circle:
     def external_similitude(self, c:"Circle")-> Point:
         r"""
 
-        ```pycon
-        >>> from euclid_geometry import Point, Circle
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -374,7 +336,35 @@ class Circle:
         return
 
 
+    # method return a sequence of points
+    # ##################################
+    def line_intersect(self, l:Line, eps:float=EPSILON) -> tuple[Point, ...]:
+        return 
+
+    def intersect(self, other:"Circle") -> tuple[Point, ...]:
+        return
+
     pass
+
+    # method return a Line
+    ######################
+    def radical_axis(self, other:"Circle") -> Line:
+        return None
+
+    def tangent_at(self, pt:Point) -> Line:
+        return None
+
+    def tangent_from(self, pt:Point) -> tuple[Line,...]:
+        return None
+
+    def tangent_parallel(self, l:Line) -> Line:
+        return None
+
+    def common_tangent(self, other) -> Line:
+        return None
+
+
+
 
 
 class CircleRelation(Enum):
@@ -385,3 +375,19 @@ class CircleRelation(Enum):
     DISJOINT_INT = "DISJOINT_INT"
     CONCENTRIC = "CONCENTRIC"
     COINCIDENT ="COINCIDENT"
+
+class LineCircleRelation(Enum):
+    DISJOIN = "DISJOIN"
+    TANGENT = "TANGENT"
+    SECANT = "SECANT"
+
+def position_lc(line:Line, circle:Circle, eps:float=EPSILON) -> LineCircleRelation:
+    r"""
+    """        
+    r = circle.radius
+    d = line.distance(circle.c)
+    if d > r + eps:
+        return LineCircleRelation.DISJOIN
+    if is_zero(d - r, eps):
+        return LineCircleRelation.TANGENT
+    return LineCircleRelation.SECANT

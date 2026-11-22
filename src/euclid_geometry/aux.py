@@ -77,3 +77,7 @@ def format_complex(z, digits=DIGITS, tol=EPSILON):
 
 def signum(x):
     return (x > 0) - (x < 0)
+
+
+def is_zero(f:float, eps:float=EPSILON)-> bool:
+    return abs(f) < eps

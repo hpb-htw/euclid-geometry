@@ -561,7 +561,7 @@ class Line:
         else:
             return LineRelation.INTERSECT
 
-    def report(self, r:float, pt:Point=None)-> Point:
+    def report(self, r:float, pt:Point|None=None)-> Point:
         r"""
         [tkz-elements:12.7.2]
         This method constructs and returns a point located at a given distance r from a reference point
@@ -1348,7 +1348,7 @@ class Line:
             return CircleShape(self.pb, self.pa)
         return CircleShape(self.pa, self.pb)
 
-    def diameter(self)-> CircleShape:
+    def diameter(self, swap=False)-> CircleShape:
         r"""
         returns a circle with this segment as diameter
         
@@ -1377,7 +1377,9 @@ class Line:
 
         """
         center = self.mid
-        return CircleShape(center, self.pb)
+        if not swap:
+            return CircleShape(center, self.pb)
+        return CircleShape(center, self.pa)
 
 
     # Methods return triangle -> return a tuple of three vertices of triangle

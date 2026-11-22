@@ -1,20 +1,27 @@
 from enum import Enum
 
+from .aux import EPSILON, is_zero
 from .point import Point
 
 
 # Classify relation of geometric objects
 
 
-
+"""
 class LineCircleRelation(Enum):
     DISJOIN = "DISJOIN"
     TANGENT = "TANGENT"
     SECANT = "SECANT"
 
-def line_circle_position(line:"Line", circle:"Circle"):
-    pass
-
+def line_circle_position(line:"Line", circle:"Circle", eps:float=EPSILON)-> LineCircleRelation:
+    r = circle.radius
+    d = line.distance(circle.c)
+    if d > r + eps:
+        return LineCircleRelation.DISJOIN
+    if is_zero(d - r, eps):
+        return LineCircleRelation.TANGENT
+    return LineCircleRelation.SECANT
+"""
 
 
 
