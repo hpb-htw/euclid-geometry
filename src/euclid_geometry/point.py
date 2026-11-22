@@ -2,12 +2,12 @@ import cmath
 import math
 from enum import Enum
 from numbers import Number
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 from .aux import DIGITS, EPSILON
 from .matrix import Matrix
 
-
+@runtime_checkable
 class PointSequence(Protocol):
     """Each geometry type should implement this protocol.
     """

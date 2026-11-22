@@ -249,7 +249,7 @@ def test_rotate():
     result = render_manim_scene(lambda: Draw(), "PointRotate")
     assert result.is_file()
 
-
+##### part 2
 
 
 
