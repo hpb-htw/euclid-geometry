@@ -6,6 +6,8 @@ from .aux import is_zero
 from .point import Point, PointPosition
 from .line import Line
 
+from . import circle_fn as cfn
+
 class Circle:
     def __init__(self, center:Point, through:Point):
         r"""
@@ -18,7 +20,7 @@ class Circle:
         self._c = center
         self._t = through
         self._ct = Line(self._c, self._t)
-        self._opp = None # antipode
+        self._opp = Point(cfn._antipode(center, through))
         self._radius = self.ct.length
         self._south = self._c - Point(0, self._radius)
         # ....
@@ -31,31 +33,31 @@ class Circle:
         return "circle"
 
     @property
-    def c(self):
+    def pC(self) -> Point:
         return self._c
 
     @property
-    def t(self):
+    def pT(self) -> Point:
         return self._t
 
     @property
-    def radius(self):
+    def radius(self) -> float:
         return self._radius
 
     @property
-    def opp(self):
+    def opp(self) -> Point:
         return self._opp
 
     @property
-    def ct(self):
+    def ct(self) -> Line:
         return  self._ct
 
     @property
-    def perimeter(self):
+    def perimeter(self) -> float:
         return self._perimeter
 
     @property
-    def area(self):
+    def area(self) -> float:
         return self._area
 
     @classmethod
@@ -397,7 +399,7 @@ def position_lc(line:Line, circle:Circle, eps:float=EPSILON) -> LineCircleRelati
     r"""
     """        
     r = circle.radius
-    d = line.distance(circle.c)
+    d = line.distance(circle.pC)
     if d > r + eps:
         return LineCircleRelation.DISJOIN
     if is_zero(d - r, eps):

@@ -21,7 +21,7 @@ def test_constructor():
         def construct(self):
             self.setup_axis(axis)
             self.draw_circle(circle.get(), animation=mn.Create)
-            self.draw_points([ circle.c, circle.t ], animation=mn.FadeIn)
+            self.draw_points([ circle.pC, circle.pT ], animation=mn.FadeIn)
             # TODO: draw all attributes of circle            
             pass
 
@@ -452,7 +452,7 @@ def test_radical_center():
     px1, py1 = lrAB.get()
     px2, py2 = lrAC.get()
     px3, py3 = lrBC.get()
-    pt = cAa.radical_circle(cBb, cCc).t
+    pt = cAa.radical_circle(cBb, cCc).pT
     pw1, pt1 = cAa.radical_circle(cBb).get()
     cB = Circle(pB, pB)
     pw2, pt2 = cAa.radical_circle(cB).get()

@@ -56,8 +56,8 @@ class CircleShape(NamedTuple):
     ```
 
     """
-    pCenter: Point
-    pThrough: Point
+    pC: Point
+    pT: Point
 
 
 
