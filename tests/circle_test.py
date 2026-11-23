@@ -131,7 +131,7 @@ def test_power():
     pQ = cOR.point(0.15)
     lAQ = Line(pA, pQ)
     _, pP = cOR.line_intersect(lAQ)
-    lT = cOR.tangent_from(pA)
+    lT = cOR.tangent_from(pA)[0]
     pT = lT.pb
     # 
     label_a = cOR.power(pA)
@@ -244,7 +244,6 @@ def test_lines_position_parallel():
     result = render_manim_scene(lambda: Draw(), "CircleLinesPositionParallel")
     assert result.exists()
 
-# @pytest.mark.skip(reason="not now")
 def test_circle_position():
     from euclid_geometry import Point, Circle
 
@@ -401,7 +400,7 @@ def test_internal_similitude():
             ], k=(1, 2))
             self.wait()
 
-    result = render_manim_scene(lambda: Draw(), "")
+    result = render_manim_scene(lambda: Draw(), "CircleInternalSimilitude")
     assert result.exists()
 
 def test_external_similitude():
@@ -433,9 +432,60 @@ def test_external_similitude():
                 (pA1, pI), (pA2, pI)
             ])
             self.wait()
-    result = render_manim_scene(lambda: Draw(), "")
+    result = render_manim_scene(lambda: Draw(), "CircleExternalSimilitude")
     assert result.exists()
 
+def test_radical_center():
+    pA = Point(0, 0)
+    pa = pA + Point(1, 0)
+    pB = Point(4, 1)
+    pb = pB + Point(2, 0)
+    pC = Point(2, 6)
+    pc = pC + Point(3, 0)
+    cAa = Circle(pA, pa)
+    cBb = Circle(pB, pb)
+    cCc = Circle(pC, pc)
+    lrAB = cAa.radical_axis(cBb)
+    lrAC = cAa.radical_axis(cCc)
+    lrBC = cBb.radical_axis(cCc)
+    pw = cAa.radical_center(cBb, cCc)
+    px1, py1 = lrAB.get()
+    px2, py2 = lrAC.get()
+    px3, py3 = lrBC.get()
+    pt = cAa.radical_circle(cBb, cCc).t
+    pw1, pt1 = cAa.radical_circle(cBb).get()
+    cB = Circle(pB, pB)
+    pw2, pt2 = cAa.radical_circle(cB).get()
+
+    axis = Blueprint.make_axis([0, 4], [0, 6])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C"),
+                (pa, "a"), (pb, "b"), (pc, "c")
+            ])
+            self.draw_circles([
+                cAa, cBb, cCc
+            ], **{"stroke_color":mn.BLUE})
+            self.draw_circle( (pw, pt),   **{"stroke_color": mn.RED} )
+            self.draw_circle( (pw1, pt1), **{"stroke_color": mn.ORANGE} )
+            self.draw_circle( (pw2, pt2), **{"stroke_color": mn.PURPLE} )
+            self.draw_lines([
+                (px1, py1), (px2, py2), (px3, py3)
+            ], **{"stroke_color": mn.RED})
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CircleRadicalCenter")
+    assert result.exists()
+
+
+def test_pole():
+    pass
+
+##########################
+# test methods return a Line
+# (to be done)
 
 
 

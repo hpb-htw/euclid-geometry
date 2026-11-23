@@ -232,7 +232,7 @@ class Circle:
 
 
 
-    # method circles_position wird nicht implementiert (nutze relation)
+    
 
     #---------------------
     # methods return a Point
@@ -335,6 +335,16 @@ class Circle:
         """
         return
 
+    def radical_center(self, c1:Circle, c2:Circle|None) -> Point:
+        r"""
+        """
+        return
+
+    def pole(self, l:Line) -> Point:
+        r"""
+        """
+        return
+
 
     # method return a sequence of points
     # ##################################
@@ -363,7 +373,9 @@ class Circle:
     def common_tangent(self, other) -> Line:
         return None
 
-
+    # methods return a Circle
+    def radical_circle(self, c1:Circle, c2:Circle|None=None) -> Circle:
+        return None
 
 
 
