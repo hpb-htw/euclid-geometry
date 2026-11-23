@@ -110,7 +110,7 @@ class Point(complex):
         Matrix
             the matrix
         """
-        return Matrix([[self.re],[self.im]])
+        return Matrix([[self.re],[self.im]])  # ty: ignore[invalid-argument-type]
 
     @classmethod
     def polar(cls, r: float, an:float)-> "Point":
@@ -310,7 +310,7 @@ class Point(complex):
         x -= d
         return Point(x, y)
 
-    def identity(self, other:"Point"):
+    def identity(self, other:object):
         r"""
         A point is considered to be identity to other point if the euclidian distance from this point
         to other point is less than EPSILON.
@@ -332,8 +332,9 @@ class Point(complex):
         -------
 
         """
-        d = other - self
-        return abs(d) < EPSILON
+        #d = other - self
+        #return abs(d) < EPSILON
+        return self == other
 
     def normalize(self)-> "Point":
         """

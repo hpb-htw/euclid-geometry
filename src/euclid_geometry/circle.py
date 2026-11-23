@@ -6,7 +6,7 @@ from .aux import is_zero
 from .point import Point, PointPosition
 from .line import Line
 
-from . import circle_fn as cfn
+from .circle_fn import _antipode
 
 class Circle:
     def __init__(self, center:Point, through:Point):
@@ -20,10 +20,12 @@ class Circle:
         self._c = center
         self._t = through
         self._ct = Line(self._c, self._t)
-        self._opp = Point(cfn._antipode(center, through))
+        self._opp = Point(_antipode(center, through))
         self._radius = self.ct.length
         self._south = self._c - Point(0, self._radius)
-        # ....
+        self._north = self._c + Point(0, self._radius)
+        self._east = self._c + Point(self._radius, 0)
+        self._west = self._c - Point(self._radius, 0)
         self._perimeter = TAU * self._radius
         self._area = 0.5*TAU*self._radius*self._radius
 
@@ -59,6 +61,22 @@ class Circle:
     @property
     def area(self) -> float:
         return self._area
+
+    @property
+    def north(self) -> Point:
+        return self._north
+
+    @property
+    def south(self) -> Point:
+        return self._south
+
+    @property
+    def east(self) -> Point:
+        return self._east
+
+    @property
+    def west(self) -> Point:
+        return self._west
 
     @classmethod
     def through(cls, c:Point, r:float, d:float=0)-> "Circle":
@@ -246,7 +264,7 @@ class Circle:
         -------
 
         """
-        return (self.c, self.t)
+        return (self.pC, self.pT)
 
     def antipode(self, pt:Point):
         r"""
@@ -381,27 +399,5 @@ class Circle:
 
 
 
-class CircleRelation(Enum):
-    DISJOINT_EXT = "DISJOINT_EXT"
-    TANGENT_EXT = "TANGENT_EXT"
-    SECANT = "SECANT"
-    TANGENT_INT = "TANGENT_INT"
-    DISJOINT_INT = "DISJOINT_INT"
-    CONCENTRIC = "CONCENTRIC"
-    COINCIDENT ="COINCIDENT"
 
-class LineCircleRelation(Enum):
-    DISJOIN = "DISJOIN"
-    TANGENT = "TANGENT"
-    SECANT = "SECANT"
 
-def position_lc(line:Line, circle:Circle, eps:float=EPSILON) -> LineCircleRelation:
-    r"""
-    """        
-    r = circle.radius
-    d = line.distance(circle.pC)
-    if d > r + eps:
-        return LineCircleRelation.DISJOIN
-    if is_zero(d - r, eps):
-        return LineCircleRelation.TANGENT
-    return LineCircleRelation.SECANT

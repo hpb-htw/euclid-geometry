@@ -69,7 +69,7 @@ class BlueprintImg(Scene):
 
         """
         self.bp = Blueprint(axis)
-        self.camera.background_color = STYLE.scene.background_color
+        self.camera.background_color = STYLE.scene.background_color  # ty: ignore[invalid-assignment]
         if add_grid:
             self.add(self.bp.grid)
         if add_coordinates:

@@ -332,7 +332,7 @@ def test_x_a_s():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_polygon(pA, pB, tABC.pC)
+            self.draw_polygon([pA, pB, tABC.pC])
             self.draw_labeled_points(
                 [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
             )

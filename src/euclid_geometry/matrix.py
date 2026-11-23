@@ -1,5 +1,5 @@
 from numbers import Number
-from typing import Sequence
+from collections.abc import Sequence
 import numpy as np
 
 from .aux import DIGITS, EPSILON
@@ -45,7 +45,7 @@ class Matrix:
 
     def transpose(self)-> "Matrix":
         data = self._data.T.copy()
-        return Matrix(data)
+        return Matrix(data)  # ty: ignore[invalid-argument-type]
     pass
 
     def __repr__(self):

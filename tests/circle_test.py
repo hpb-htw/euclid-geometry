@@ -33,7 +33,7 @@ def test_through():
     cT = Circle.through(pA, math.sqrt(5), math.pi / 2)
     lAB = Line(pA, pB)
     ca = Circle( *lAB.diameter() )
-    pT = cT.t
+    pT = cT.pT
     cb = Circle(  *Line(pA, pT).diameter(swap=True) )
 
     axis = Blueprint.make_axis([-3, 3], [-3,3], length_scale=0.75)

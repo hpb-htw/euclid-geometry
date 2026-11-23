@@ -1193,7 +1193,7 @@ class Line:
 ################################################## Part 1
 
 
-    def intersect(self, other:"Line")-> Point|None:
+    def intersect(self, other:"Line")-> Point:
         r"""
 
         ![LineIntersect](../zzz-media/images/LineIntersect.png)
@@ -1979,21 +1979,10 @@ class LineError(ValueError):
         return f"{name}: {super().__str__()}"
 
 
-class LineRelation(Enum):
-    IDENTICAL = "IDENTICAL"
-    PARALLEL = "PARALLEL"
-    INTERSECT = "INTERSECT"
 
-
-class PointLineRelation(Enum):
-    """
-
-    """
-    BEFORE = "BEFORE"
-    AFTER = "AFTER"
-    BETWEEN = "BETWEEN"
 
 # --------------------
+"""
 def distance_(a, b, pt) -> float:
     return (projection_(a, b, pt) - pt).modulus
 
@@ -2005,6 +1994,7 @@ def projection_(pa: Point, pb: Point, pt: Point):
         v = pb - pa
         z = ((pt - pa) @ v) / (v @ v)  # .. dot product
         return pa + z * v
+"""
 
 def div_harmonic_int_(a:Point, b:Point, n:Point)-> Point:
     k = abs(a - n) / abs(b - n)

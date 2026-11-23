@@ -1,14 +1,19 @@
-from enum import Enum
+from .aux import EPSILON
+from .shape import CircleShape
 
-from .point import Point
-from .line import Line
-from .circle import Circle
-from .aux import EPSILON, is_zero
+from .line_fn import (LineShape, distance_ppp)
 
-# Line <-> Circle
-def intersection_lc(l:Line, c:Circle) -> tuple[Point, ...]|None:
-    return ( Point(0,0), )
-
+from .circle_fn import LineCircleRelation
 
 
         
+def position_lc(line:Line, circle:Circle, eps:float=EPSILON) -> LineCircleRelation:
+    r"""
+    """        
+    r = circle.radius
+    d = line.distance(circle.pC)
+    if d > r + eps:
+        return LineCircleRelation.DISJOIN
+    if is_zero(d - r, eps):
+        return LineCircleRelation.TANGENT
+    return LineCircleRelation.SECANT

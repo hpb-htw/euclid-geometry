@@ -1,10 +1,9 @@
-from collections import namedtuple
 from typing import NamedTuple
 
 from .point import Point
 
 r"""Because Python neither has a package-Scope like java nor supports forward-definition like C/C++,
-this module provides a collection of `NamedTuple` to represent geometric shapes, which cann be use
+this module provides a collection of `NamedTuple` to represent geometric shapes, which can be use
 as type hints in a function/method signature. 
 """
 
@@ -63,7 +62,7 @@ class CircleShape(NamedTuple):
 
 class TriangleShape(NamedTuple):
     r"""
-
+        represents a Triangle with 3 vertices A, B, C
     """
     pA: Point
     pB: Point

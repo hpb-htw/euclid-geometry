@@ -76,5 +76,4 @@ def barycenter(*pw:tuple[complex,float])->complex:
     return summ / weight
 
 def length(a:complex, b:complex)-> float:
-    # TODO
-    pass
+    return abs(a - b)
