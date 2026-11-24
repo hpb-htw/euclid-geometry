@@ -37,7 +37,7 @@ def test_r_orthogonal():
             # length is -3
             self.draw_segment((pC, pF), animation=mn.Create, **emph)
             self.draw_labeled_point(
-                (pF, "\overline{CF} =3", LP(r=0.5,dir=0,a=mn.DL))
+                (pF, r"\overline{CF} =3", LP(r=0.5,dir=0,a=mn.DL))
             )
 
             self.wait()
@@ -181,8 +181,8 @@ def test_circle():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_circle( (cAB.pCenter, cAB.pThrough) )
-            self.draw_circle( (cBA.pCenter, cBA.pThrough) )
+            self.draw_circle( (cAB.pC, cAB.pT) )
+            self.draw_circle( (cBA.pC, cBA.pT) )
             self.draw_line((pA, pB))
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineCircle")
@@ -196,7 +196,7 @@ def test_diameter():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_circle( (circle.pCenter, circle.pThrough) )
+            self.draw_circle( (circle.pC, circle.pT) )
             self.draw_points( [pA, pB, lAB.mid] )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineDiameter")

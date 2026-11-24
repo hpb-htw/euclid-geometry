@@ -1,30 +1,8 @@
-from typing import NamedTuple
 from enum import Enum
 
 from .mathtools import is_linear_
 from .point import Point
-
-
-class LineShape(NamedTuple):
-    r"""
-    represents an Interface for a type of line thought two points A and B
-    """
-    pA: Point
-    pB: Point
-
-class LineRelation(Enum):
-    IDENTICAL = "IDENTICAL"
-    PARALLEL = "PARALLEL"
-    INTERSECT = "INTERSECT"
-
-
-class PointLineRelation(Enum):
-    """
-
-    """
-    BEFORE = "BEFORE"
-    AFTER = "AFTER"
-    BETWEEN = "BETWEEN"
+from .shape import LineShape
 
 
 

@@ -70,7 +70,38 @@ def projection(l:LineShape, pt:Point):
 0. Use only Points, Shapes and data structures of them as currency across modules.
 1. Calculate functions should be pure functions.
 2. If a function should belongs to public API: 
-   place it in `mathtools.py` or `aux.py` and expose it in `__init__.py`
+   Place it in `mathtools.py` or `aux.py` and expose it in `__init__.py`
 3. If a function should **not** belongs to public API, but should be used across modules of this package:
-   place it in one of `{shape}_fn.py` of in `shape.py` if it causes cyclic dependencies.
+   3.1. Place it in one of `{shape}_fn.py` of in `shape.py` if it causes cyclic dependencies.
+   3.2. Prefix it with an underscore (`_`).
    
+### To define a new geometric shape
+
+1. Define the Shape in the `shape.py` file:
+
+```python
+# file: shape.py
+# triangle
+class TriangleShape(NamedTuple):
+    pA: Point
+    pB: Point
+    pC: Point
+```
+
+2. Define a new class in a file `{shape}.py`:
+
+**(!Work in process!)**
+
+```python
+# file: triangle
+class Triangle:
+    def __init__(pA:Point, pB: Point, pC:Point):
+        # ....
+```
+
+The argument list of `__init__` must match the elements of Shape, so that this call is valid:
+
+```python
+abc = TriangleShape(pA, pB, pC)
+tABC = Triangle(*abc) # this is the same as Triangle(pA, pB, pC)
+```

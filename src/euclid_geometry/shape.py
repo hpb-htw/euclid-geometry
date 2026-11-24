@@ -1,4 +1,5 @@
 from typing import NamedTuple
+from enum import Enum
 
 from .point import Point
 
@@ -6,6 +7,27 @@ r"""Because Python neither has a package-Scope like java nor supports forward-de
 this module provides a collection of `NamedTuple` to represent geometric shapes, which can be use
 as type hints in a function/method signature. 
 """
+
+class LineShape(NamedTuple):
+    r"""
+    represents an Interface for a type of line thought two points A and B
+    """
+    pA: Point
+    pB: Point
+
+class LineRelation(Enum):
+    IDENTICAL = "IDENTICAL"
+    PARALLEL = "PARALLEL"
+    INTERSECT = "INTERSECT"
+
+
+class PointLineRelation(Enum):
+    r"""
+    represents a relation of a point and a segment
+    """
+    BEFORE = "BEFORE"
+    AFTER = "AFTER"
+    BETWEEN = "BETWEEN"
 
 
 

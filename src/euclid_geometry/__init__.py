@@ -8,8 +8,8 @@ from .aux import DIGITS, EPSILON, TAU
 
 # Geometry
 from .point import Point, PointPosition
+from .shape import (LineShape, LineRelation, PointLineRelation)
 from .line import Line
-from .line_fn import (LineRelation, PointLineRelation)
 from .circle import ( Circle) 
 from .circle_fn import (LineCircleRelation, CircleRelation)
 
