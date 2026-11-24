@@ -77,6 +77,8 @@ def projection(l:LineShape, pt:Point):
    
 ### To define a new geometric shape
 
+**(!Work in process!)**
+
 1. Define the Shape in the `shape.py` file:
 
 ```python
@@ -89,8 +91,6 @@ class TriangleShape(NamedTuple):
 ```
 
 2. Define a new class in a file `{shape}.py`:
-
-**(!Work in process!)**
 
 ```python
 # file: triangle

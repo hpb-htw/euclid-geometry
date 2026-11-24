@@ -241,7 +241,7 @@ def test_rotate():
             r_label = [f"{p}'" for p in labels]
             r_p_l = list(zip(rotated_points, r_label))
             dot_option = DotStyle()
-            dot_option.fill_color = "#FF0000"
+            dot_option.fill_color = mn.ManimColor("#FF0000")
             for p in r_p_l:
                 self.draw_labeled_points([p], animation=mn.Create, **dot_option.to_dict())
 

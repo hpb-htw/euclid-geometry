@@ -5,7 +5,14 @@ from random import random
 from .aux import EPSILON, INV_PHI, TAU, signum
 from .point import Point, PointPosition, PointSequence
 
-from .shape import TriangleShape, CircleShape, SquareShape
+from .shape import (
+    LineShape, LineRelation, PointLineRelation,
+    CircleShape, 
+    TriangleShape, 
+    SquareShape
+)
+
+from .line_fn import (distance_l_p)
 
 from .vector import Vector
 from .mathtools import angle_normalize, barycenter, is_linear_
@@ -128,11 +135,11 @@ class Line:
         return self._slope
 
     @property
-    def pa(self):
+    def pa(self) -> Point:
         return self._pa
 
     @property
-    def pb(self):
+    def pb(self) -> Point:
         return self._pb
 
     def __getitem__(self, index: int) -> Point:
@@ -146,7 +153,7 @@ class Line:
     def get(self) -> tuple[Point, Point]:
         return self.pa, self.pb
 
-    def distance(self, pt) -> float:
+    def distance(self, pt:Point) -> float:
         r"""
         This method gives the distance from a point to a straight line.
 
@@ -169,7 +176,7 @@ class Line:
         -------
 
         """
-        return distance_(self.pa, self.pb, pt)
+        return distance_l_p((self.pa, self.pb), pt)
     pass
 
     def side_line(self, pt:Point)-> int:
@@ -328,7 +335,7 @@ class Line:
         is_on_segment = (pt - a).modulus + (pt - b).modulus - (b - a).modulus < eps
         return PointPosition.ON if is_on_segment else PointPosition.OUT
 
-    def where_on_line(self, pt:Point, epsilon:float=EPSILON)-> 'PointLineRelation|None':
+    def where_on_line(self, pt:Point, epsilon:float=EPSILON)-> PointLineRelation|None:
         r"""
         ![LineWhereOnLine](../zzz-media/images/LineWhereOnLine.png)
 
@@ -1193,7 +1200,7 @@ class Line:
 ################################################## Part 1
 
 
-    def intersect(self, other:"Line")-> Point:
+    def intersect(self, other:"Line")-> Point|None:
         r"""
 
         ![LineIntersect](../zzz-media/images/LineIntersect.png)

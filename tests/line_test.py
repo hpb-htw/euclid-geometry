@@ -142,7 +142,7 @@ def test_intersect():
             self.draw_labeled_points(
                 [(pI, "I")]
             )
-            self.draw_point(calIntersection)
+            self.draw_point(calIntersection)  # ty: ignore[invalid-argument-type]
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIntersect")
     assert result.is_file()
@@ -165,7 +165,9 @@ def test_equidistant_with():
             self.draw_line((pE, pF), k=0.1, stroke_color=mn.RED)
             self.draw_line((pG, pH), k=0, stroke_color=mn.RED_B)
             self.draw_labeled_points(
-                [(pI, "I"), (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+                [(pI, "I"), (pA, "A"), 
+                (pB, "B"), (pC, "C"), 
+                (pD, "D")]  # ty: ignore[invalid-argument-type]
             )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineEquidistantWith.png")

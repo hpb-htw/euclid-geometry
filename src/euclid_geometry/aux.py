@@ -26,7 +26,7 @@ r"the inverted gold ration"
 
 def format_complex(z, digits=DIGITS, tol=EPSILON):
     r"""
-    Formats a complex number to a comon annotation
+    Formats a complex number to a common annotation
 
     ```pycon
     >>> import numpy as np

@@ -1,7 +1,7 @@
 # this class is a drop-in replacement for the deprecated BlueprintImage
 import logging
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Sequence
 
 from .style import STYLE, merge
 from .blueprint import Blueprint, LabelPosition, TShape
@@ -354,7 +354,7 @@ class BlueprintImg(Scene):
         return label
 
     def draw_labeled_points(self,
-            points_with_label:list[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
+            points_with_label:Sequence[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
             animation:type[Animation]|None=None, **dot_config_kwargs):
         r"""
 
