@@ -43,7 +43,7 @@ class Line:
 
         ```pycon
         >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import (Blueprint, BlueprintImg, render_manim_image, LabelPosition as LP)
         >>> pa = Point(1, 1); pb = Point(4, 3)
         >>> lAB = Line(pa, pb)
         >>> pM = lAB.mid                # Midpoint
@@ -53,20 +53,23 @@ class Line:
         >>> ps = lAB.south_pb           # south of pb
         >>> slope = lAB.slope           # slope
         >>> length = lAB.length          # length of segment [ab]
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-3, 8],[-3,7])
-        ...     bp = BlueprintImage(axis,add_coordinates=False, add_grid=False)
-        ...     bp.draw_line(pa, pb)
-        ...     bp.draw_labeled_points(
-        ...         (pa,"a"), (pb, "b"), (pM, r"\text{mid}"),
-        ...         (pe, r"\text{east}"), (pw, r"\text{west}"), direction_deg=0
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (pn, r"\text{north\_pa}"), (ps, r"\text{south\_pb}")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineConstructor")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([-3, 8],[-3,7])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pa, pb))
+        ...         self.draw_labeled_points(
+        ...             [(pa,"a", LP(dir=0)), (pb, "b", LP(dir=0)), (pM, r"\text{mid}", LP(dir=0)),
+        ...             (pe, r"\text{east}", LP(dir=0)), (pw, r"\text{west}", LP(dir=0))
+        ...             ]
+        ...         )
+        ...         self.draw_labeled_points(
+        ...             [(pn, r"\text{north\_pa}"), (ps, r"\text{south\_pb}")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineConstructor")
+        >>> result.exists()
         True
         >>>
         ```
@@ -187,9 +190,11 @@ class Line:
 
         Usage:
 
+        ![LineSideLine](../zzz-media/images/LineSideLine.png)
+
         ```pycon
         >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import (Blueprint, BlueprintImg, render_manim_image, LabelPosition as LP)
         >>> pA = Point(2,1); pB = Point(4, 3)
         >>> lAB = Line(pA, pB)
         >>> pointOn = Point(3, 2); point_left = Point(2,4); point_right = Point(4,1.5)
@@ -199,21 +204,22 @@ class Line:
         1
         >>> lAB.side_line(point_right)
         -1
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 5], [0, 5])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pointOn, r"0\; \text{on}"),
-        ...         (point_left, r"1\; \text{left}"),
-        ...         direction_deg= 0
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (point_right, r"-1\; \text{right}"), direction_deg= 0, radius=1
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineSideLine")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0, 5], [0, 5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pointOn, r"0\; \text{on}"),
+        ...             (point_left, r"1\; \text{left}")]
+        ...         )
+        ...         self.draw_labeled_points(
+        ...             [(point_right, r"-1\; \text{right}", LP(r=1))]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineSideLine")
+        >>> result.exists()
         True
         >>>
         ```
@@ -248,25 +254,26 @@ class Line:
         >>> pA = Point(-1, -1); pB = Point(2, 2)
         >>> lAB = Line(pA, pB)
         >>> pO = Point(1.5, 1.5)
-        >>> lAB.position(pO) == PointPosition.ON
-        True
+        >>> assert lAB.position(pO) == PointPosition.ON
         >>> pG = Point(0, 1)
-        >>> lAB.position(pG) == PointPosition.OUT
-        True
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 2], [-1, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB)
-        ...     bp.draw_labeled_points(
-        ...         (pO, "O"), (pG, "G"), direction_deg=90
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "RelationPointLinePosition")
-        >>> img.exists()
+        >>> assert lAB.position(pG) == PointPosition.OUT
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([-1, 2], [-1, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB))
+        ...         self.draw_labeled_points(
+        ...             [(pO, "O"), (pG, "G")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "RelationPointLinePosition")
+        >>> result.exists()
         True
         >>>
         ```
+
         """
         a = self.pa; b = self.pb
         det = (b - a) ^ (pt - a)
@@ -283,34 +290,32 @@ class Line:
         >>> pA = Point(-1, 0); pB = Point(2, 2)
         >>> lAB = Line(pA, pB)
         >>> pC = Point(0.5, 1)
-        >>> lAB.segment_position(pC) == PointPosition.ON
-        True
+        >>> assert lAB.segment_position(pC) == PointPosition.ON
         >>> pD = pA.shift_collinear_to(pB, -0.75)
-        >>> lAB.segment_position(pD) == PointPosition.OUT
-        True
+        >>> assert lAB.segment_position(pD) == PointPosition.OUT
         >>> pE = pA.shift_orthogonal_to(pB, 1)
-        >>> lAB.segment_position(pE) == PointPosition.OUT
-        True
-        >>> from manim_euclid import BlueprintImage, render_manim_image, STYLE
+        >>> assert lAB.segment_position(pE) == PointPosition.OUT
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image, STYLE
         >>> import manim as mn
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 2], [-1, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(*lAB.get(), k=0.5)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pE, "E"),
-        ...         direction_deg=-90
-        ...     )
-        ...     dD = bp.draw_point(pD)
-        ...     labelD = mn.MathTex(r"D \in (AB)", **STYLE.label.to_dict())
-        ...     labelD.align_to(dD, mn.RIGHT*1.5 + mn.DOWN)
-        ...     labelD2 = mn.MathTex(r"D \not\in [AB]", **STYLE.label.to_dict())
-        ...     labelD2.move_to(dD.get_center() + mn.LEFT + mn.DOWN*.5 )
-        ...     bp.get_scene().add(labelD)
-        ...     bp.get_scene().add(labelD2)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "RelationPointSegmentPosition")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([-1, 2], [-1, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line(lAB.get(), k=0.5)
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pE, "E")]
+        ...         )
+        ...         dD = self.draw_point(pD)
+        ...         labelD = mn.MathTex(r"D \in (AB)", **STYLE.label.to_dict())
+        ...         labelD.align_to(dD, mn.RIGHT*1.5 + mn.DOWN)
+        ...         labelD2 = mn.MathTex(r"D \not\in [AB]", **STYLE.label.to_dict())
+        ...         labelD2.move_to(dD.get_center() + mn.LEFT + mn.DOWN*.5 )
+        ...         self.add(labelD)
+        ...         self.add(labelD2)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "RelationPointSegmentPosition")
+        >>> result.exists()
         True
         >>>
         ```
@@ -344,26 +349,23 @@ class Line:
         >>> pA = Point(5, 6); pB = Point(11,3)
         >>> lAB = Line(pA, pB)
         >>> pC = Point(9, 4); pD = Point(3, 7); pE = Point(13, 2); pF = Point(4,3)
-        >>> lAB.where_on_line(pC) == PointLineRelation.BETWEEN
-        True
-        >>> lAB.where_on_line(pD) == PointLineRelation.BEFORE
-        True
-        >>> lAB.where_on_line(pE) == PointLineRelation.AFTER
-        True
-        >>> lAB.where_on_line(pF) is None
-        True
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([2, 13], [1,8])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
-        ...         direction_deg=90
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineWhereOnLine")
-        >>> img.exists()
+        >>> assert lAB.where_on_line(pC) == PointLineRelation.BETWEEN
+        >>> assert lAB.where_on_line(pD) == PointLineRelation.BEFORE
+        >>> assert lAB.where_on_line(pE) == PointLineRelation.AFTER
+        >>> assert lAB.where_on_line(pF) is None
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([2, 13], [1,8])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineWhereOnLine")
+        >>> result.exists()
         True
         >>>
         ```
@@ -416,24 +418,24 @@ class Line:
 
         ```pycon
         >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
         >>> pA = Point(0, 0); pB = Point(4, 2)
         >>> lAB = Line(pA, pB)
         >>> pC = Point(1, 2); pD = Point(5, 4)
         >>> lCD = Line(pC, pD)
-        >>> lAB.is_parallel(lCD)
-        True
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 5], [0, 4])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"),
-        ...         direction_deg=90
-        ...      )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineIsParallel")
-        >>> img.exists()
+        >>> assert lAB.is_parallel(lCD)
+        >>> axis = Blueprint.make_axis([0, 5], [0, 4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB)); self.draw_line((pC, pD))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineIsParallel")
+        >>> result.exists()
         True
         >>>
         ```
@@ -460,34 +462,34 @@ class Line:
 
         ```pycon
         >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
         >>> import math
         >>> pA = Point(0, 0); pB = Point(0, 4)
         >>> lAB = Line(pA, pB)
         >>> pC = Point(5, 4)
         >>> lBC = Line(pB, pC)
-        >>> lAB.is_orthogonal(lBC)
-        True
+        >>> assert lAB.is_orthogonal(lBC)
         >>> pCenter = Point(2.5, 0); angle = -math.pi / 6
         >>> lABp = pCenter.rotate(angle, lAB)
         >>> lBCp = pCenter.rotate(angle, lBC)
-        >>> lABp.is_orthogonal(lBCp)
-        True
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 5], [0, 4])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pB); bp.draw_line(pA, pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pC, "C"), direction_deg=-45
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (pB, "B"), (pCenter, r"\text{r.Center}")
-        ...     )
-        ...     bp.draw_line(*lABp.get())
-        ...     bp.draw_line(*lBCp.get())
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineIsOrthogonal")
-        >>> img.exists()
+        >>> assert lABp.is_orthogonal(lBCp)
+        >>> axis = Blueprint.make_axis([0, 5], [0, 4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB)); self.draw_line((pC, pB)); self.draw_line((pA, pC))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pC, "C")]
+        ...         )
+        ...         self.draw_labeled_points(
+        ...             [(pB, "B"), (pCenter, r"\text{r.Center}")]
+        ...         )
+        ...         self.draw_line(lABp.get())
+        ...         self.draw_line(lBCp.get())
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineIsOrthogonal")
+        >>> result.exists()
         True
         >>>
         ```
@@ -514,35 +516,35 @@ class Line:
         ```pycon
         >>> from euclid_geometry import Point, Line
         >>> from euclid_geometry import LineRelation
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
         >>> pA = Point(0, 0); pB = Point(3, 2)
         >>> lAB = Line(pA, pB)
         >>> pC = Point(0, 1); pD = Point(2, 2)
         >>> lCD = Line(pC, pD)
-        >>> lAB.relation(lCD) == LineRelation.INTERSECT
-        True
+        >>> assert lAB.relation(lCD) == LineRelation.INTERSECT
         >>> pE = Point(0,-1); pF = Point(3,1)
         >>> lEF = Line(pE, pF)
-        >>> lAB.relation(lEF) == LineRelation.PARALLEL
-        True
+        >>> assert lAB.relation(lEF) == LineRelation.PARALLEL
         >>> pG = Point(1, 2/3); pH = Point(2, 1 + 1/3)
         >>> lGH = Line(pG, pH)
-        >>> lAB.relation(lGH) == LineRelation.IDENTICAL
-        True
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 3], [0, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(*lAB.get())
-        ...     bp.draw_line(*lCD.get())
-        ...     bp.draw_line(*lEF.get())
-        ...     bp.draw_line(*lGH.get(), **{"stroke_color":"#FF0000"})
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"), (pG, "G"), (pH, "H"),
-        ...         direction_deg=0
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "RelationLineLinePosition")
-        >>> img.exists()
+        >>> assert lAB.relation(lGH) == LineRelation.IDENTICAL
+        >>> axis = Blueprint.make_axis([0, 3], [0, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line(lAB.get())
+        ...         self.draw_line(lCD.get())
+        ...         self.draw_line(lEF.get())
+        ...         self.draw_line(lGH.get(), **{"stroke_color":"#FF0000"})
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), 
+        ...             (pD, "D"), (pE, "E"), (pF, "F"), 
+        ...             (pG, "G"), (pH, "H")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "RelationLineLinePosition")
+        >>> result.exists()
         True
         >>>
         ```
@@ -587,18 +589,19 @@ class Line:
         >>> pN = lAB.report(2.5, pM)
         >>> pO = lAB.report(2.5)
         >>> pP = lAB.report(-lAB.length/3, pM)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1, 4],[0, 4])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pP, pN)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pM, "M"), (pN, "N"), (pP, "P"), (pO, "O"),
-        ...         direction_deg=0
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineReport")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([-1, 4],[0, 4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB)); self.draw_line((pP, pN))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pM, "M"), (pN, "N"), (pP, "P"), (pO, "O")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineReport")
+        >>> result.exists()
         True
         >>>
         ```
@@ -634,15 +637,17 @@ class Line:
         >>> pA = Point(0, -1); pB = Point(4, 2)
         >>> lAB = Line(pA, pB)
         >>> pG = lAB.barycenter(1, 2)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 4], [-1, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB)
-        ...     bp.draw_labeled_points( (pA, "A"), (pB, "B"), (pG, "G"), direction_deg=0 )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineBarycenter")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 4], [-1, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB))
+        ...         self.draw_labeled_points( [(pA, "A"), (pB, "B"), (pG, "G")] )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineBarycenter")
+        >>> result.exists()
         True
         >>>
         ```
@@ -676,15 +681,17 @@ class Line:
         >>> pA = Point(-1, -1); pB = Point(1, 1)
         >>> lAB = Line(pA, pB)
         >>> pI = lAB.point(0.75); pJ = lAB.point(1.25)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-1,2], [-1, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB, k=0.4)
-        ...     bp.draw_labeled_points( (pA, "A"), (pB, "B"), (pI, "I"), (pJ, "J"), direction_deg=0 )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LinePoint")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([-1,2], [-1, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB), k=0.4)
+        ...         self.draw_labeled_points( [(pA, "A"), (pB, "B"), (pI, "I"), (pJ, "J")] )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LinePoint")
+        >>> result.exists()
         True
         >>>
         ```
@@ -715,7 +722,7 @@ class Line:
 
         This construction is particularly useful in projective geometry and when working with harmonic divisions.
 
-        ![LineHarminicInt](../zzz-media/images/LineHarmonicInt.png)
+        ![LineHarmonicInt](../zzz-media/images/LineHarmonicInt.png)
 
         ```pycon
         >>> from euclid_geometry import Point, Line
@@ -723,17 +730,19 @@ class Line:
         >>> lAB = Line(pA, pB)
         >>> pD = Point(8, 0)
         >>> pC = lAB.harmonic_int(pD)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 8], [0,1])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA,pB, ka=0.2, kb=0.6)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineHarmonicInt")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 8], [0,1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA,pB), k=(0.2,0.6))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineHarmonicInt")
+        >>> result.exists()
         True
         >>>
         ```
@@ -763,7 +772,7 @@ class Line:
 
         This is the inverse of the operation performed by the method `harmonic_int(pt)`.
 
-        ![LineHarminicExt](../zzz-media/images/LineHarmonicExt.png)
+        ![LineHarmonicExt](../zzz-media/images/LineHarmonicExt.png)
 
         ```pycon
         >>> from euclid_geometry import Point, Line
@@ -771,17 +780,19 @@ class Line:
         >>> lAB = Line(pA, pB)
         >>> pD = Point(5, 0)
         >>> pC = lAB.harmonic_ext(pD)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 8], [0,1])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA,pB, ka=0.2, kb=0.6)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineHarmonicExt")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 8], [0,1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA,pB), k=(0.2,0.6))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineHarmonicExt")
+        >>> result.exists()
         True
         >>>
         ```
@@ -802,23 +813,24 @@ class Line:
 
         ![LineHarmonicBoth](../zzz-media/images/LineHarmonicBoth.png)
 
-
         ```pycon
         >>> from euclid_geometry import Point, Line
         >>> pA = Point(0,0); pB = Point(6,0)
         >>> lAB = Line(pA, pB)
         >>> pC, pD = lAB.harmonic_both(5)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 8], [0,1])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA,pB, ka=0.2, kb=0.6)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineHarmonicBoth")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 8], [0,1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA,pB), k=(0.2,0.6))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineHarmonicBoth")
+        >>> result.exists()
         True
         >>>
         ```
@@ -849,17 +861,19 @@ class Line:
         >>> pA = Point(0,0); pB = Point(6,0)
         >>> lAB = Line(pA, pB)
         >>> pC = lAB.gold_ratio()
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 6], [0,1])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA,pB)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineGoldRatio")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 6], [0,1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA,pB))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineGoldRatio")
+        >>> result.exists()
         True
         >>>
         ```
@@ -888,19 +902,21 @@ class Line:
         ...     angle = (i+1) * TAU/parts
         ...     roundsAboutA.append( pA.rotate(angle, pC) )
         ...     roundsAboutB.append( pB.rotate(angle, pD) )
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 5], [0, 4])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB)
-        ...     bp.draw_points(*roundsAboutA); bp.draw_points(*roundsAboutB)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"),
-        ...         direction_deg=-90
-        ...     )
-        ...     return  bp.get_scene()
-        >>> img = render_manim_image(draw, "LineNormalize")
-        >>> img.exists()
+        ...
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0, 5], [0, 4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB))
+        ...         self.draw_points(roundsAboutA); self.draw_points(roundsAboutB)
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineNormalize")
+        >>> result.exists()
         True
         >>>
         ```
@@ -914,7 +930,7 @@ class Line:
     def r_collinear_at(self, pt:Point, ratio:float=1)-> Point:
         r"""
 
-        ![LineRCollinar](../zzz-media/images/LineRCollinear.png)
+        ![LineRCollinear](../zzz-media/images/LineRCollinear.png)
 
         ```pycon
         >>> from euclid_geometry import Point, Line
@@ -923,19 +939,20 @@ class Line:
         >>> pD = lAB.r_collinear_at(pC, 0.5)
         >>> pE = lAB.r_collinear_at(pC)
         >>> pF = lAB.l_collinear_at(pC, -3)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([-2, 4], [0, 3])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB)
-        ...     bp.draw_line(pE, pF)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
-        ...         direction_deg=-90
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineRCollinear")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([-2, 4], [0, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB))
+        ...         self.draw_line((pE, pF))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineRCollinear")
+        >>> result.exists()
         True
         >>>
         ```
@@ -972,27 +989,39 @@ class Line:
         ![LineROrthogonalAt](../zzz-media/images/LineROrthogonalAt.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
         >>> pA = Point(0, 0); pB = Point(2, 0); pC = Point(1, 1)
         >>> lAB = Line(pA, pB)
         >>> pD = lAB.r_orthogonal_at(pC, 0.5)
         >>> pE = lAB.r_orthogonal_at(pC)
         >>> pF = lAB.l_orthogonal_at(pC, -3)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 2], [-3, 3])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pE, pF)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), direction_deg=-90
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F"),
-        ...         direction_deg=0
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineROrthogonalAt")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0, 2], [-3, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A", LP(dir=90)), (pB, "B", LP(dir=90)), (pC, "C", LP(dir=0,a=mn.DL))]
+        ...         )
+        ...         self.draw_line((pA, pB))
+        ...         emph = {"stroke_color":mn.RED}
+        ...         # ratio is 0.5 of the length of AB
+        ...         self.draw_segment((pC, pD), animation=mn.Create, **emph)
+        ...         self.draw_labeled_point(
+        ...             (pD, r"\overline{CD} = 0.5 \overline{AB}", LP(r=0.5,dir=0,a=mn.DL))
+        ...         )
+        ...         # ratio is default = 1 times length of AB
+        ...         self.draw_segment((pC, pE), animation=mn.Create, **emph)
+        ...         self.draw_labeled_point(
+        ...             (pE, r"\overline{CE} = \overline{AB}", LP(r=0.5,dir=0,a=mn.DL))
+        ...         )
+        ...         # length is -3
+        ...         self.draw_segment((pC, pF), animation=mn.Create, **emph)
+        ...         self.draw_labeled_point(
+        ...             (pF, r"\overline{CF} =3", LP(r=0.5,dir=0,a=mn.DL))
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineROrthogonalAt")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1042,29 +1071,27 @@ class Line:
         ![LineLlFrom](../zzz-media/images/LineLlFrom.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
         >>> pA = Point(1, 1); pB = Point(2, 2)
         >>> lAB = Line(pA, pB)
         >>> pC = lAB.north_pa; pD = lAB.south_pa
         >>> lCD = Line(pC, pD)
         >>> lBE = lCD.parallel_from(pB)
         >>> _, pE = lBE.get()
-        >>> lCD.is_parallel(lBE)
-        True
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 4], [-1, 2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pC, pD)
-        ...     bp.draw_line(pB, pE)
-        ...     bp.draw_segment(pB, pA)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"),
-        ...         direction_deg=-90
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineLlFrom")
-        >>> img.exists()
+        >>> assert lCD.is_parallel(lBE)
+        >>> axis = Blueprint.make_axis([0, 4], [-1, 2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pC, pD))
+        ...         self.draw_line((pB, pE))
+        ...         self.draw_segment((pB, pA))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineLlFrom")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1088,23 +1115,24 @@ class Line:
         ![LineOrthoFrom](../zzz-media/images/LineOrthoFrom.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
         >>> pA = Point(1, 1); pB = Point(3, 2)
         >>> lAB = Line(pA, pB)
         >>> pC = Point(1, 3)
         >>> lCD = lAB.ortho_from(pC)
         >>> pD = lCD.pb
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 3],[1, 5])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineOrthoFrom")
-        >>> img.exists()
+        >>> assert lAB.is_orthogonal(lCD)
+        >>> axis = Blueprint.make_axis([0, 3], [1, 5])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB)); self.draw_line((pC, pD))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineOrthoFrom")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1129,22 +1157,22 @@ class Line:
         ![LineMediator](../zzz-media/images/LineMediator.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
         >>> pA = Point(0,0); pB = Point(5, 0)
         >>> lAB = Line(pA, pB)
         >>> pM = lAB.mid
         >>> mediator = lAB.mediator()
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,5],[-3,3])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_segment(*mediator.get())
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pM, "M")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineMediator")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0, 5], [-3, 3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB)); self.draw_segment( mediator.get() )
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pM, "M")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineMediator")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1165,22 +1193,22 @@ class Line:
         ![LineCollinearAtDistance](../zzz-media/images/LineCollinearAtDistance.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
         >>> pA = Point(0,0); pB = Point(5, 2)
         >>> lAB = Line(pA, pB)
         >>> ln = lAB.collinear_at_distance(-1)
         >>> pC, pD = ln.get()
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,5],[0,2])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB); bp.draw_line(pC, pD)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), direction_deg=-90
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineCollinearAtDistance")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0,5],[0,2])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB)); self.draw_line((pC, pD))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineCollinearAtDistance")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1197,6 +1225,7 @@ class Line:
         v = self.r_collinear_at(u)
         return Line(u, v)
 
+# above this line are done
 ################################################## Part 1
 
 
@@ -1329,16 +1358,18 @@ class Line:
         >>> pA = Point(0,0); pB = Point(1,1)
         >>> lAB = Line(pA, pB)
         >>> cAB = lAB.circle(); cBA = lAB.circle(swap=True)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,1],[0,1])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_circle( cAB.pC, cAB.pT )
-        ...     bp.draw_circle( cBA.pC, cBA.pT )
-        ...     bp.draw_line(pA, pB)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineCircle")
-        >>> img.exists()
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0,1],[0,1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_circle( (cAB.pC, cAB.pT) )
+        ...         self.draw_circle( (cBA.pC, cBA.pT) )
+        ...         self.draw_line((pA, pB))
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineCircle")
+        >>> result.exists()
         True
         >>>
         ```
@@ -1362,19 +1393,19 @@ class Line:
         ![LineDiameter](../zzz-media/images/LineDiameter.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
         >>> pA = Point(0,0); pB = Point(1,1)
         >>> lAB = Line(pA, pB)
         >>> circle = lAB.diameter()
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,1],[0,1])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_circle( circle.pC, circle.pT )
-        ...     bp.draw_points( pA, pB, lAB.mid )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineDiameter")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0,1],[0,1])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_circle( (circle.pC, circle.pT) )
+        ...         self.draw_points( [pA, pB, lAB.mid] )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineDiameter")
+        >>> result.is_file()
         True
         >>>
         ```

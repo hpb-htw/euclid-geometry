@@ -7,7 +7,397 @@ from manim_euclid import Blueprint, BlueprintImg, LabelPosition as LP, render_ma
 
 import manim as mn
 
-def test_r_orthogonal():
+def test_constructor():
+    from euclid_geometry import Point, Line
+    from manim_euclid import (Blueprint, BlueprintImg, render_manim_scene, LabelPosition as LP)
+    pa = Point(1, 1); pb = Point(4, 3)
+    lAB = Line(pa, pb)
+    pM = lAB.mid                # Midpoint
+    pw = lAB.west               # west point
+    pe = lAB.east               # east point
+    pn = lAB.north_pa           # north of pa
+    ps = lAB.south_pb           # south of pb
+    slope = lAB.slope           # slope
+    length = lAB.length          # length of segment [ab]
+    axis = Blueprint.make_axis([-3, 8],[-3,7])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pa, pb))
+            self.draw_labeled_points(
+                [(pa,"a", LP(dir=0)), (pb, "b", LP(dir=0)), (pM, r"\text{mid}", LP(dir=0)),
+                (pe, r"\text{east}", LP(dir=0)), (pw, r"\text{west}", LP(dir=0))
+                ]
+            )
+            self.draw_labeled_points(
+                [(pn, r"\text{north\_pa}"), (ps, r"\text{south\_pb}")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineConstructor")
+    assert result.exists()
+
+
+def test_side_line():
+    from euclid_geometry import Point, Line
+    from manim_euclid import (Blueprint, BlueprintImg, render_manim_scene, LabelPosition as LP)
+    pA = Point(2,1); pB = Point(4, 3)
+    lAB = Line(pA, pB)
+    pointOn = Point(3, 2); point_left = Point(2,4); point_right = Point(4,1.5)
+    lAB.side_line(pointOn)
+    lAB.side_line(point_left)
+    lAB.side_line(point_right)
+    axis = Blueprint.make_axis([0, 5], [0, 5])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pointOn, r"0\; \text{on}"),
+                (point_left, r"1\; \text{left}")]
+            )
+            self.draw_labeled_points(
+                [(point_right, r"-1\; \text{right}", LP(r=1))]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineSideLine")
+    assert result.exists()
+
+def test_position():
+    from euclid_geometry import Point, Line
+    from euclid_geometry import PointPosition
+    pA = Point(-1, -1); pB = Point(2, 2)
+    lAB = Line(pA, pB)
+    pO = Point(1.5, 1.5)
+    assert lAB.position(pO) == PointPosition.ON
+    pG = Point(0, 1)
+    assert lAB.position(pG) == PointPosition.OUT
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-1, 2], [-1, 2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB))
+            self.draw_labeled_points(
+                [(pO, "O"), (pG, "G")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "RelationPointLinePosition")
+    assert result.exists()
+
+def test_segment_position():
+    from euclid_geometry import Point, Line
+    from euclid_geometry import PointPosition
+    pA = Point(-1, 0); pB = Point(2, 2)
+    lAB = Line(pA, pB)
+    pC = Point(0.5, 1)
+    assert lAB.segment_position(pC) == PointPosition.ON
+    pD = pA.shift_collinear_to(pB, -0.75)
+    assert lAB.segment_position(pD) == PointPosition.OUT
+    pE = pA.shift_orthogonal_to(pB, 1)
+    assert lAB.segment_position(pE) == PointPosition.OUT
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene, STYLE
+    import manim as mn
+    axis = Blueprint.make_axis([-1, 2], [-1, 2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line(lAB.get(), k=0.5)
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pE, "E")]
+            )
+            dD = self.draw_point(pD)
+            labelD = mn.MathTex(r"D \in (AB)", **STYLE.label.to_dict())
+            labelD.align_to(dD, mn.RIGHT*1.5 + mn.DOWN)
+            labelD2 = mn.MathTex(r"D \not\in [AB]", **STYLE.label.to_dict())
+            labelD2.move_to(dD.get_center() + mn.LEFT + mn.DOWN*.5 )
+            self.add(labelD)
+            self.add(labelD2)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "RelationPointSegmentPosition")
+    assert result.exists()
+
+
+def test_where_on_line():
+    from euclid_geometry import Point, Line, PointLineRelation
+    pA = Point(5, 6); pB = Point(11,3)
+    lAB = Line(pA, pB)
+    pC = Point(9, 4); pD = Point(3, 7); pE = Point(13, 2); pF = Point(4,3)
+    assert lAB.where_on_line(pC) == PointLineRelation.BETWEEN
+    assert lAB.where_on_line(pD) == PointLineRelation.BEFORE
+    assert lAB.where_on_line(pE) == PointLineRelation.AFTER
+    assert lAB.where_on_line(pF) is None
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([2, 13], [1,8])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineWhereOnLine")
+    assert result.exists()
+
+def test_is_parallel():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    pA = Point(0, 0); pB = Point(4, 2)
+    lAB = Line(pA, pB)
+    pC = Point(1, 2); pD = Point(5, 4)
+    lCD = Line(pC, pD)
+    assert lAB.is_parallel(lCD)
+    axis = Blueprint.make_axis([0, 5], [0, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB)); self.draw_line((pC, pD))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineIsParallel")
+    assert result.exists()
+
+def test_is_orthogonal():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    import math
+    pA = Point(0, 0); pB = Point(0, 4)
+    lAB = Line(pA, pB)
+    pC = Point(5, 4)
+    lBC = Line(pB, pC)
+    assert lAB.is_orthogonal(lBC)
+    pCenter = Point(2.5, 0); angle = -math.pi / 6
+    lABp = pCenter.rotate(angle, lAB)
+    lBCp = pCenter.rotate(angle, lBC)
+    assert lABp.is_orthogonal(lBCp)
+    axis = Blueprint.make_axis([0, 5], [0, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB)); self.draw_line((pC, pB)); self.draw_line((pA, pC))
+            self.draw_labeled_points(
+                [(pA, "A"), (pC, "C")]
+            )
+            self.draw_labeled_points(
+                [(pB, "B"), (pCenter, r"\text{r.Center}")]
+            )
+            self.draw_line(lABp.get())
+            self.draw_line(lBCp.get())
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineIsOrthogonal")
+    assert result.exists()
+
+def test_relation():
+    from euclid_geometry import Point, Line
+    from euclid_geometry import LineRelation
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    pA = Point(0, 0); pB = Point(3, 2)
+    lAB = Line(pA, pB)
+    pC = Point(0, 1); pD = Point(2, 2)
+    lCD = Line(pC, pD)
+    assert lAB.relation(lCD) == LineRelation.INTERSECT
+    pE = Point(0,-1); pF = Point(3,1)
+    lEF = Line(pE, pF)
+    assert lAB.relation(lEF) == LineRelation.PARALLEL
+    pG = Point(1, 2/3); pH = Point(2, 1 + 1/3)
+    lGH = Line(pG, pH)
+    assert lAB.relation(lGH) == LineRelation.IDENTICAL
+    axis = Blueprint.make_axis([0, 3], [0, 2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line(lAB.get())
+            self.draw_line(lCD.get())
+            self.draw_line(lEF.get())
+            self.draw_line(lGH.get(), **{"stroke_color":"#FF0000"})
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), 
+                (pD, "D"), (pE, "E"), (pF, "F"), 
+                (pG, "G"), (pH, "H")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "RelationLineLinePosition")
+    assert result.exists()
+
+def test_report():
+    from euclid_geometry import Line, Point
+    pA = Point(0, 0); pB = Point(4, 3)
+    lAB =  Line(pA, pB)
+    pM = Point(0, 2)
+    pN = lAB.report(2.5, pM)
+    pO = lAB.report(2.5)
+    pP = lAB.report(-lAB.length/3, pM)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-1, 4],[0, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB)); self.draw_line((pP, pN))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pM, "M"), (pN, "N"), (pP, "P"), (pO, "O")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineReport")
+    assert result.exists()
+
+def test_barycenter():
+    from euclid_geometry import Point, Line
+    pA = Point(0, -1); pB = Point(4, 2)
+    lAB = Line(pA, pB)
+    pG = lAB.barycenter(1, 2)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 4], [-1, 2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB))
+            self.draw_labeled_points( [(pA, "A"), (pB, "B"), (pG, "G")] )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineBarycenter")
+    assert result.exists()
+
+def test_point():
+    from euclid_geometry import Point, Line
+    pA = Point(-1, -1); pB = Point(1, 1)
+    lAB = Line(pA, pB)
+    pI = lAB.point(0.75); pJ = lAB.point(1.25)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-1,2], [-1, 2])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB), k=0.4)
+            self.draw_labeled_points( [(pA, "A"), (pB, "B"), (pI, "I"), (pJ, "J")] )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LinePoint")
+    assert result.exists()
+
+def test_harmonic_int():
+    from euclid_geometry import Point, Line
+    pA = Point(0,0); pB = Point(6,0)
+    lAB = Line(pA, pB)
+    pD = Point(8, 0)
+    pC = lAB.harmonic_int(pD)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 8], [0,1])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA,pB), k=(0.2,0.6))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineHarmonicInt")
+    assert result.exists()
+
+def test_harmonic_ext():
+    from euclid_geometry import Point, Line
+    pA = Point(0,0); pB = Point(6,0)
+    lAB = Line(pA, pB)
+    pD = Point(5, 0)
+    pC = lAB.harmonic_ext(pD)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 8], [0,1])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA,pB), k=(0.2,0.6))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineHarmonicExt")
+    assert result.exists()
+
+def test_harmonic_both():
+    from euclid_geometry import Point, Line
+    pA = Point(0,0); pB = Point(6,0)
+    lAB = Line(pA, pB)
+    pC, pD = lAB.harmonic_both(5)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 8], [0,1])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA,pB), k=(0.2,0.6))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineHarmonicBoth")
+    assert result.exists()
+
+def test_gold_ratio():
+    from euclid_geometry import Point, Line
+    pA = Point(0,0); pB = Point(6,0)
+    lAB = Line(pA, pB)
+    pC = lAB.gold_ratio()
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 6], [0,1])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA,pB))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineGoldRatio")
+    assert result.exists()
+
+def test_normalize():
+    from euclid_geometry import Point, Line, TAU
+    pA = Point(1, 1)
+    pB = Point(5, 4)
+    lAB = Line(pA, pB)
+    pC = lAB.normalize(); pD = lAB.normalize_inv()
+    parts = 16; roundsAboutA = []; roundsAboutB = []
+    for i in range(parts):
+        angle = (i+1) * TAU/parts
+        roundsAboutA.append( pA.rotate(angle, pC) )
+        roundsAboutB.append( pB.rotate(angle, pD) )
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0, 5], [0, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB))
+            self.draw_points(roundsAboutA); self.draw_points(roundsAboutB)
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineNormalize")
+    assert result.exists()
+
+def test_r_collinear_at():
+    from euclid_geometry import Point, Line
+    pA = Point(0,0); pB = Point(4, 0); pC = Point(1, 3)
+    lAB = Line(pA, pB)
+    pD = lAB.r_collinear_at(pC, 0.5)
+    pE = lAB.r_collinear_at(pC)
+    pF = lAB.l_collinear_at(pC, -3)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2, 4], [0, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_line((pA, pB))
+            self.draw_line((pE, pF))
+            self.draw_labeled_points(
+                [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D"), (pE, "E"), (pF, "F")]
+            )
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineRCollinear")
+    assert result.exists()
+
+
+
+
+def test_r_orthogonal_at():
     pA = Point(0, 0); pB = Point(2, 0); pC = Point(1, 1)
     lAB = Line(pA, pB)
     pD = lAB.r_orthogonal_at(pC, 0.5)
@@ -39,11 +429,12 @@ def test_r_orthogonal():
             self.draw_labeled_point(
                 (pF, r"\overline{CF} =3", LP(r=0.5,dir=0,a=mn.DL))
             )
-
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineROrthogonalAt")
     assert result.is_file()
 
+
+### from here only use `Make doc` in KI
 def test_ll_from():
     pA = Point(1, 1); pB = Point(2, 2)
     lAB = Line(pA, pB)
@@ -51,7 +442,7 @@ def test_ll_from():
     lCD = Line(pC, pD)
     lBE = lCD.parallel_from(pB)
     _, pE = lBE.get()
-    lCD.is_parallel(lBE)
+    assert lCD.is_parallel(lBE)
     axis = Blueprint.make_axis([0, 4], [-1, 2])
     class Draw(BlueprintImg):
         def construct(self):
@@ -72,6 +463,7 @@ def test_ortho_from():
     pC = Point(1, 3)
     lCD = lAB.ortho_from(pC)
     pD = lCD.pb
+    assert lAB.is_orthogonal(lCD)
     axis = Blueprint.make_axis([0, 3], [1, 5])
 
     class Draw(BlueprintImg):
@@ -121,6 +513,10 @@ def test_collinear_at_distance():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineCollinearAtDistance")
     assert result.is_file()
+
+# Above this line a done
+################################################## Part 1
+
 
 def test_intersect():
     pI = Point(8,6); pA = Point(6,7); pB = Point(2, 9)
