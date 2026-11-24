@@ -5,6 +5,25 @@ from .point import Point
 from .aux import TAU, EPSILON
 
 
+# -----------------------------
+# ------------- angle ---------
+def get_angle(a:Point, b:Point, c:Point) -> float:
+    r"""
+    calculates the oriented angle bac at Point a in (-pi, pi]
+    """
+    if (b - a).modulus < EPSILON or (c- a).modulus < EPSILON:
+        raise ValueError("the angle is undefined (two points are identical)")
+    # vectors AB = b - a, AC = c - a
+	# (AC / AB).argument = angle that turns AB onto AC
+    return ((c - a)/(b - a)).argument
+
+def inner_angle(a:Point, b:Point, c:Point) -> float:
+    r"""
+        Inner angle
+    """
+    return abs(get_angle(a, b, c))
+
+
 def angle_normalize(a:float)-> float:
     """
     return an angle in [0,2pi)
@@ -24,6 +43,17 @@ def angle_normalize(a:float)-> float:
     ```
     """
     return a % TAU
+
+def get_angle_normalize(a:Point, b:Point, c:Point) -> float:
+    r"""
+    normalized the angle bac at point a in [0, 2*pi)
+    """
+    return angle_normalize(get_angle(a, b, c))
+
+
+
+# -----------------------------
+# ---------ENDE angle ---------
 
 def oriented_area2_(x1:float, y1:float,
                     x2:float, y2:float,

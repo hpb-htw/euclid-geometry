@@ -5,17 +5,24 @@ from random import random
 from .aux import EPSILON, INV_PHI, TAU, signum
 from .point import Point, PointPosition, PointSequence
 
+from . import circle_fn as circle
+
 from .shape import (
     LineShape, LineRelation, PointLineRelation,
     CircleShape, 
     TriangleShape, 
     SquareShape
 )
+from .intersection import(
+    intersection_cc
+)
 
 from .line_fn import (distance_l_p)
 
 from .vector import Vector
-from .mathtools import angle_normalize, barycenter, is_linear_
+from .mathtools import (angle_normalize, get_angle_normalize, 
+    barycenter, 
+    is_linear_)
 
 
 class Line:
@@ -138,23 +145,23 @@ class Line:
         return self._slope
 
     @property
-    def pa(self) -> Point:
+    def pA(self) -> Point:
         return self._pa
 
     @property
-    def pb(self) -> Point:
+    def pB(self) -> Point:
         return self._pb
 
     def __getitem__(self, index: int) -> Point:
-        if index == 0: return self.pa
-        if index == 1: return self.pb
+        if index == 0: return self.pA
+        if index == 1: return self.pB
         raise IndexError("Index must be 0 or 1")
 
     def __len__(self) -> int:
         return 2
 
     def get(self) -> tuple[Point, Point]:
-        return self.pa, self.pb
+        return self.pA, self.pB
 
     def distance(self, pt:Point) -> float:
         r"""
@@ -179,7 +186,7 @@ class Line:
         -------
 
         """
-        return distance_l_p((self.pa, self.pb), pt)
+        return distance_l_p((self.pA, self.pB), pt)
     pass
 
     def side_line(self, pt:Point)-> int:
@@ -239,7 +246,7 @@ class Line:
         -1 : int
             Point on left side of vector (pa,pb)
         """
-        det = (self.pa - self.pb) ^ (self.pa - pt)
+        det = (self.pA - self.pB) ^ (self.pA - pt)
         if abs(det) < EPSILON: return 0
         return 1 if (det > 0) else -1
 
@@ -275,7 +282,7 @@ class Line:
         ```
 
         """
-        a = self.pa; b = self.pb
+        a = self.pA; b = self.pB
         det = (b - a) ^ (pt - a)
         return PointPosition.ON if abs(det) < eps else PointPosition.OUT
 
@@ -336,7 +343,7 @@ class Line:
         """
         if self.position(pt) == PointPosition.OUT:
             return PointPosition.OUT
-        a = self.pa; b = self.pb
+        a = self.pA; b = self.pB
         is_on_segment = (pt - a).modulus + (pt - b).modulus - (b - a).modulus < eps
         return PointPosition.ON if is_on_segment else PointPosition.OUT
 
@@ -560,9 +567,9 @@ class Line:
         LineRelation.PARALLEL
         LineRelation.INTERSECT
         """
-        det = (self.pb - self.pa) ^ (l2.pb - l2.pa) # parallel of identical
+        det = (self.pB - self.pA) ^ (l2.pB - l2.pA) # parallel of identical
         if abs(det) < EPSILON:
-            line_on = (self.pb - self.pa) ^ (l2.pa - self.pa) # check if l2.pa is on self.
+            line_on = (self.pB - self.pA) ^ (l2.pA - self.pA) # check if l2.pa is on self.
             if abs(line_on) < epsilon:
                 return LineRelation.IDENTICAL
             else:
@@ -618,9 +625,9 @@ class Line:
         if abs(self.length) < EPSILON:
             raise LineError(Line.report, "the line is degenerate (its two points are identical)")
         t = r / self.length
-        result = barycenter( (self.pa, 1 - t), (self.pb, t) )
+        result = barycenter( (self.pA, 1 - t), (self.pB, t) )
         if pt :
-            return Point(result + pt - self.pa)
+            return Point(result + pt - self.pA)
         return Point(result)
 
     def barycenter(self, ka:float, kb:float)-> Point:
@@ -661,7 +668,7 @@ class Line:
         -------
 
         """
-        return Point( barycenter((self.pa, ka), (self.pb, kb)) )
+        return Point( barycenter((self.pA, ka), (self.pB, kb)) )
 
     def point(self, r:float)-> Point:
         r"""
@@ -705,7 +712,7 @@ class Line:
         -------
 
         """
-        return Point( barycenter((self.pa, 1 - r),(self.pb, r)) )
+        return Point( barycenter((self.pA, 1 - r),(self.pB, r)) )
 
     def harmonic_int(self, pt:Point)-> Point:
         r"""
@@ -883,7 +890,7 @@ class Line:
         -------
 
         """
-        return self.pa + (self.pb - self.pa) * INV_PHI
+        return self.pA + (self.pB - self.pA) * INV_PHI
 
     def normalize(self)-> Point:
         r"""
@@ -921,11 +928,11 @@ class Line:
         >>>
         ```
         """
-        return self.pa + (self.pb - self.pa) / self.length
+        return self.pA + (self.pB - self.pA) / self.length
 
     def normalize_inv(self)-> Point:
         """S. `normalize_inv`"""
-        return self.pb + (self.pa - self.pb) / self.length
+        return self.pB + (self.pA - self.pB) / self.length
 
     def r_collinear_at(self, pt:Point, ratio:float=1)-> Point:
         r"""
@@ -966,7 +973,7 @@ class Line:
         -------
 
         """
-        return pt + ratio*(self.pb - self.pa)
+        return pt + ratio*(self.pB - self.pA)
 
     def l_collinear_at(self, pt:Point, length:float)-> Point:
         r""" S `r_collinear_at`
@@ -1035,7 +1042,7 @@ class Line:
         -------
 
         """
-        return orthogonal_at_(self.pa, self.pb, pt, ratio)
+        return orthogonal_at_(self.pA, self.pB, pt, ratio)
 
 
     def l_orthogonal_at(self, pt:Point, length:float)-> Point:
@@ -1052,7 +1059,7 @@ class Line:
 
         """
         ratio = length / self.length
-        return orthogonal_at_(self.pa, self.pb, pt, ratio)
+        return orthogonal_at_(self.pA, self.pB, pt, ratio)
 
     def random(self)-> Point:
         r"""
@@ -1104,7 +1111,7 @@ class Line:
         -------
 
         """
-        return Line(pt, pt + self.pb - self.pa)
+        return Line(pt, pt + self.pB - self.pA)
 
     parallel_from = ll_from
     """alias of ll_from"""
@@ -1145,7 +1152,7 @@ class Line:
         -------
 
         """
-        v = (self.pb - self.pa) * Point(0, 1)
+        v = (self.pB - self.pA) * Point(0, 1)
         return Line(pt - v, pt + v)
 
     orthogonal_from = ortho_from
@@ -1182,7 +1189,7 @@ class Line:
 
         """
         m = self.mid
-        v = self.pb - m
+        v = self.pB - m
         pa = m + Point(-v.im,  v.re)
         pb = m + Point( v.im, -v.re)
         return Line( pa, pb )
@@ -1221,13 +1228,9 @@ class Line:
         -------
 
         """
-        u = self.l_orthogonal_at(self.pa, d)
+        u = self.l_orthogonal_at(self.pA, d)
         v = self.r_collinear_at(u)
         return Line(u, v)
-
-# above this line are done
-################################################## Part 1
-
 
     def intersect(self, other:"Line")-> Point|None:
         r"""
@@ -1235,31 +1238,30 @@ class Line:
         ![LineIntersect](../zzz-media/images/LineIntersect.png)
 
         ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> from manim_euclid import BlueprintImage, render_manim_image
         >>> pI = Point(8,6); pA = Point(6,7); pB = Point(2, 9)
         >>> pC = Point(10, 9); pD = Point(4, 0)
         >>> lAB = Line(pA, pB); lCD = Line(pC, pD)
         >>> calIntersection = lAB.intersect(lCD)
-        >>> pI.identity(calIntersection)
-        True
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 10],[0, 10], length_scale=0.75)
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB, ka=0.65); bp.draw_line(pC, pD,k=0.1)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), direction_deg=45
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (pC, "C"), (pD, "D"), direction_deg=0
-        ...     )
-        ...     bp.draw_labeled_points(
-        ...         (pI, "I"), direction_deg=-90
-        ...     )
-        ...     bp.draw_point(calIntersection)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineIntersect")
-        >>> img.exists()
+        >>> assert pI.identity(calIntersection)
+        >>> axis = Blueprint.make_axis([0, 10],[0, 10], length_scale=0.75)
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB), k=0.65); self.draw_line((pC, pD),k=0.1)
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B")]
+        ...         )
+        ...         self.draw_labeled_points(
+        ...             [(pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.draw_labeled_points(
+        ...             [(pI, "I")]
+        ...         )
+        ...         self.draw_point(calIntersection)
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineIntersect")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1304,20 +1306,24 @@ class Line:
         >>> pI = lAB.intersect(lCD)
         >>> pE = b1.report(3, pI); pF = b1.report(-3, pI)
         >>> pG = b2.report(3, pI); pH = b2.report(-3, pI)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
         >>> import manim as mn
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 6],[0,3])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_line(pA, pB, kb=1.1); bp.draw_line(pC, pD, kb=1.1)
-        ...     bp.draw_line(pE, pF, k=0.1, stroke_color=mn.RED)
-        ...     bp.draw_line(pG, pH, k=0, stroke_color=mn.RED_B)
-        ...     bp.draw_labeled_points(
-        ...         (pI, "I"), (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineEquidistantWith.png")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0, 6],[0,3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_line((pA, pB), k=(0,1.1) ); self.draw_line((pC, pD), k=(0,1.1) )
+        ...         self.draw_line((pE, pF), k=0.1, stroke_color=mn.RED)
+        ...         self.draw_line((pG, pH), k=0, stroke_color=mn.RED_B)
+        ...         self.draw_labeled_points(
+        ...             [(pI, "I"), (pA, "A"), 
+        ...             (pB, "B"), (pC, "C"), 
+        ...             (pD, "D")]  # ty: ignore[invalid-argument-type]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineEquidistantWith")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1342,7 +1348,7 @@ class Line:
         -------
 
         """
-        return Line(self.pb, self.pa)
+        return Line(self.pB, self.pA)
 
     # -------------------------
     # Method return a circle -> return a pair of center and through points of a circle
@@ -1383,8 +1389,8 @@ class Line:
 
         """
         if swap:
-            return CircleShape(self.pb, self.pa)
-        return CircleShape(self.pa, self.pb)
+            return CircleShape(self.pB, self.pA)
+        return CircleShape(self.pA, self.pB)
 
     def diameter(self, swap=False)-> CircleShape:
         r"""
@@ -1416,8 +1422,8 @@ class Line:
         """
         center = self.mid
         if not swap:
-            return CircleShape(center, self.pb)
-        return CircleShape(center, self.pa)
+            return CircleShape(center, self.pB)
+        return CircleShape(center, self.pA)
 
 
     # Methods return triangle -> return a tuple of three vertices of triangle
@@ -1432,18 +1438,19 @@ class Line:
         >>> lAB = Line(pA, pB)
         >>> pC = lAB.equilateral().pC
         >>> pD = lAB.equilateral(swap=True).pC
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0, 3],[-1, 4])
-        ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_polygon(pA, pD, pB, pC)
-        ...     bp.draw_segment(pA, pB)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineEquilateral")
-        >>> img.exists()
+        >>> axis = Blueprint.make_axis([0, 3],[-1, 4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon( [pA, pD, pB, pC] )
+        ...         self.draw_segment((pA, pB))
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
+        ...         )
+        ...         self.wait()
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineEquilateral")
+        >>> result.is_file()
         True
         >>>
         ```
@@ -1457,25 +1464,88 @@ class Line:
 
         """
         direction = -math.pi/3 if swap else math.pi/3
-        pt = self.pa.rotate(direction, self.pb)
-        return TriangleShape(self.pa, self.pb, pt)
+        pt = self.pA.rotate(direction, self.pB)
+        return TriangleShape(self.pA, self.pB, pt)
 
-    def isosceles(self, d:float, swap:bool=False)-> TriangleShape:
+
+# above this line are done
+##################################################
+
+    def isosceles(self, a:float, swap:bool=False)-> TriangleShape:
         r"""
-        
+        ![LineIsosceles](../zzz-media/images/LineIsosceles.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(1,2); pB = Point(3,1)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.isosceles(4)
+        >>> axis = Blueprint.make_axis([1,3],[1,4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon([pA, pB, tABC.pC])
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineIsosceles")
+        >>> result.is_file()
+        TRUE
+        >>>
+        ```
+
         Parameters
         ----------
-        d
+        a
 
         Returns
         -------
 
         """
-        return
+        c1 = circle.radius(self.pA, a)
+        c2 = circle.radius(self.pB, a)
+        pta, ptb = intersection_cc(c1, c2)
+        _angle_1 = get_angle_normalize(self.pA, self.pB, pta)
+        _angle_2 = get_angle_normalize(self.pA, self.pB, ptb)
+        if _angle_1 < _angle_2:
+            pt1 = pta; pt2 = ptb
+        else:
+            pt1 = ptb; pt2 = pta
+        if swap:
+            return TriangleShape(self.pA, self.pB, pt2)
+        else:
+            return TriangleShape(self.pA, self.pB, pt1)
+
+
+
+
 
     def school(self, swap:bool=False)-> TriangleShape:
-        """
-        
+        r"""
+
+        ![LineSchool](../zzz-media/images/LineSchool.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> pA = Point(0,0); pB = Point(4,0)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.school()
+        >>> axis = Blueprint.make_axis([0,4],[0,3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon( [pA, pB, tABC.pC] )
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineSchool")
+        >>> result.is_file()
+        TRUE
+        >>>
+        ```
         Parameters
         ----------
         swap
@@ -1487,8 +1557,31 @@ class Line:
         return
 
     def half(self, swap:bool=False)-> TriangleShape:
-        """
-        
+        r"""
+        ![LineHalf](../zzz-media/images/LineHalf.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> pA = Point(0,0); pB = Point(4,0)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.half()
+        >>> axis = Blueprint.make_axis([0,4],[0,3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon([pA, pB, tABC.pC])
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineHalf")
+        >>> result.is_file()
+        TRUE
+        >>>
+        ```
+
+
         Parameters
         ----------
         swap
@@ -1499,9 +1592,31 @@ class Line:
         """
         return
 
-    def  two_angles(self, angle_a:float, angle_b:float)-> TriangleShape:
+    def two_angles(self, angle_a:float, angle_b:float)-> TriangleShape:
         r"""
-        
+        ![LineTwoAngles](../zzz-media/images/LineTwoAngles.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> pA = Point(0,0); pB = Point(4,0)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.two_angles(math.pi/6, 2*math.pi/5)
+        >>> axis = Blueprint.make_axis([0,4],[0,3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon([pA, pB, tABC.pC])
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineTwoAngles")
+        >>> result.is_file()
+        TRUE
+        >>>
+        ```
+
         Parameters
         ----------
         angle_a
@@ -1513,9 +1628,31 @@ class Line:
         """
         return
 
-    def  s_x_s(self, d1:float, d2:float)-> TriangleShape:
+    def s_x_s(self, d1:float, d2:float)-> TriangleShape:
         r"""
-        
+        ![LineSXS](../zzz-media/images/LineSXS.png)
+
+        ```pycon
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> pA = Point(0,0); pB = Point(5,0)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.s_x_s(3, 4)
+        >>> axis = Blueprint.make_axis([0,5],[0,4])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon([pA, pB, tABC.pC])
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineSXS")
+        >>> result.is_file()
+        TRUE
+        >>>
+        ```
+
         Parameters
         ----------
         d1
@@ -1540,6 +1677,29 @@ class Line:
         If the optional argument ⟨”swap”⟩ is provided, the side and angle are instead applied from the second point pb,
         effectively mirroring the triangle across the base.
 
+        ![LineSAX](../zzz-media/images/LineSAX.png)
+
+        ```pycon
+        >>> import math
+        >>> from euclid_geometry import Point, Line
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> pA = Point(0,0); pB = Point(5,0)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.s_a_x(3, math.pi/3)
+        >>> axis = Blueprint.make_axis([0,5],[0,3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon([pA, pB, tABC.pC])
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineSAX")
+        >>> result.exists()
+        TRUE
+        >>>
+        ```
        
         Parameters
         ----------
@@ -1552,13 +1712,38 @@ class Line:
         """
         return
 
-########################## part 2
-
 
     def  x_a_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""        
+        ![LineXAS](../zzz-media/images/LineXAS.png)
+
+        ```pycon
+        >>> import math
+        >>> from euclid_geometry import Point, Line
+        >>> pA = Point(0,0); pB = Point(5,0)
+        >>> lAB = Line(pA, pB)
+        >>> tABC = lAB.x_a_s(3, math.pi/3)
+        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
+        >>> axis = Blueprint.make_axis([0,5],[0,3])
+        >>> class Draw(BlueprintImg):
+        ...     def construct(self):
+        ...         self.setup_axis(axis)
+        ...         self.draw_polygon([pA, pB, tABC.pC])
+        ...         self.draw_labeled_points(
+        ...             [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
+        ...         )
+        ...
+        >>> result = render_manim_image(lambda: Draw(), "LineXAS")
+        >>> result.exists()
+        TRUE
+        >>>
+        ```
         """
         return
+
+
+# tests from here are only template
+
 
     def s_X_a(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""

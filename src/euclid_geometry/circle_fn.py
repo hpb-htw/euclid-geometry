@@ -20,3 +20,7 @@ class LineCircleRelation(Enum):
 
 def _antipode(c:complex, pt:complex) -> complex:
     return 2*c - pt
+
+
+def radius(c:Point, radius:float) -> CircleShape:
+    return CircleShape(c, c + Point(radius, 0))

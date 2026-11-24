@@ -462,7 +462,7 @@ def test_ortho_from():
     lAB = Line(pA, pB)
     pC = Point(1, 3)
     lCD = lAB.ortho_from(pC)
-    pD = lCD.pb
+    pD = lCD.pB
     assert lAB.is_orthogonal(lCD)
     axis = Blueprint.make_axis([0, 3], [1, 5])
 
@@ -514,10 +514,6 @@ def test_collinear_at_distance():
     result = render_manim_scene(lambda: Draw(), "LineCollinearAtDistance")
     assert result.is_file()
 
-# Above this line a done
-################################################## Part 1
-
-
 def test_intersect():
     pI = Point(8,6); pA = Point(6,7); pB = Point(2, 9)
     pC = Point(10, 9); pD = Point(4, 0)
@@ -538,7 +534,8 @@ def test_intersect():
             self.draw_labeled_points(
                 [(pI, "I")]
             )
-            self.draw_point(calIntersection)  # ty: ignore[invalid-argument-type]
+            if calIntersection is not None:
+                self.draw_point(calIntersection)
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIntersect")
     assert result.is_file()
@@ -602,6 +599,7 @@ def test_diameter():
 
 def test_equilateral():
     from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0, 2); pB = Point(3, 1)
     lAB = Line(pA, pB)
     pC = lAB.equilateral().pC
@@ -619,24 +617,38 @@ def test_equilateral():
     result = render_manim_scene(lambda: Draw(), "LineEquilateral")
     assert result.is_file()
 
-@pytest.mark.skip(reason="not now")
+# above this line are done
+##################################################
+
+# work in process!
 def test_isosceles():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(1,2); pB = Point(3,1)
     lAB = Line(pA, pB)
     tABC = lAB.isosceles(4)
-    axis = Blueprint.make_axis([1,3],[1,4])
+    tABD = lAB.isosceles(4, swap=True)
+    pC = tABC.pC; pD = tABD.pC
+    axis = Blueprint.make_axis([0,4],[-4,5], length_scale=0.75)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_polygon([pA, pB, tABC.pC])
-            self.draw_labeled_points(
-                [(pA, "A"), (pB, "B"), (tABC.pC, "C")]
-            )
+            self.draw_polygon([pA, pC, pB, pD])
+            self.draw_line(lAB)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), 
+                (pC, "C"), 
+                (pD, "D")
+            ])
+            self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIsosceles")
     assert result.is_file()
 
+
 @pytest.mark.skip(reason="not now")
 def test_school():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(4,0)
     lAB = Line(pA, pB)
     tABC = lAB.school()
@@ -653,10 +665,11 @@ def test_school():
 
 @pytest.mark.skip(reason="not now")
 def test_half():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(4,0)
     lAB = Line(pA, pB)
     tABC = lAB.half()
-
     axis = Blueprint.make_axis([0,4],[0,3])
     class Draw(BlueprintImg):
         def construct(self):
@@ -670,6 +683,8 @@ def test_half():
 
 @pytest.mark.skip(reason="not now")
 def test_two_angles():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(4,0)
     lAB = Line(pA, pB)
     tABC = lAB.two_angles(math.pi/6, 2*math.pi/5)
@@ -686,6 +701,8 @@ def test_two_angles():
 
 @pytest.mark.skip(reason="not now")
 def test_s_x_s():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(5,0)
     lAB = Line(pA, pB)
     tABC = lAB.s_x_s(3, 4)
@@ -702,10 +719,11 @@ def test_s_x_s():
 
 @pytest.mark.skip(reason="not now")
 def test_s_a_x():
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(5,0)
     lAB = Line(pA, pB)
     tABC = lAB.s_a_x(3, math.pi/3)
-
     axis = Blueprint.make_axis([0,5],[0,3])
     class Draw(BlueprintImg):
         def construct(self):
@@ -717,7 +735,6 @@ def test_s_a_x():
     result = render_manim_scene(lambda: Draw(), "LineSAX")
     assert result.exists()
 
-##### part 2
 
 @pytest.mark.skip(reason="not now")
 def test_x_a_s():
@@ -736,6 +753,9 @@ def test_x_a_s():
             )
     result = render_manim_scene(lambda: Draw(), "LineXAS")
     assert result.exists()
+
+# tests from here are only template
+
 
 @pytest.mark.skip(reason="not now")
 def test_s_X_a():
