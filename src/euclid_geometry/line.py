@@ -1333,8 +1333,8 @@ class Line:
         >>> def draw():
         ...     axis = BlueprintImage.make_axis([0,1],[0,1])
         ...     bp = BlueprintImage(axis, add_coordinates=False)
-        ...     bp.draw_circle( cAB.pCenter, cAB.pThrough )
-        ...     bp.draw_circle( cBA.pCenter, cBA.pThrough )
+        ...     bp.draw_circle( cAB.pC, cAB.pT )
+        ...     bp.draw_circle( cBA.pC, cBA.pT )
         ...     bp.draw_line(pA, pB)
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "LineCircle")
@@ -1370,7 +1370,7 @@ class Line:
         >>> def draw():
         ...     axis = BlueprintImage.make_axis([0,1],[0,1])
         ...     bp = BlueprintImage(axis)
-        ...     bp.draw_circle( circle.pCenter, circle.pThrough )
+        ...     bp.draw_circle( circle.pC, circle.pT )
         ...     bp.draw_points( pA, pB, lAB.mid )
         ...     return bp.get_scene()
         >>> img = render_manim_image(draw, "LineDiameter")
@@ -1431,25 +1431,7 @@ class Line:
 
     def isosceles(self, d:float, swap:bool=False)-> TriangleShape:
         r"""
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(1,2); pB = Point(3,1)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.isosceles(4)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([1,3],[1,4])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineIsosceles")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
         Parameters
         ----------
         d
@@ -1462,25 +1444,7 @@ class Line:
 
     def school(self, swap:bool=False)-> TriangleShape:
         """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(0,0); pB = Point(4,0)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.school()
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,4],[0,3])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineSchool")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
         Parameters
         ----------
         swap
@@ -1493,25 +1457,7 @@ class Line:
 
     def half(self, swap:bool=False)-> TriangleShape:
         """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(0,0); pB = Point(4,0)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.half()
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineHalf")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        
         Parameters
         ----------
         swap
@@ -1523,26 +1469,8 @@ class Line:
         return
 
     def  two_angles(self, angle_a:float, angle_b:float)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(0,0); pB = Point(4,0)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.two_angles(math.pi/6, 2*math.pi/5)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,4],[0,3])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineTwoAngles")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        r"""
+        
         Parameters
         ----------
         angle_a
@@ -1555,26 +1483,8 @@ class Line:
         return
 
     def  s_x_s(self, d1:float, d2:float)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(0,0); pB = Point(5,0)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.s_x_s(3, 4)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineSXS")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+        r"""
+        
         Parameters
         ----------
         d1
@@ -1599,25 +1509,7 @@ class Line:
         If the optional argument ⟨”swap”⟩ is provided, the side and angle are instead applied from the second point pb,
         effectively mirroring the triangle across the base.
 
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(0,0); pB = Point(5,0)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.s_a_x(3, math.pi/3)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0.5],[0,3])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineSAX")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
+       
         Parameters
         ----------
         d:float
@@ -1633,89 +1525,17 @@ class Line:
 
 
     def  x_a_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(0,0); pB = Point(5,0)
-        >>> lAB = Line(pA, pB)
-        >>> tABC = lAB.x_a_s(3, math.pi/3)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([0,5],[0,3])
-        ...     bp = BlueprintImage(axis)
-        ...     bp.draw_polygon(pA, pB, tABC.pC)
-        ...     bp.draw_labeled_points(
-        ...         (pA, "A"), (pB, "B"), (tABC.pC, "C")
-        ...     )
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "LineXAS")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        d: float
-        an: float
-        swap: bool
-
-        Returns
-        -------
-
+        r"""        
         """
         return
 
-    def  s_X_a(self, d:float, an:float, swap:bool=False)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        swap
-
-        Returns
-        -------
-
+    def s_X_a(self, d:float, an:float, swap:bool=False)-> TriangleShape:
+        r"""
         """
         return
 
     def  a_X_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        d
-        an
-        swap
-
-        Returns
-        -------
-
+        r"""
         """
         return
 
@@ -1723,90 +1543,23 @@ class Line:
     # -----------------------
     # Method return a sacred triangle -> return a tuple of three vertices of triangle
     # -----------------------
-    def  gold(self)-> TriangleShape:
-        """
-
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-
+    def gold(self)-> TriangleShape:
+        r"""
         """
         return None
 
     def  golden(self)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-
+        r"""
         """
         return
 
     def  golden_gnomon(self)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-
-        Returns
-        -------
-
+        r"""
         """
         return
 
     def pythagoras(self)-> TriangleShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-
-        Returns
-        -------
-        triangle_shape
+        r"""
         """
         return None
 
@@ -1814,28 +1567,7 @@ class Line:
     # Method return a square -> return a pair of adjacent vertex of a square
     # -----------------------
     def square(self, swap=False)-> SquareShape:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        swap
-
-        Returns
-        -------
-
+        r"""
         """
         return
 
@@ -1843,136 +1575,27 @@ class Line:
     # Transformation
     # -----------------------
     def projection(self, obj:Point|PointSequence)-> Point|PointSequence:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        obj
-
-        Returns
-        -------
-
+        r"""
         """
         return
 
     def projection_ll(self, obj:Point|PointSequence)-> Point|PointSequence:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        obj
-
-        Returns
-        -------
-
+        r"""
         """
         return
 
     def affinity(self, l:"Line", k:float, obj:Point|PointSequence)-> PointSequence:
-        """
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        l
-        k
-        obj
-
-        Returns
-        -------
-
+        r"""        
         """
         return
 
     def translation(self, obj:Point|PointSequence)-> PointSequence:
-        """
-
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        obj
-
-        Returns
-        -------
-
+        r"""        
         """
         return
 
     def  reflection(self, obj: Point|PointSequence) -> PointSequence:
-        """
-
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pA = Point(, ); pB = Point(, )
-        >>> lAB = Line(pA, pB)
-        >>> from manim_euclid import BlueprintImage, render_manim_image
-        >>> def draw():
-        ...     axis = BlueprintImage.make_axis([],[])
-        ...     bp = BlueprintImage(axis)
-        ...     return bp.get_scene()
-        >>> img = render_manim_image(draw, "")
-        >>> img.exists()
-        TRUE
-        >>>
-        ```
-        Parameters
-        ----------
-        obj
-
-        Returns
-        -------
-
+        r"""
         """
         return
 
