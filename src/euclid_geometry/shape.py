@@ -1,12 +1,19 @@
 from typing import NamedTuple
 from enum import Enum
 
-from .point import Point
+from .point import Point, PointSequence
 
 r"""Because Python neither has a package-Scope like java nor supports forward-definition like C/C++,
 this module provides a collection of `NamedTuple` to represent geometric shapes, which can be use
 as type hints in a function/method signature. 
 """
+
+class PointShape(NamedTuple):
+    real: float
+    imag: float
+type PointLike = PointShape|complex|tuple[float,float]
+"""A PointLike is an Object with `real` and `imag`, a complex, or a tuple of two `float`s
+""" 
 
 class LineShape(NamedTuple):
     r"""
@@ -14,12 +21,15 @@ class LineShape(NamedTuple):
     """
     pA: Point
     pB: Point
+type LineLike = LineShape | tuple[Point,Point] | PointSequence
+r"""A LineLike is an object with `pA:Point`, `pB:Point`, or a tuple/Sequence of two `Point`s
+"""
+
 
 class LineRelation(Enum):
     IDENTICAL = "IDENTICAL"
     PARALLEL = "PARALLEL"
     INTERSECT = "INTERSECT"
-
 
 class PointLineRelation(Enum):
     r"""
@@ -38,7 +48,7 @@ class CircleShape(NamedTuple):
     pC: Point
     pT: Point
 
-
+type CircleLike = CircleShape|tuple[Point,Point]| PointSequence
 
 class TriangleShape(NamedTuple):
     r"""
@@ -48,9 +58,14 @@ class TriangleShape(NamedTuple):
     pB: Point
     pC: Point
 
+type TriangleLike = TriangleShape|tuple[Point,Point,Point]| PointSequence
+
+
 class SquareShape(NamedTuple):
     r"""
 
     """
     pA:Point
     pB:Point
+
+type SquareLike = SquareShape|tuple[Point,Point]| PointSequence

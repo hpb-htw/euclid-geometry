@@ -90,7 +90,7 @@ def det3pt_(z1:Point, z2:Point, z3:Point)-> float:
     """
     # det3pt_ (orient2d): determinant of three points
     """
-    return oriented_area2_(z1.re, z1.im, z2.re, z2.im, z3.re, z3.im)
+    return oriented_area2_(z1.real, z1.imag, z2.real, z2.imag, z3.real, z3.imag)
 
 def is_linear_(z1:Point, z2:Point, z3:Point)->bool:
     return abs(det3pt_(z1, z2, z3)) < EPSILON

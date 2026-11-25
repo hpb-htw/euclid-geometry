@@ -1,6 +1,8 @@
+from euclid_geometry.point_fn import rotate90
 import math
 from enum import Enum
 from random import random
+from typing import Protocol
 
 from .aux import EPSILON, INV_PHI, TAU, signum
 from .point import Point, PointPosition, PointSequence
@@ -8,16 +10,18 @@ from .point import Point, PointPosition, PointSequence
 from . import circle_fn as circle
 
 from .shape import (
-    LineShape, LineRelation, PointLineRelation,
+    LineShape, LineLike, LineRelation, PointLineRelation,
     CircleShape, 
     TriangleShape, 
     SquareShape
 )
 from .intersection import(
+    intersection_ll,
+    intersection_lc,
     intersection_cc
 )
 
-from .line_fn import (distance_l_p)
+from .line_fn import (distance_l_p, report)
 
 from .vector import Vector
 from .mathtools import (angle_normalize, get_angle_normalize, 
@@ -1190,8 +1194,8 @@ class Line:
         """
         m = self.mid
         v = self.pB - m
-        pa = m + Point(-v.im,  v.re)
-        pb = m + Point( v.im, -v.re)
+        pa = m + Point(-v.imag,  v.real)
+        pb = m + Point( v.imag, -v.real)
         return Line( pa, pb )
 
     def collinear_at_distance(self, d)-> "Line":
@@ -1274,24 +1278,7 @@ class Line:
         -------
 
         """
-        la = self.length
-        lb = other.length
-        if la < EPSILON or lb < EPSILON:
-            return None
-
-        a, b = self.get()
-        c, d = other.get()
-        x1, y1 = a.re, a.im
-        x2, y2 = b.re, b.im
-        x3, y3 = c.re, c.im
-        x4, y4 = d.re, d.im
-        det = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
-        if abs(det) < EPSILON*la*lb: # almost parallel
-            return None
-
-        nx = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)
-        ny = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)
-        return Point(nx/det, ny/det)
+        return intersection_ll(self, other)
 
     def equidistant_with(self, l:"Line")-> "list[Line]":
         r"""return the (two) locus of the points  equidistant from the line and from the line l
@@ -1467,10 +1454,6 @@ class Line:
         pt = self.pA.rotate(direction, self.pB)
         return TriangleShape(self.pA, self.pB, pt)
 
-
-# above this line are done
-##################################################
-
     def isosceles(self, a:float, swap:bool=False)-> TriangleShape:
         r"""
         ![LineIsosceles](../zzz-media/images/LineIsosceles.png)
@@ -1518,9 +1501,6 @@ class Line:
             return TriangleShape(self.pA, self.pB, pt1)
 
 
-
-
-
     def school(self, swap:bool=False)-> TriangleShape:
         r"""
 
@@ -1554,7 +1534,16 @@ class Line:
         -------
 
         """
-        return
+        an1, an2 = (math.pi/3, -math.pi/6) if swap else (math.pi/6, -math.pi/3)
+        pta:Point = self.pA.rotate(an1, self.pB)
+        ptb:Point = self.pB.rotate(an2, self.pA)
+
+        pt = intersection_ll( (self.pA, pta), (self.pB, ptb) )        
+        if pt is None:
+            raise LineError(Line.school, "the line is degenerate (its two points are (almost) identical)")
+        return TriangleShape(self.pA, self.pB, pt)
+
+
 
     def half(self, swap:bool=False)-> TriangleShape:
         r"""
@@ -1590,9 +1579,14 @@ class Line:
         -------
 
         """
-        return
+        x = self.mid
+        o, ccw = (self.pA, True) if swap else (self.pB, False)
+        pt = rotate90(o, x, ccw=ccw)
+        return TriangleShape(self.pA, self.pB, Point(pt.real, pt.imag))
 
-    def two_angles(self, angle_a:float, angle_b:float)-> TriangleShape:
+
+
+    def two_angles(self, angle_a:float, angle_b:float, swap:bool=False)-> TriangleShape:
         r"""
         ![LineTwoAngles](../zzz-media/images/LineTwoAngles.png)
 
@@ -1626,9 +1620,15 @@ class Line:
         -------
 
         """
-        return
+        (alpha, beta) = (-angle_a, angle_b) if swap else (angle_a, -angle_b)
+        pta = self.pA.rotate(alpha, self.pB)
+        ptb = self.pB.rotate(beta, self.pA)
+        pt = intersection_ll( (self.pA, pta), (self.pB, ptb) )
+        if pt is None:
+            raise LineError(self.two_angles, "Cannot construct a triangle")
+        return TriangleShape(self.pA, self.pB, pt)
 
-    def s_x_s(self, d1:float, d2:float)-> TriangleShape:
+    def s_x_s(self, d1:float, d2:float, swap:bool=False)-> TriangleShape:
         r"""
         ![LineSXS](../zzz-media/images/LineSXS.png)
 
@@ -1662,7 +1662,13 @@ class Line:
         -------
 
         """
-        return
+        pta = self.pA + Point(d1, 0)
+        ptb = self.pB + Point(d2, 0)
+        i, j = intersection_cc( (self.pA, pta), (self.pB, ptb) )
+        an = get_angle_normalize(self.pA, self.pB, i)
+        if an < 0: (i, j) = (j, i)
+        if swap: return TriangleShape(self.pA, self.pB, j)
+        return TriangleShape(self.pA, self.pB, i)
 
     def s_a_x(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""
@@ -1710,8 +1716,10 @@ class Line:
         -------
 
         """
-        return
-
+        x = report(self, d)
+        phi = -an if swap else an
+        pt = self.pA.rotate(phi, x)        
+        return TriangleShape(self.pA, self.pB, pt)
 
     def  x_a_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""        
@@ -1739,21 +1747,57 @@ class Line:
         >>>
         ```
         """
-        return
+        x = report((self.pB, self.pA), d)
+        phi = an if swap else -an
+        pt = self.pB.rotate(phi, x)
+        return TriangleShape(self.pA, self.pB, pt)
 
+    
 
-# tests from here are only template
-
-
-    def s_X_a(self, d:float, an:float, swap:bool=False)-> TriangleShape:
+    
+    def s_x_a(self, d:float, an:float, swap:bool=False) -> TriangleShape:
         r"""
         """
-        return
-
-    def  a_X_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
+        (pA, pB) = self
+        x:Point = pB.rotate(-an, pA)
+        y:Point = report( (pA,pB) , d)
+        intersections = intersection_lc( (pB, x), (pA, y) )
+        if len(intersections) == 0:
+            raise LineError(self.s_x_a, "no solution for these data")
+        if len(intersections)  == 1: # unique solution
+            return TriangleShape(pA, pB, intersections[0])
+        (u, v) = intersections
+        if abs(pB - u) < abs(pB - v):
+            (u, v) = (u, v)
+        if swap :
+            if (v - pB).modulus < EPSILON:
+                raise LineError(self.s_x_a, "the second solution is a degenerate triangle")
+            return TriangleShape(pA, pB, v)
+        return TriangleShape(pA, pB, u)
+        
+##################################################
+# above this line are done
+    def  a_x_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""
-        """
-        return
+        counterpart of [`s_x_a`][~.s_x_a]
+        """ 
+        (pa, pb) = self
+        x = pa.rotate(an,pb)
+        y = report( (pb,pa), d)
+        intersections = intersection_lc( (pa,x), (pb,y) )
+        if len(intersections) == 0:
+            raise LineError(self.a_x_s, "no solution for these data")
+        if len(intersections) == 1:
+            return TriangleShape(pa, pb, intersections[0])
+        (u, v) = intersections
+        if abs(pa - u) < abs(pa - v):
+            (u,v) = (v,u)
+        if swap:
+            if (v - pa).modulus < EPSILON:
+                raise LineError(self.a_x_s, "the second solution is a degenerate triangle")
+            return TriangleShape(pa, pb, v)
+        return TriangleShape(pa, pb, u)
+        
 
 
     # -----------------------

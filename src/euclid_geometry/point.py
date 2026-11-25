@@ -73,15 +73,15 @@ class Point(complex):
         """String representation of the Class Point, always `Points`"""
         return "Point"
 
-    @property
-    def re(self) -> float:
-        """Real part of the point. Anonyme for property `real`"""
-        return self.real
+    #@property
+    #def re(self) -> float:
+    #    """Real part of the point. Anonyme for property `real`"""
+    #    return self.real
 
-    @property
-    def im(self) -> float:
-        """Imaginary part of the Point. Anonyme for property `img`"""
-        return self.imag
+    #@property
+    #def im(self) -> float:
+    #    """Imaginary part of the Point. Anonyme for property `img`"""
+    #    return self.imag
 
     @property
     def argument(self) -> float:
@@ -110,7 +110,7 @@ class Point(complex):
         Matrix
             the matrix
         """
-        return Matrix([[self.re],[self.im]])  # ty: ignore[invalid-argument-type]
+        return Matrix([[self.real],[self.imag]])  # ty: ignore[invalid-argument-type]
 
     @classmethod
     def polar(cls, r: float, an:float)-> "Point":
@@ -394,7 +394,7 @@ class Point(complex):
         d = self.modulus
         if d < EPSILON:
             raise PointError(Point.normalize, f"null vector (point too close to the origin)")
-        return Point(self.re/d, self.im/d)
+        return Point(self.real/d, self.imag/d)
 
     def normalize_from(self, p:"Point")-> "Point":
         """See [`Point.normalize`][euclid_geometry.Point.normalize]
@@ -403,7 +403,7 @@ class Point(complex):
         d = u.modulus
         if d < EPSILON:
             raise PointError(Point.normalize_from, f"the two points are identical")
-        return Point(u.re/d, u.im/d) + p
+        return Point(u.real/d, u.imag/d) + p
 
     def orthogonal(self, d:float|int|None=None)-> "Point":
         """
@@ -466,11 +466,11 @@ class Point(complex):
         Point:
         """
         if d is None:
-            return Point(-self.im, self.re)
+            return Point(-self.imag, self.real)
         if self.modulus < EPSILON:
             raise PointError(Point.orthogonal, "null vector, the direction is undefined")
         s = d/self.modulus
-        return Point(-self.im * s, self.re * s)
+        return Point(-self.imag * s, self.real * s)
 
     def at(self, pC: "Point")-> "Point":
         """Given a point A, this method
@@ -854,7 +854,7 @@ class Point(complex):
         return self.real * o.imag - self.imag * o.real
 
     def __repr__(self):
-        return f"({self.re:.{DIGITS}g},{self.im:.{DIGITS}g})"
+        return f"({self.real:.{DIGITS}g},{self.imag:.{DIGITS}g})"
 
 
     def __eq__(self, other:object) -> bool:
@@ -865,7 +865,7 @@ class Point(complex):
         return is_zero( (self - other).modulus )
 
     def __hash__(self) -> int:
-        return hash( (self.re, self.im) )
+        return hash( (self.real, self.imag) )
 
 
 class PointError(ValueError):

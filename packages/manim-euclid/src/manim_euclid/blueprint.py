@@ -33,7 +33,7 @@ class LabelPosition(NamedTuple):
             DR   # Down-right
             ORIGIN
     """
-    r: float = 0.5
+    r: float = 0.3
     dir:float=45
     a: np.ndarray=ORIGIN
 
@@ -197,7 +197,7 @@ class Blueprint:
         label.next_to(p, buff=0.0, aligned_edge=pos.a)
         return label
 
-    def map_tex_label(self, d:Dot, l:str, pos:LabelPosition, **kwargs)-> MathTex:
+    def map_tex_label(self, d:Dot, l:str, pos:LabelPosition|None, **kwargs)-> MathTex:
         r"""
         converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
         The label is placed next to the Dot and is ready to be used in a Scene.
@@ -230,7 +230,7 @@ class Blueprint:
         return label
 
     def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
-                           dot_kwargs:dict=None, label_kwargs:dict=None)-> tuple[Dot,MathTex]:
+                           dot_kwargs:dict={}, label_kwargs:dict={})-> tuple[Dot,MathTex]:
         r"""
         converts a tuple of complex, str, LabelPosition to a pair of Dot and Tex.
 
