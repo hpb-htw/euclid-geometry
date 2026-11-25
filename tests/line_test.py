@@ -170,8 +170,8 @@ def test_is_orthogonal():
     lBC = Line(pB, pC)
     assert lAB.is_orthogonal(lBC)
     pCenter = Point(2.5, 0); angle = -math.pi / 6
-    lABp = pCenter.rotate(angle, lAB)
-    lBCp = pCenter.rotate(angle, lBC)
+    lABp = Line( *pCenter.rotate(angle, lAB) )
+    lBCp = Line( *pCenter.rotate(angle, lBC) )
     assert lABp.is_orthogonal(lBCp)
     axis = Blueprint.make_axis([0, 5], [0, 4])
     class Draw(BlueprintImg):
@@ -797,8 +797,7 @@ def test_s_x_a():
     result = render_manim_scene(lambda: Draw(), "LineSXA")
     assert result.exists()
 
-##################################################
-# above this line are done
+
 def test_a_x_s():
     from euclid_geometry import Point, Line
     pA = Point(0, 0); pB = Point(5, 0)
@@ -820,6 +819,10 @@ def test_a_x_s():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineAXS")
     assert result.exists()
+
+##################################################
+# above this line are done
+# below this line are NOT implemented
 
 # tests from here are only template
 @pytest.mark.skip(reason="not now")
@@ -886,34 +889,79 @@ def test_square():
             self.setup_axis(axis)
     result = render_manim_scene(lambda: Draw(), "")
     assert result.exists()
+##############################################
+# above this line are not finish
 
-@pytest.mark.skip(reason="not now")
+
+
+# -----------------------
+# Transformation
+# -----------------------
+
+
+# below this line are done
+##############################################
 def test_projection():
     from euclid_geometry import Point, Line
-    pA = Point(0, 1); pB = Point(2, 3)
-    lAB = Line(pA, pB)
+    pa = Point(0, 0)
+    pb = Point(4, 1)
+    pc = Point(2, 5)
+    pd = Point(5, 2)
+    lab = Line(pa, pb)
+    pcp, pdp = lab.projection([pc, pd])
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([0, 2], [0, 3])
+    axis = Blueprint.make_axis([0, 5], [0, 5])
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-    result = render_manim_scene(lambda: Draw(), "")
+            self.draw_labeled_points([
+                (pa, "a"), (pb, "b"), (pc, "c"), (pd, "d")
+            ])
+            self.draw_line(lab, k=(0.2, .4))
+            self.draw_line( (pc, pcp) )
+            self.draw_labeled_point( (pcp, "c'") )
+            self.draw_line( (pd, pdp) )
+            self.draw_labeled_point( (pdp, "d'") )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "LineProjection")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
 def test_projection_ll():
     from euclid_geometry import Point, Line
-    pA = Point(0, 1); pB = Point(2, 3)
-    lAB = Line(pA, pB)
+    pa = Point(0, 0)
+    pb = Point(4, 1)
+    pc = Point(-2.5, 3)
+    pd = Point(-0.8, -1)
+    pm = Point(1, 2)
+    pn = Point(3, 2)
+    lab = Line(pa, pb)
+    lcd = Line(pc, pd)
+    pe, pf = lab.projection_ll(lcd, [pm, pn])
+
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([0, 2], [0, 3])
+    axis = Blueprint.make_axis([-2, 4], [0, 3])
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-    result = render_manim_scene(lambda: Draw(), "")
+            self.draw_labeled_points([
+                (pa, "a"), (pb, "b"), (pc, "c"), (pd, "d"), (pm, "m"), (pn, "n")
+            ])
+            self.draw_lines([lab, lcd])
+            self.draw_line( (pm, pe) ); self.draw_labeled_point((pe, "e"))
+            self.draw_line( (pn, pf) ); self.draw_labeled_point((pf, "f"))
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineProjectLL")
     assert result.exists()
+    
+# above this line are done
+##########################################
 
-@pytest.mark.skip(reason="not now")
+
+##########################################
+# below this line are not finished
+
+# work in process
 def test_affinity():
     from euclid_geometry import Point, Line
     pA = Point(0, 1); pB = Point(2, 3)

@@ -10,33 +10,12 @@ from .shape import (
     CircleShape, CircleLike
 )
 
-from .line_fn import (LineShape, distance_l_p, projection_p_on_l)
+from .line_fn import (LineShape, distance_l_p, projection_p_on_l, _intersection_ll)
 from .circle_fn import LineCircleRelation
 
 # Line <-> Line
-def intersection_ll(l1:LineLike, l2:LineLike, esp:float=EPSILON) -> Point|None:
-    a, b = l1
-    c, d = l2
-    x1, y1 = a.real, a.imag
-    x2, y2 = b.real, b.imag
-    x3, y3 = c.real, c.imag
-    x4, y4 = d.real, d.imag
-
-    # degenerate cases: a "line" reduced to a point
-    la = math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
-    lb = math.sqrt((x4 - x3) ** 2 + (y4 - y3) ** 2)
-    if la < esp or lb < esp:
-        return None
-    
-    # almost parallel
-    det = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
-    if abs(det) < esp*la*lb: 
-        return None
-
-    # intersect at one point
-    nx = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)
-    ny = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)
-    return Point(nx/det, ny/det)
+def intersection_ll(l1:LineLike, l2:LineLike, eps:float=EPSILON) -> Point|None:
+    return _intersection_ll(l1, l2, eps)
 
 
         

@@ -1,9 +1,8 @@
-import isosurfaces
 import cmath
 import math
 from enum import Enum
 from numbers import Number
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Protocol, Sequence, runtime_checkable, overload
 
 from .aux import DIGITS, EPSILON, is_zero
 from .matrix import Matrix
@@ -637,7 +636,11 @@ class Point(complex):
         v = (pt - self).normalize()
         return self + v*d
 
-    def rotate(self, an:float, object:"Point|PointSequence"):
+    @overload
+    def rotate(self, an:float, object:"Point") -> "Point": ...
+    @overload
+    def rotate(self, an:float, object:"PointSequence|Sequence[Point]") -> "list[Point]": ...
+    def rotate(self, an:float, object:"Point|PointSequence|Sequence[Point]") -> "Point|list[Point]":
         """
         rotates a point around this point about the given angle (Radians).
 
@@ -685,7 +688,7 @@ class Point(complex):
             signed rotate angle in radians
 
         object:
-            object to be roated
+            object to be rotated
 
         Returns
         -------
@@ -695,8 +698,8 @@ class Point(complex):
         if isinstance(object, Point):
             return _rotate_point(self, an, object)
         else:
-            rotated_points = [self.rotate(an, p) for p in object]
-            return type(object)(*rotated_points)
+            return [_rotate_point(self, an, p) for p in object]
+            
 
 
     def __add__(self, other)-> "Point":

@@ -1,11 +1,11 @@
-from euclid_geometry.point_fn import rotate90
 import math
 from enum import Enum
 from random import random
-from typing import Protocol
+from typing import Protocol, Sequence, overload
 
 from .aux import EPSILON, INV_PHI, TAU, signum
 from .point import Point, PointPosition, PointSequence
+from .point_fn import rotate90
 
 from . import circle_fn as circle
 
@@ -21,7 +21,9 @@ from .intersection import(
     intersection_cc
 )
 
-from .line_fn import (distance_l_p, report)
+from .line_fn import (
+    distance_l_p, report, projection_p_on_l, projection_parallel
+)
 
 from .vector import Vector
 from .mathtools import (angle_normalize, get_angle_normalize, 
@@ -1752,18 +1754,19 @@ class Line:
         pt = self.pB.rotate(phi, x)
         return TriangleShape(self.pA, self.pB, pt)
 
-    
-
-    
     def s_x_a(self, d:float, an:float, swap:bool=False) -> TriangleShape:
+        return Line.__angle_side(self, d, an, swap=swap)
+
+    @classmethod
+    def __angle_side(cls, l:LineLike, d:float, an:float, swap:bool)  -> TriangleShape:
         r"""
         """
-        (pA, pB) = self
+        (pA, pB) = l
         x:Point = pB.rotate(-an, pA)
         y:Point = report( (pA,pB) , d)
         intersections = intersection_lc( (pB, x), (pA, y) )
         if len(intersections) == 0:
-            raise LineError(self.s_x_a, "no solution for these data")
+            raise LineError(Line.__angle_side, "no solution for these data")
         if len(intersections)  == 1: # unique solution
             return TriangleShape(pA, pB, intersections[0])
         (u, v) = intersections
@@ -1771,35 +1774,20 @@ class Line:
             (u, v) = (u, v)
         if swap :
             if (v - pB).modulus < EPSILON:
-                raise LineError(self.s_x_a, "the second solution is a degenerate triangle")
+                raise LineError(Line.__angle_side, "the second solution is a degenerate triangle")
             return TriangleShape(pA, pB, v)
         return TriangleShape(pA, pB, u)
         
-##################################################
-# above this line are done
+
     def  a_x_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""
-        counterpart of [`s_x_a`][~.s_x_a]
+        counterpart of [`s_x_a`][~.s_x_a]        
         """ 
-        (pa, pb) = self
-        x = pa.rotate(an,pb)
-        y = report( (pb,pa), d)
-        intersections = intersection_lc( (pa,x), (pb,y) )
-        if len(intersections) == 0:
-            raise LineError(self.a_x_s, "no solution for these data")
-        if len(intersections) == 1:
-            return TriangleShape(pa, pb, intersections[0])
-        (u, v) = intersections
-        if abs(pa - u) < abs(pa - v):
-            (u,v) = (v,u)
-        if swap:
-            if (v - pa).modulus < EPSILON:
-                raise LineError(self.a_x_s, "the second solution is a degenerate triangle")
-            return TriangleShape(pa, pb, v)
-        return TriangleShape(pa, pb, u)
+        return Line.__angle_side( (self.pB, self.pA), d, -an, swap=swap )
         
 
-
+##################################################
+# above this line are done
     # -----------------------
     # Method return a sacred triangle -> return a tuple of three vertices of triangle
     # -----------------------
@@ -1834,15 +1822,55 @@ class Line:
     # -----------------------
     # Transformation
     # -----------------------
-    def projection(self, obj:Point|PointSequence)-> Point|PointSequence:
-        r"""
-        """
-        return
+    @overload
+    def projection(self, obj:Point) -> Point: ...
+    @overload
+    def projection(self, obj:PointSequence|list[Point]) -> list[Point]: ...
+    def projection(self, obj:Point|PointSequence|list[Point])-> Point|list[Point]:
+        r"""This method projects one or more points orthogonally onto the line.
+        The argument obj may be:
 
-    def projection_ll(self, obj:Point|PointSequence)-> Point|PointSequence:
-        r"""
+        * a single point object (e.g., z.P),
+        * a list of point objects.
+
+        The result is either:
+
+        * a single projected point, if the input is a point,
+        * a table of projected points, if the input is a list.
+
+        This method is useful for constructing foots of perpendiculars or projecting configurations onto a supporting
+        line.
         """
-        return
+        if isinstance(obj, Point):
+            return projection_p_on_l(self, obj)
+        return [projection_p_on_l(self, e) for e in obj]
+
+
+    @overload
+    def projection_ll(self,l:LineLike, obj:Point) -> Point: ...
+    @overload
+    def projection_ll(self,l:LineLike, obj:PointSequence|list[Point]) -> list[Point]: ...
+    def projection_ll(self,l:LineLike, obj:Point|PointSequence|list[Point])-> Point|list[Point]:
+        r"""This method performs a projection of a point or a group of points onto a line that is parallel to another reference line.
+
+        Unlike the standard orthogonal projection (using the line itself), 
+        this method projects onto a line that is parallel to the reference line `l`, 
+        and not necessarily coincident with it.
+
+        The method accepts the following arguments:
+
+        * l — a line object that defines the direction of the projection,
+        * obj — a point or a list of points to be projected.
+
+        The projection is computed along lines parallel to `l`. The result is:
+
+        * a projected point, if the input is a single point,
+        * a list of projected points, if the input is a table.
+        """
+        if isinstance(obj, Point):
+            return projection_parallel(self, l, obj)
+        return [projection_parallel(self, l, e) for e in obj]
+            
 
     def affinity(self, l:"Line", k:float, obj:Point|PointSequence)-> PointSequence:
         r"""        
@@ -1854,7 +1882,7 @@ class Line:
         """
         return
 
-    def  reflection(self, obj: Point|PointSequence) -> PointSequence:
+    def reflection(self, obj: Point|PointSequence) -> PointSequence:
         r"""
         """
         return
