@@ -2,6 +2,7 @@ import math
 from enum import Enum
 from random import random
 from typing import Protocol, Sequence, overload
+from collections.abc import Iterable
 
 from .aux import EPSILON, INV_PHI, TAU, signum
 from .point import Point, PointPosition, PointSequence
@@ -22,7 +23,7 @@ from .intersection import(
 )
 
 from .line_fn import (
-    distance_l_p, report, projection_p_on_l, projection_parallel
+    distance_l_p, report, projection_p_on_l, projection_parallel, _affinity
 )
 
 from .vector import Vector
@@ -158,6 +159,8 @@ class Line:
     def pB(self) -> Point:
         return self._pb
 
+    # -----------------------
+    # <PointSequence interface>
     def __getitem__(self, index: int) -> Point:
         if index == 0: return self.pA
         if index == 1: return self.pB
@@ -165,7 +168,13 @@ class Line:
 
     def __len__(self) -> int:
         return 2
+    
+    def affine(self, f, name:str, similar:bool, degenerate:bool) -> "Line":
+        return Line( f(self.pA), f(self.pB) )
+    # </PointSequence interface>
 
+
+    # Lua compatible, may be removed later
     def get(self) -> tuple[Point, Point]:
         return self.pA, self.pB
 
@@ -1786,8 +1795,12 @@ class Line:
         return Line.__angle_side( (self.pB, self.pA), d, -an, swap=swap )
         
 
-##################################################
+##########################################
 # above this line are done
+
+# below this line are not finished
+##########################################
+
     # -----------------------
     # Method return a sacred triangle -> return a tuple of three vertices of triangle
     # -----------------------
@@ -1818,16 +1831,24 @@ class Line:
         r"""
         """
         return
+##############################################
+# above this line are not finish
+
+
 
     # -----------------------
     # Transformation
     # -----------------------
+
+
+# below this line are done
+##############################################    
     @overload
     def projection(self, obj:Point) -> Point: ...
     @overload
     def projection(self, obj:PointSequence|list[Point]) -> list[Point]: ...
     def projection(self, obj:Point|PointSequence|list[Point])-> Point|list[Point]:
-        r"""This method projects one or more points orthogonally onto the line.
+        r"""[tkz-elements:12.13.1] This method projects one or more points orthogonally onto the line.
         The argument obj may be:
 
         * a single point object (e.g., z.P),
@@ -1851,7 +1872,8 @@ class Line:
     @overload
     def projection_ll(self,l:LineLike, obj:PointSequence|list[Point]) -> list[Point]: ...
     def projection_ll(self,l:LineLike, obj:Point|PointSequence|list[Point])-> Point|list[Point]:
-        r"""This method performs a projection of a point or a group of points onto a line that is parallel to another reference line.
+        r"""[tkz-elements:12.13.2] This method performs a projection of a point or a group of 
+        points onto a line that is parallel to another reference line.
 
         Unlike the standard orthogonal projection (using the line itself), 
         this method projects onto a line that is parallel to the reference line `l`, 
@@ -1871,11 +1893,45 @@ class Line:
             return projection_parallel(self, l, obj)
         return [projection_parallel(self, l, e) for e in obj]
             
+    @overload
+    def affinity(self, l:"Line", k:float, obj:Point) -> Point: ...
+    @overload
+    def affinity(self, l:"Line", k:float, obj:PointSequence) -> PointSequence: ...
+    @overload
+    def affinity(self, l:"Line", k:float, obj:list[Point]) -> list[Point]:...
+    def affinity(self, l:"Line", k:float, obj:Point|PointSequence|list[Point])-> Point|PointSequence|list[Point]:
+        r"""[tkz-elements:12.13.3] The introduction of parallel projection onto a given direction 
+        allows the definition of a new geometric transformation: affinity.
 
-    def affinity(self, l:"Line", k:float, obj:Point|PointSequence)-> PointSequence:
-        r"""        
+        This method applies an affine transformation to a point or a group of points, 
+        using the line L to define the direction of the transformation. 
+        The points are projected onto the line associated with the current object along lines parallel to L.
+
+        Accepted arguments:
+        * L — a line object defining the direction of the affinity,
+        * obj, ... — points or objects. A line, a triangle, a quadrilateral and a parallelogram keep their class; 
+        a square and a rectangle become parallelograms; 
+        a circle and an ellipse become an ellipse (or a circle). Other objects raise an error.
+
+        This transformation preserves parallelism and the ratio of distances along lines parallel to the axis of affinity.
         """
-        return
+        def f (p:Point) -> Point: 
+            return _affinity(self, l, k, p)
+        if isinstance(obj, Point):
+            return f(obj)
+        if isinstance(obj, Iterable):
+            return [f(e) for e in obj]
+        return obj.affine(f, "Line.affinity", False, abs(k) < EPSILON)
+
+# above this line are done
+##########################################
+
+
+##########################################
+# below this line are not finished
+
+# work in process
+
 
     def translation(self, obj:Point|PointSequence)-> PointSequence:
         r"""        
@@ -1900,20 +1956,6 @@ class LineError(ValueError):
 
 
 # --------------------
-"""
-def distance_(a, b, pt) -> float:
-    return (projection_(a, b, pt) - pt).modulus
-
-
-def projection_(pa: Point, pb: Point, pt: Point):
-    if is_linear_(pa, pb, pt):
-        return pt
-    else:
-        v = pb - pa
-        z = ((pt - pa) @ v) / (v @ v)  # .. dot product
-        return pa + z * v
-"""
-
 def div_harmonic_int_(a:Point, b:Point, n:Point)-> Point:
     k = abs(a - n) / abs(b - n)
     return Point( barycenter( (a, 1), (b, k) ) )

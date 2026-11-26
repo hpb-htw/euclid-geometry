@@ -21,7 +21,7 @@ class LabelPosition(NamedTuple):
     dir: float
         Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
     a: np.ndarray
-        anchor of the label
+        anchor of the label (not use now)
         one of
             LEFT
             RIGHT
@@ -35,7 +35,7 @@ class LabelPosition(NamedTuple):
     """
     r: float = 0.3
     dir:float=45
-    a: np.ndarray=ORIGIN
+    a: np.ndarray=ORIGIN 
 
 
 class Blueprint:
@@ -224,9 +224,9 @@ class Blueprint:
         x_dir = np.cos(np.deg2rad(pos.dir))
         y_dir = np.sin(np.deg2rad(pos.dir))
         offset = pos.r * np.array([x_dir, y_dir, 0])
-        #label.move_to( d.get_center() + offset )
-        p = Dot(d.get_center() + offset)
-        label.next_to(p, buff=0.0, aligned_edge=pos.a)
+        label.move_to( d.get_center() + offset )
+        #p = Dot(d.get_center() + offset)
+        #label.next_to(p, buff=0.0, aligned_edge=pos.a)
         return label
 
     def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],

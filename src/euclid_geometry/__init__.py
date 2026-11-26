@@ -1,8 +1,3 @@
-# Algebra
-from .vector import Vector
-from .matrix import Matrix
-from .list_point import ListPoint
-
 # auxiliary
 from .aux import DIGITS, EPSILON, TAU
 
@@ -11,9 +6,12 @@ from .point import Point, PointPosition
 from .shape import (LineShape, LineRelation, PointLineRelation)
 from .line import Line
 from .circle import ( Circle) 
-from .circle_fn import (LineCircleRelation, CircleRelation)
+from .circle_fn import (LineCircleRelation, CircleRelation) # to be moved into .shape
 
-
+# Algebra
+from .vector import Vector
+from .matrix import Matrix
+from .list_point import ListPoint
 
 from .apollonius import Apollonius
 

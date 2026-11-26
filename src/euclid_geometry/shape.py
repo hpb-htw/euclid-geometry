@@ -1,4 +1,4 @@
-from typing import NamedTuple
+from typing import NamedTuple, Protocol, runtime_checkable
 from enum import Enum
 
 from .point import Point, PointSequence
@@ -7,6 +7,7 @@ r"""Because Python neither has a package-Scope like java nor supports forward-de
 this module provides a collection of `NamedTuple` to represent geometric shapes, which can be use
 as type hints in a function/method signature. 
 """
+   
 
 class PointShape(NamedTuple):
     real: float

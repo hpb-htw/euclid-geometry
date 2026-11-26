@@ -75,3 +75,11 @@ def _intersection_ll(l1:LineLike, l2:LineLike, esp:float=EPSILON) -> Point|None:
     nx = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)
     ny = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)
     return Point(nx/det, ny/det)
+
+def _affinity( l1:LineLike, l2:LineLike, k:float, pt:Point ) -> Point:
+    p = projection_parallel(l1, l2, pt)
+    return _homothety(p, k, pt)
+
+
+def _homothety(c:Point, t:float, p:Point) -> Point:
+    return c + t * (p - c)

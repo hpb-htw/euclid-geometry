@@ -2,7 +2,7 @@ import cmath
 import math
 from enum import Enum
 from numbers import Number
-from typing import Any, Protocol, Sequence, runtime_checkable, overload
+from typing import Any, Protocol, Sequence, Callable, runtime_checkable, overload
 
 from .aux import DIGITS, EPSILON, is_zero
 from .matrix import Matrix
@@ -14,6 +14,7 @@ class PointSequence(Protocol):
     def __init__(self, base: "Point|PointSequence"): ...
     def __getitem__(self, index: int) -> "Point": ...
     def __len__(self) -> int: ...
+    def affine(self, f:Callable[[Point],Point], name:str, similar:bool, degenerate:bool) -> PointSequence: ...
 
 class Point(complex):
 
@@ -902,3 +903,4 @@ class PointPosition(Enum):
     ON = "ON"
     IN = "IN"
     OUT = "OUT"
+

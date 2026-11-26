@@ -6,11 +6,15 @@ from .aux import is_zero
 from .point import Point, PointPosition
 from .line import Line
 
-from .circle_fn import _antipode
+from .circle_fn import (
+    CircleRelation,
+    LineCircleRelation,
+    _antipode
+)
 
 class Circle:
     def __init__(self, center:Point, through:Point):
-        r"""
+        r"""Create a circle given by its center and a point in which it runs through.
 
         Parameters
         ----------
@@ -77,6 +81,18 @@ class Circle:
     @property
     def west(self) -> Point:
         return self._west
+
+    def __getitem__(self, index: int) -> Point:
+        if index == 0: return self.pC
+        if index == 1: return self.pT
+        raise IndexError("Index must be 0 or 1")
+
+    def __len__(self) -> int:
+        return 2
+
+    # Lua Interface, may be removed later
+    def get(self) -> tuple[Point, Point]:
+        return self.pC, self.pT
 
     @classmethod
     def through(cls, c:Point, r:float, d:float=0)-> "Circle":
@@ -257,15 +273,6 @@ class Circle:
     #---------------------
     # methods return a Point
     # ---------------------
-    def get(self) -> tuple[Point,Point]:
-        r"""
-
-        Returns
-        -------
-
-        """
-        return (self.pC, self.pT)
-
     def antipode(self, pt:Point):
         r"""
 

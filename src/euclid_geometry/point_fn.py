@@ -1,4 +1,5 @@
 from .shape import PointLike, PointShape
+# from .point import PointSequence, Point
 
 def rotate90(o:PointLike, a:PointLike, ccw:bool=True) -> PointShape:
     r"""Rotate a point `a` around the point `o` about 90 degree, 
@@ -10,3 +11,5 @@ def rotate90(o:PointLike, a:PointLike, ccw:bool=True) -> PointShape:
     if ccw:
         return PointShape(ox - dy, oy + dx)
     return PointShape(ox + dy, oy -dx)
+
+

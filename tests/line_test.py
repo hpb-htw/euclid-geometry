@@ -366,7 +366,7 @@ def test_normalize():
         def construct(self):
             self.setup_axis(axis)
             self.draw_line((pA, pB))
-            self.draw_points(roundsAboutA); self.draw_points(roundsAboutB)
+            self.draw_points(roundsAboutA); self.draw_points(roundsAboutB)  # ty: ignore[invalid-argument-type]
             self.draw_labeled_points(
                 [(pA, "A"), (pB, "B"), (pC, "C"), (pD, "D")]
             )
@@ -954,6 +954,37 @@ def test_projection_ll():
     result = render_manim_scene(lambda: Draw(), "LineProjectLL")
     assert result.exists()
     
+def test_affinity():
+    from euclid_geometry import Point, Line
+    pa = Point(0, 0)
+    pb = Point(4, 1)
+    pc = Point(-1, 3)
+    pd = Point(-2, -1)
+    pm = Point(1, 2)
+    pn = Point(3, 2)
+    lab = Line(pa, pb)
+    lcd = Line(pc, pd)
+    pe, pf = lab.projection_ll(lcd, [pm, pn])
+    pg, ph = lab.affinity(lcd, 2, [pm, pn])
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-2, 4], [-1, 3])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            _pp = LP(r=0.5,dir=-90,a=mn.ORIGIN)
+            self.draw_labeled_points([
+                (pa, "a",_pp), (pb, "b",_pp), (pc, "c"), (pd, "d"),
+                (pm, "m"), (pn, "n")
+            ])
+            self.draw_lines( [lab, lcd] )
+            self.draw_lines( [(pm, pe), (pn, pf)] )
+            self.draw_labeled_points([ (pe, "e"), (pf, "f") ])
+            self.draw_labeled_points([ (pg, "g"),(ph, "h") ])
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineAffinityPoints")
+    assert result.exists()
+
+
 # above this line are done
 ##########################################
 
@@ -962,19 +993,6 @@ def test_projection_ll():
 # below this line are not finished
 
 # work in process
-def test_affinity():
-    from euclid_geometry import Point, Line
-    pA = Point(0, 1); pB = Point(2, 3)
-    lAB = Line(pA, pB)
-    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([0, 2], [0, 3])
-    class Draw(BlueprintImg):
-        def construct(self):
-            self.setup_axis(axis)
-    result = render_manim_scene(lambda: Draw(), "")
-    assert result.exists()
-
-@pytest.mark.skip(reason="not now")
 def test_translation():
     from euclid_geometry import Point, Line
     pA = Point(0, 1); pB = Point(2, 3)
