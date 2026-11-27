@@ -1,9 +1,15 @@
 import math
 
-from euclid_geometry import Point, ListPoint, EPSILON
-from manim_euclid import BlueprintImg, Blueprint, render_manim_scene, LabelPosition as LP, STYLE, DotStyle
+from euclid_geometry import Point, ListPoint, PointError, EPSILON
+from manim_euclid import (
+    BlueprintImg, Blueprint, render_manim_scene, 
+    LabelPosition as LP, 
+    STYLE, DotStyle
+)
 
 import manim as mn
+
+import pytest
 
 def test_point_constructor():
     # --8<-- [start:PointConstructor]
@@ -32,8 +38,10 @@ def test_properties():
     assert pA.type == 'Point'
     assert abs(pA.real - 1.0) <  EPSILON 
     assert abs(pA.imag - 2.0) < EPSILON
-    assert abs(pA.argument - 1.1071487177940904) < EPSILON
-    assert abs(pA.modulus - 2.2360) < EPSILON
+    assert abs(pA.argument - 1.1071487177940904) < EPSILON    
+    assert abs(pA.modulus - 2.23606797749979) < EPSILON
+    mtx = pA.mtx
+    assert str(mtx) == "[[1], [2]]"
     # --8<-- [end:PointProperties]
 
 def test_polar():
@@ -103,7 +111,31 @@ def test_north():
     assert result.is_file()
     # --8<-- [end:PointNorth]
 
-def test_point_normalize():
+def test_identity():
+    # --8<-- [start:PointIdentity]
+    from euclid_geometry import Point
+    pA = Point(0.3333333333333, 0.3333333333333)
+    pB = Point(1/3, 1/3)
+    pA.identity(pB)
+    # --8<-- [end:PointIdentity]
+
+def test_normalize_zero_point():
+    # --8<-- [start:NormalZeroPoint]
+    with pytest.raises(PointError) as e:
+        pA = Point(0,0)
+        pA.normalize()
+    assert "null vector" in str(e)
+    # --8<-- [end:NormalZeroPoint]
+
+def test_normalize_from():
+    # --8<-- [start:NormalIdenticalPoints]
+    with pytest.raises(PointError) as e:
+        pA = Point(1, 2); pB = Point(1+1e-33, 2+1e-33)
+        pA.normalize_from(pB)
+    assert "the two points are identical" in str(e)
+    # --8<-- [end:NormalIdenticalPoints]
+
+def test_normalize():
     # --8<-- [start:PointNormalize]
     pA = Point(0, 0); pB = Point(4, 3); pC = Point(1, 5)
     pN = pB.normalize()
@@ -125,7 +157,7 @@ def test_point_normalize():
     assert result.is_file()
     # --8<-- [end:PointNormalize]
 
-
+# work in progress
 def test_orthogonal():
     # --8<-- [start:PointOrthogonal]
     pA = Point(3, 1); pB = pA.orthogonal(1)

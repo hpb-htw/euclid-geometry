@@ -2,9 +2,9 @@
 from .aux import DIGITS, EPSILON, TAU
 
 # Geometry
-from .point import Point, PointPosition
+from .point import Point, PointPosition, PointError
 from .shape import (LineShape, LineRelation, PointLineRelation)
-from .line import Line
+from .line import Line, LineError
 from .circle import ( Circle) 
 from .circle_fn import (LineCircleRelation, CircleRelation) # to be moved into .shape
 
@@ -26,8 +26,8 @@ from . import mathtools
 
 __all__ = [
     # Geometry core
-    "Point",  "PointPosition",
-    "Line",   "LineRelation", "PointLineRelation",
+    "Point",  "PointPosition", "PointError",
+    "Line",   "LineRelation", "PointLineRelation", "LineError"
     "Circle", "LineCircleRelation",
     "Apollonius",
 

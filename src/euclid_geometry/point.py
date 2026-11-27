@@ -37,16 +37,6 @@ class Point(complex):
         """String representation of the Class Point, always `Points`"""
         return "Point"
 
-    #@property
-    #def re(self) -> float:
-    #    """Real part of the point. Anonyme for property `real`"""
-    #    return self.real
-
-    #@property
-    #def im(self) -> float:
-    #    """Imaginary part of the Point. Anonyme for property `img`"""
-    #    return self.imag
-
     @property
     def argument(self) -> float:
         """Argument of the complex (angle in Radians)"""
@@ -60,14 +50,7 @@ class Point(complex):
     @property
     def mtx(self)-> Matrix:
         """
-        Usage:
-
-        ```pycon
-        >>> pA = Point(2, -1)
-        >>> pA.mtx
-        [[2], [-1]]
-        >>>
-        ```
+        convert the point in a column matrix
 
         Returns
         -------
@@ -79,9 +62,12 @@ class Point(complex):
     @classmethod
     def polar(cls, r: float, an:float)-> "Point":
         """A point can be created by given radius from origin and angle:
+
         ![PointPolar](../zzz-media/images/PointPolar.png)
 
-        
+        ```python
+        --8<-- "point_test.py:PointPolar"
+        ```
 
         Parameters
         ----------
@@ -101,7 +87,11 @@ class Point(complex):
     def polar_deg(cls,r:float, an:float)-> "Point":
         """A point can be created by given radius from origin and angle:
 
-        
+        ![PointPolarDegree](../zzz-media/images/PointPolarDegree.png)
+
+        ```python
+        --8<-- "point_test.py:PointPolarDegree"
+        ```        
 
         Parameters
         ----------
@@ -142,7 +132,9 @@ class Point(complex):
 
         ![PointNorth](../zzz-media/images/PointNorth.png)
 
-        
+        ```python
+        --8<-- "point_test.py:PointNorth"
+        ```
 
         """
         x,y = self.get()
@@ -204,13 +196,8 @@ class Point(complex):
         A point is considered to be identity to other point if the euclidian distance from this point
         to other point is less than EPSILON.
 
-        ```pycon
-        >>> from euclid_geometry import Point
-        >>> pA = Point(0.3333333333333, 0.3333333333333)
-        >>> pB = Point(1/3, 1/3)
-        >>> pA.identity(pB)
-        True
-        >>>
+        ```python
+        --8<-- "point_test.py:PointIdentity"
         ```
 
         Parameters
@@ -236,23 +223,19 @@ class Point(complex):
 
         ![PointNormalize](../zzz-media/images/PointNormalize.png)
 
+        ```python
+        --8<-- "point_test.py:PointNormalize"
+        ```
         
-
-        ```pycon
-        >>> pA = Point(0,0)
-        >>> pA.normalize()  # doctest: +IGNORE_EXCEPTION_DETAIL
-        Traceback (most recent call last):
-        ...
-        PointError:
+        ```python
+        --8<-- "point_test.py:NormalZeroPoint"
+        ```
+        
+        ```python
+        --8<-- "point_test.py:NormalIdenticalPoints"
         ```
 
-        ```pycon
-        >>> pA = Point(1, 2); pB = Point(1+1e-33, 2+1e-33)
-        >>> pA.normalize_from(pB)  # doctest: +IGNORE_EXCEPTION_DETAIL
-        Traceback (most recent call last):
-        ...
-        PointError:
-        ```
+
 
         Returns
         -------
@@ -271,7 +254,8 @@ class Point(complex):
         if d < EPSILON:
             raise PointError(Point.normalize_from, f"the two points are identical")
         return Point(u.real/d, u.imag/d) + p
-
+        
+# work in progress
     def orthogonal(self, d:float|int|None=None)-> "Point":
         """
         [tkz-elements:11.3.7]
@@ -285,9 +269,7 @@ class Point(complex):
 
         ![Point Orthogonal](../zzz-media/images/PointOrthogonal.png)
 
-        Usage:
-
-        ![PointOrthogonal](../zzz-media/images/PointOrthogonal.png)
+        
 
         
 
