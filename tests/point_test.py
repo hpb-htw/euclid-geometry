@@ -1,32 +1,16 @@
 import math
 
-from euclid_geometry import Point, ListPoint
+from euclid_geometry import Point, ListPoint, EPSILON
 from manim_euclid import BlueprintImg, Blueprint, render_manim_scene, LabelPosition as LP, STYLE, DotStyle
 
 import manim as mn
 
-r""" # Template
->>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image, LabelPosition as LP
->>> import manim as mn
-
 def test_point_constructor():
-    a = Point(1, 2); b = Point(1.5 + 1.5j)
-    axis = Blueprint.make_axis([0, 2], [0,2])
-    class Draw(BlueprintImg):
-        def construct(self) -> None:
-            self.setup_axis(axis)
-            return
-            
-    result = render_manim_scene(lambda : Draw(), "PointConstructor")
-    assert result.is_file()            
-"""
-
-
-def test_point_constructor():
+    # --8<-- [start:PointConstructor]
+    from manim_euclid import BlueprintImg, Blueprint, render_manim_image
     a = Point(1, 2)
     b = Point(1.5 + 1.5j)
     axis = Blueprint.make_axis([0, 2], [0,2])
-
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
@@ -37,12 +21,23 @@ def test_point_constructor():
             )
             self.wait()
             return
-
     result = render_manim_scene(lambda : Draw(), "PointConstructor")
     assert result.is_file()
+    # --8<-- [end:PointConstructor]
 
+def test_properties():
+    # --8<-- [start:PointProperties]
+    from euclid_geometry import Point
+    pA = Point(1, 2)
+    assert pA.type == 'Point'
+    assert abs(pA.real - 1.0) <  EPSILON 
+    assert abs(pA.imag - 2.0) < EPSILON
+    assert abs(pA.argument - 1.1071487177940904) < EPSILON
+    assert abs(pA.modulus - 2.2360) < EPSILON
+    # --8<-- [end:PointProperties]
 
 def test_polar():
+    # --8<-- [start:PointPolar]
     distance = 2; angle = math.pi / 4
     a = Point.polar(distance,  angle)
     b = Point.polar(distance, -angle)
@@ -63,8 +58,10 @@ def test_polar():
 
     result = render_manim_scene(lambda: Draw(), "PointPolar")
     assert result.is_file()
+    # --8<-- [end:PointPolar]
 
 def test_polar_degree():
+    # --8<-- [start:PointPolarDegree]
     distance = 2; angle = 30
     a = Point.polar(distance,  angle)
     b = Point.polar(distance, -angle)
@@ -85,8 +82,10 @@ def test_polar_degree():
 
     result = render_manim_scene(lambda: Draw(), "PointPolarDegree")
     assert result.is_file()
+    # --8<-- [end:PointPolarDegree]
     
 def test_north():
+    # --8<-- [start:PointNorth]
     pO = Point(0,0)
     pA = pO.east(); pAp = pO.east(1).north(1)
     pB = pO.north(); pC = pO.west(); pD = pO.south()
@@ -102,8 +101,10 @@ def test_north():
 
     result = render_manim_scene(lambda: Draw(), "PointNorth")
     assert result.is_file()
+    # --8<-- [end:PointNorth]
 
 def test_point_normalize():
+    # --8<-- [start:PointNormalize]
     pA = Point(0, 0); pB = Point(4, 3); pC = Point(1, 5)
     pN = pB.normalize()
     pU = pC.normalize_from(pB)
@@ -122,9 +123,11 @@ def test_point_normalize():
             
     result = render_manim_scene(lambda : Draw(), "PointNormalize")
     assert result.is_file()
+    # --8<-- [end:PointNormalize]
 
 
 def test_orthogonal():
+    # --8<-- [start:PointOrthogonal]
     pA = Point(3, 1); pB = pA.orthogonal(1)
     pO = Point(0, 0); pC = pA.orthogonal()
     axis = Blueprint.make_axis([-1, 3], [0, 3])
@@ -139,8 +142,10 @@ def test_orthogonal():
 
     result = render_manim_scene(lambda: Draw(), "PointOrthogonal")
     assert result.is_file()
+    # --8<-- [end:PointOrthogonal]
 
 def test_at():
+    # --8<-- [start:PointAtEasy]
     pO = Point(0, 0); pA = Point(3, 2); pC = Point(0.25, 1); pB = pA.at(pC)
     axis = Blueprint.make_axis([-1, 3], [0, 3])
     class Draw(BlueprintImg):
@@ -157,8 +162,10 @@ def test_at():
 
     result = render_manim_scene(lambda: Draw(), "PointAtEasy")
     assert result.is_file()
+    # --8<-- [end:PointAtEasy]
 
 def test_at_tkz():
+    # --8<-- [start:PointAt]
     pO = Point(0, 0); pA = Point(3, 2)
     pB = pA.orthogonal(1); pC = pA + pB
     pT = pB.orthogonal(2); pD = pT.at(pC)
@@ -179,8 +186,10 @@ def test_at_tkz():
 
     result = render_manim_scene(lambda: Draw(), "PointAt")
     assert result.is_file()
+    # --8<-- [end:PointAt]
 
 def test_shift_orthogonal_to():
+    # --8<-- [start:PointShiftOrthogonalEasy]
     pA = Point(3, 2); pAp = Point(1, 1)
     pB = pA.shift_orthogonal_to(pAp, 1.5)
     pD = pA.shift_orthogonal_to(pAp, -1.5)
@@ -198,8 +207,10 @@ def test_shift_orthogonal_to():
 
     result = render_manim_scene(lambda: Draw(), "PointShiftOrthogonalEasy")
     assert result.is_file()
+    # --8<-- [end:PointShiftOrthogonalEasy]
 
 def test_shift_collinear_to():
+    # --8<-- [start:PointShiftCollinearTo]
     pA = Point(3, 2); pC = Point(-1, 1)
     pB = pA.shift_collinear_to(pC, 1.5)
     axis = Blueprint.make_axis([-1, 3], [0, 2])
@@ -218,8 +229,10 @@ def test_shift_collinear_to():
 
     result = render_manim_scene(lambda: Draw(), "PointShiftCollinearTo")
     assert result.is_file()
+    # --8<-- [end:PointShiftCollinearTo]
 
 def test_rotate():
+    # --8<-- [start:PointRotate]
     pX = Point(-1, -2)
     others = ListPoint(
         Point(0, 0), Point(1, 0), Point(1, 1), Point(0, 1)
@@ -248,6 +261,7 @@ def test_rotate():
 
     result = render_manim_scene(lambda: Draw(), "PointRotate")
     assert result.is_file()
+    # --8<-- [end:PointRotate]
 
 
 
