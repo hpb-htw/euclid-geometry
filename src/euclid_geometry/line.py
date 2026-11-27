@@ -1764,10 +1764,10 @@ class Line:
         return TriangleShape(self.pA, self.pB, pt)
 
     def s_x_a(self, d:float, an:float, swap:bool=False) -> TriangleShape:
-        return Line.__angle_side(self, d, an, swap=swap)
+        return Line._angle_side(self, d, an, swap=swap)
 
     @classmethod
-    def __angle_side(cls, l:LineLike, d:float, an:float, swap:bool)  -> TriangleShape:
+    def _angle_side(cls, l:LineLike, d:float, an:float, swap:bool)  -> TriangleShape:
         r"""
         """
         (pA, pB) = l
@@ -1775,7 +1775,7 @@ class Line:
         y:Point = report( (pA,pB) , d)
         intersections = intersection_lc( (pB, x), (pA, y) )
         if len(intersections) == 0:
-            raise LineError(Line.__angle_side, "no solution for these data")
+            raise LineError(Line._angle_side, "no solution for these data")
         if len(intersections)  == 1: # unique solution
             return TriangleShape(pA, pB, intersections[0])
         (u, v) = intersections
@@ -1783,7 +1783,7 @@ class Line:
             (u, v) = (u, v)
         if swap :
             if (v - pB).modulus < EPSILON:
-                raise LineError(Line.__angle_side, "the second solution is a degenerate triangle")
+                raise LineError(Line._angle_side, "the second solution is a degenerate triangle")
             return TriangleShape(pA, pB, v)
         return TriangleShape(pA, pB, u)
         
@@ -1792,7 +1792,7 @@ class Line:
         r"""
         counterpart of [`s_x_a`][~.s_x_a]        
         """ 
-        return Line.__angle_side( (self.pB, self.pA), d, -an, swap=swap )
+        return Line._angle_side( (self.pB, self.pA), d, -an, swap=swap )
         
 
 ##########################################
@@ -1941,14 +1941,6 @@ class Line:
             return type(obj)(*points)
         return points
 
-# above this line are done
-##########################################
-
-
-##########################################
-# below this line are not finished
-
-# work in process
     @overload
     def reflection(self, obj:Point) -> Point: ...
     @overload
@@ -1963,7 +1955,14 @@ class Line:
 
         Each argument can be a point or one of the following objects: 
         a line, a circle, a triangle, a square, a rectangle, a quadrilateral or a 
-        parallelogram.         
+        parallelogram.
+
+        ![LineReflection](../zzz-media/images/LineReflection.png)
+
+        ```python
+        --8<-- "line_test.py:LineReflection"
+        ```
+
         """
         if (isinstance(obj,Point)): return _symmetry_axial(self, obj)
         points = [ _symmetry_axial(self, p) for p in obj ]

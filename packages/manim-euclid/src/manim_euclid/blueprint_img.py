@@ -1,4 +1,4 @@
-# this class is a drop-in replacement for the deprecated BlueprintImage
+import os
 import logging
 from pathlib import Path
 from typing import Callable, Sequence
@@ -10,10 +10,11 @@ from manim import *
 
 import numpy as np
 
-
 Z_INDEX_DOT = 10
 Z_INDEX_LABEL = 5
 
+# environ variable to set if also write png 
+_WRITE_PNG = "MNE_WRITE_PNG"
 
 class BlueprintImg(Scene):
     r"""
@@ -770,7 +771,23 @@ class BlueprintImg(Scene):
             self.play(animation(group))
         return c
 
+    # -------------------------------------
+    def _also_write_png(self):
+        self.renderer.update_frame(self)
+        fw = self.renderer.file_writer
+        #img_dir = Path(config.get_dir("images_dir", scene_name=fw.output_name))
+        img_dir = Path(config.media_dir) / "images"
+        img_dir.mkdir(parents=True, exist_ok=True)
+        out = img_dir / f"{fw.output_name}.png"
+        self.renderer.camera.get_image().save(out)  # ty: ignore[missing-union-attribute]
 
+    def tear_down(self):
+        super().tear_down()
+        write_png = os.environ.get(_WRITE_PNG)
+        print("GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG", write_png)
+        if write_png is not None:
+            self._also_write_png()
+        
 
 
 def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:

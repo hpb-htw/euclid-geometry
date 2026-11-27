@@ -1014,15 +1014,9 @@ def test_translation():
     result = render_manim_scene(lambda: Draw(), "LineTranslation")
     assert result.exists()
 
-# above this line are done
-##########################################
 
-
-##########################################
-# below this line are not finished
-
-# work in process
 def test_reflection():
+    # --8<-- [start:LineReflection]
     from euclid_geometry import Point, Line
     pA = Point(0, 0)
     pB = Point(4, 1)
@@ -1045,6 +1039,7 @@ def test_reflection():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineReflection")
     assert result.exists()
+    # --8<-- [end:LineReflection]
 
 
 

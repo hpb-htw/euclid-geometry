@@ -1,4 +1,3 @@
-from .blueprint_image import BlueprintImage
 from .blueprint import Blueprint, LabelPosition
 from .blueprint_img import BlueprintImg, render_manim_scene, render_manim_image
 
@@ -10,7 +9,6 @@ from .style import (STYLE, styling, merge,
 
 __all__ = [
     "Blueprint", "LabelPosition",
-    "BlueprintImage", # replace
     "BlueprintImg",   # replacement of BlueprintImage
     "render_manim_image", "render_manim_scene",
     # Styling

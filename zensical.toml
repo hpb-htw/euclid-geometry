@@ -170,3 +170,8 @@ inventories = [
 docstring_style = "numpy"   # or "numpy" / "sphinx"
 members_order = "source"
 group_by_category = false
+
+[project.markdown_extensions.pymdownx.snippets]
+base_path = ["tests", "."]
+check_paths = true
+dedent_subsections = true
