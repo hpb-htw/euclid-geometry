@@ -4,7 +4,7 @@ from enum import Enum
 
 from .aux import EPSILON
 from .mathtools import is_linear_, barycenter
-from .point import Point
+from .point import Point, _homothety, _symmetry
 from .shape import (LineShape, LineLike)
 
 
@@ -81,5 +81,8 @@ def _affinity( l1:LineLike, l2:LineLike, k:float, pt:Point ) -> Point:
     return _homothety(p, k, pt)
 
 
-def _homothety(c:Point, t:float, p:Point) -> Point:
-    return c + t * (p - c)
+
+def _symmetry_axial(l:LineLike, pt:Point) -> Point:
+    pa, pb = l
+    p = projection_p_on_l( (pa, pb), pt)
+    return _symmetry(p, pt)

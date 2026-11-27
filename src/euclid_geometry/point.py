@@ -881,12 +881,6 @@ class PointError(ValueError):
         name = getattr(self.method, "__qualname__", str(self.method))
         return f"{name}: {super().__str__()}"
 
-
-def _rotate_point(center:Point, a:float, pt:Point)-> "Point":
-    r = Point(math.cos(a), math.sin(a))
-    return r * (pt - center) + center
-
-
 class PointPosition(Enum):
     r"""
     [tkz-elements:38.5.] Geometric objects provide a unified classification interface based on three possible states:
@@ -904,3 +898,21 @@ class PointPosition(Enum):
     IN = "IN"
     OUT = "OUT"
 
+def _rotate_point(center:Point, a:float, pt:Point)-> Point:
+    r"""rotate a point pt around a point center about a in Radiant.
+    """
+    r = Point(math.cos(a), math.sin(a))
+    return r * (pt - center) + center
+
+def _translation(u:complex, p:complex) -> Point:
+    r"""
+    translate a point p along the vector u (represents as complex)
+    """
+    return Point(u + p)
+
+def _homothety(c:Point, t:float, p:Point) -> Point:
+    return c + t * (p - c)
+
+def _symmetry(c:Point, pt:Point):
+    return 2 * c - pt
+   

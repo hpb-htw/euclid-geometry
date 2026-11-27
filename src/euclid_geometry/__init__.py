@@ -15,7 +15,9 @@ from .list_point import ListPoint
 
 from .apollonius import Apollonius
 
-#from .relation import (LineCircleRelation)
+from .intersection import (
+    position_lc, intersection_lc
+)
 
 
 
@@ -24,12 +26,13 @@ from . import mathtools
 
 __all__ = [
     # Geometry core
-    "Point", "PointPosition",
-    "Line", "LineRelation", "PointLineRelation",
-    "Circle", "position_lc", "LineCircleRelation",
+    "Point",  "PointPosition",
+    "Line",   "LineRelation", "PointLineRelation",
+    "Circle", "LineCircleRelation",
     "Apollonius",
 
     # intersection
+    "position_lc",
     "intersection_lc",
 
     # Algebra

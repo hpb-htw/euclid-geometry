@@ -5,7 +5,7 @@ from typing import Protocol, Sequence, overload
 from collections.abc import Iterable
 
 from .aux import EPSILON, INV_PHI, TAU, signum
-from .point import Point, PointPosition, PointSequence
+from .point import Point, PointPosition, PointSequence, _translation
 from .point_fn import rotate90
 
 from . import circle_fn as circle
@@ -23,7 +23,7 @@ from .intersection import(
 )
 
 from .line_fn import (
-    distance_l_p, report, projection_p_on_l, projection_parallel, _affinity
+    distance_l_p, report, projection_p_on_l, projection_parallel, _affinity, _symmetry_axial
 )
 
 from .vector import Vector
@@ -1917,11 +1917,29 @@ class Line:
         """
         def f (p:Point) -> Point: 
             return _affinity(self, l, k, p)
-        if isinstance(obj, Point):
-            return f(obj)
-        if isinstance(obj, Iterable):
-            return [f(e) for e in obj]
-        return obj.affine(f, "Line.affinity", False, abs(k) < EPSILON)
+        if isinstance(obj, Point):return f(obj)
+        if isinstance(obj, PointSequence):
+            return obj.affine(f, "Line.affinity", False, abs(k) < EPSILON)        
+        return [f(e) for e in obj]
+        
+
+    @overload
+    def translation(self, obj:Point) -> Point: ...
+    @overload
+    def translation(self, obj:PointSequence) -> PointSequence: ...
+    @overload
+    def translation(self, obj:list[Point]) -> list[Point]: ...    
+    def translation(self, obj:Point|PointSequence|list[Point])-> Point|PointSequence|list[Point]:
+        r"""        
+        """
+        u = self.pB - self.pA
+        def f(p:Point) -> Point:
+            return _translation(u, p)
+        if (isinstance(obj,Point)): return f(obj)
+        points = [ f(p) for p in obj ] 
+        if (isinstance(obj, PointSequence)):
+            return type(obj)(*points)
+        return points
 
 # above this line are done
 ##########################################
@@ -1931,17 +1949,27 @@ class Line:
 # below this line are not finished
 
 # work in process
+    @overload
+    def reflection(self, obj:Point) -> Point: ...
+    @overload
+    def reflection(self, obj:PointSequence) -> PointSequence: ...
+    @overload
+    def reflection(self, obj:list[Point]) -> list[Point]: ...
+    def reflection(self, obj: Point|PointSequence|list[Point]) -> Point|PointSequence|list[Point]:
+        r"""[tkz-elements 12.13.5.]
+        This method performs an axial (orthogonal) reflection with respect to the line. 
+        It corresponds to a symmetry with respect to the axis defined by the segment 
+        from pa to pb.
 
-
-    def translation(self, obj:Point|PointSequence)-> PointSequence:
-        r"""        
+        Each argument can be a point or one of the following objects: 
+        a line, a circle, a triangle, a square, a rectangle, a quadrilateral or a 
+        parallelogram.         
         """
-        return
-
-    def reflection(self, obj: Point|PointSequence) -> PointSequence:
-        r"""
-        """
-        return
+        if (isinstance(obj,Point)): return _symmetry_axial(self, obj)
+        points = [ _symmetry_axial(self, p) for p in obj ]
+        if (isinstance(obj,PointSequence)):
+            return type(obj)(*points)
+        return points
 
 class LineError(ValueError):
     def __init__(self, method, message, *args):
@@ -1954,7 +1982,7 @@ class LineError(ValueError):
 
 
 
-
+# private functions
 # --------------------
 def div_harmonic_int_(a:Point, b:Point, n:Point)-> Point:
     k = abs(a - n) / abs(b - n)

@@ -3,7 +3,7 @@ import pytest
 
 from euclid_geometry import (Point, 
     Line, 
-    Circle, LineCircleRelation, position_lc, CircleRelation
+    Circle, LineCircleRelation, CircleRelation, position_lc, intersection_lc
 )
 from manim_euclid import BlueprintImg, render_manim_scene, Blueprint
 
@@ -132,7 +132,7 @@ def test_power():
     lAQ = Line(pA, pQ)
     _, pP = cOR.line_intersect(lAQ)
     lT = cOR.tangent_from(pA)[0]
-    pT = lT.pb
+    pT = lT.pB
     # 
     label_a = cOR.power(pA)
     
@@ -382,8 +382,8 @@ def test_internal_similitude():
     cBb = Circle(pB, pb)
     pI = cAa.internal_similitude(cBb)
     lTA1, lTA2 = cAa.tangent_from(pI)
-    pA1 = lTA1.pb
-    pA2 = lTA2.pb
+    pA1 = lTA1.pB
+    pA2 = lTA2.pB
 
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([-5, 6],[-2, 2])
@@ -413,8 +413,8 @@ def test_external_similitude():
     cBb = Circle(pB, pb)
     pI = cAa.external_similitude(cBb)
     lTA1, lTA2 = cAa.tangent_from(pI)
-    pA1 = lTA1.pb
-    pA2 = lTA2.pb
+    pA1 = lTA1.pB
+    pA2 = lTA2.pB
 
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([-3, 3],[-3, 3])

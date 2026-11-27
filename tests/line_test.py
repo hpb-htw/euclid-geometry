@@ -985,6 +985,35 @@ def test_affinity():
     assert result.exists()
 
 
+
+def test_translation():
+    from euclid_geometry import Point, Line
+    pA = Point(0, 0)
+    pB = Point(1, 2)
+    pC = Point(-3, 2)
+    pD = Point(0, 2)
+    lAB = Line(pA, pB)
+    pE, pF = lAB.translation([pC, pD])
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-3, 1], [0, 4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            _lp = LP(r=0.5,dir=0)
+            self.draw_labeled_points([
+                (pA, "A", _lp), (pB, "B",  _lp), (pC, "C", _lp), (pD, "D", _lp)
+            ])
+            self.draw_line(lAB)
+            self.draw_labeled_vector( (pA,pB), r"\vec{u}", position=LP(r=0.5,dir=0) )
+            self.draw_vector( (pC,pE) )
+            self.draw_labeled_point((pE, "E", _lp))
+
+            self.draw_vector( (pD, pF) )
+            self.draw_labeled_point((pF, "F",  _lp))
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineTranslation")
+    assert result.exists()
+
 # above this line are done
 ##########################################
 
@@ -993,29 +1022,28 @@ def test_affinity():
 # below this line are not finished
 
 # work in process
-def test_translation():
-    from euclid_geometry import Point, Line
-    pA = Point(0, 1); pB = Point(2, 3)
-    lAB = Line(pA, pB)
-    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([0, 2], [0, 3])
-    class Draw(BlueprintImg):
-        def construct(self):
-            self.setup_axis(axis)
-    result = render_manim_scene(lambda: Draw(), "")
-    assert result.exists()
-
-@pytest.mark.skip(reason="not now")
 def test_reflection():
     from euclid_geometry import Point, Line
-    pA = Point(0, 1); pB = Point(2, 3)
+    pA = Point(0, 0)
+    pB = Point(4, 1)
+    pE = Point(0, 2)
+    pF = Point(3, 3)
+    pG = Point(4, 2)
     lAB = Line(pA, pB)
+    tEFG = lAB.reflection( [pE, pF, pG] )
+
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([0, 2], [0, 3])
+    axis = Blueprint.make_axis([0, 4], [-2, 3])
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-    result = render_manim_scene(lambda: Draw(), "")
+            self.draw_line(lAB)
+            self.draw_polygon([
+                pE, pF, pG
+            ])
+            self.draw_polygon(tEFG)  # ty: ignore[invalid-argument-type]
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineReflection")
     assert result.exists()
 
 
