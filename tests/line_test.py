@@ -9,6 +9,7 @@ from manim_euclid import Blueprint, BlueprintImg, LabelPosition as LP, render_ma
 import manim as mn
 
 def test_constructor():
+    # --8<-- [start:LineConstructor]
     from euclid_geometry import Point, Line
     from manim_euclid import (Blueprint, BlueprintImg, render_manim_scene, LabelPosition as LP)
     pa = Point(1, 1); pb = Point(4, 3)
@@ -36,9 +37,11 @@ def test_constructor():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineConstructor")
     assert result.exists()
+    # --8<-- [start:LineConstructor]
 
 
 def test_side_line():
+    # --8<-- [start:LineSideLine]
     from euclid_geometry import Point, Line
     from manim_euclid import (Blueprint, BlueprintImg, render_manim_scene, LabelPosition as LP)
     pA = Point(2,1); pB = Point(4, 3)
@@ -62,8 +65,11 @@ def test_side_line():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSideLine")
     assert result.exists()
+    # --8<-- [end:LineSideLine]
+
 
 def test_position():
+    # --8<-- [start:RelationPointLinePosition]
     from euclid_geometry import Point, Line
     from euclid_geometry import PointPosition
     pA = Point(-1, -1); pB = Point(2, 2)
@@ -84,8 +90,10 @@ def test_position():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "RelationPointLinePosition")
     assert result.exists()
+    # --8<-- [end:RelationPointLinePosition]
 
 def test_segment_position():
+    # --8<-- [start:RelationPointSegmentPosition]
     from euclid_geometry import Point, Line
     from euclid_geometry import PointPosition
     pA = Point(-1, 0); pB = Point(2, 2)
@@ -116,9 +124,11 @@ def test_segment_position():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "RelationPointSegmentPosition")
     assert result.exists()
+    # --8<-- [end:RelationPointSegmentPosition]
 
 
 def test_where_on_line():
+    # --8<-- [start:LineWhereOnLine]
     from euclid_geometry import Point, Line, PointLineRelation
     pA = Point(5, 6); pB = Point(11,3)
     lAB = Line(pA, pB)
@@ -139,8 +149,10 @@ def test_where_on_line():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineWhereOnLine")
     assert result.exists()
+    # --8<-- [end:LineWhereOnLine]
 
 def test_is_parallel():
+    # --8<-- [start:LineIsParallel]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0, 0); pB = Point(4, 2)
@@ -159,8 +171,10 @@ def test_is_parallel():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIsParallel")
     assert result.exists()
+    # --8<-- [end:LineIsParallel]
 
 def test_is_orthogonal():
+    # --8<-- [start:LineIsOrthogonal]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     import math
@@ -189,8 +203,10 @@ def test_is_orthogonal():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIsOrthogonal")
     assert result.exists()
+    # --8<-- [end:LineIsOrthogonal]
 
 def test_relation():
+    # --8<-- [start:RelationLineLinePosition]
     from euclid_geometry import Point, Line
     from euclid_geometry import LineRelation
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
@@ -209,20 +225,23 @@ def test_relation():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
+            _pp = LP(dir=-90)
             self.draw_line(lAB.get())
             self.draw_line(lCD.get())
             self.draw_line(lEF.get())
             self.draw_line(lGH.get(), **{"stroke_color":"#FF0000"})
             self.draw_labeled_points(
-                [(pA, "A"), (pB, "B"), (pC, "C"), 
-                (pD, "D"), (pE, "E"), (pF, "F"), 
-                (pG, "G"), (pH, "H")]
+                [(pA, "A", _pp), (pB, "B", _pp), (pC, "C", _pp), 
+                (pD, "D", _pp), (pE, "E", _pp), (pF, "F", _pp), 
+                (pG, "G", _pp), (pH, "H", _pp)]
             )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "RelationLineLinePosition")
     assert result.exists()
+    # --8<-- [end:RelationLineLinePosition]
 
 def test_report():
+    # --8<-- [start:LineReport]
     from euclid_geometry import Line, Point
     pA = Point(0, 0); pB = Point(4, 3)
     lAB =  Line(pA, pB)
@@ -235,15 +254,19 @@ def test_report():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
+            _pp = LP(dir=90)
             self.draw_line((pA, pB)); self.draw_line((pP, pN))
-            self.draw_labeled_points(
-                [(pA, "A"), (pB, "B"), (pM, "M"), (pN, "N"), (pP, "P"), (pO, "O")]
-            )
+            self.draw_labeled_points([
+                (pA, "A", _pp), (pB, "B", _pp), (pM, "M", _pp), 
+                (pN, "N", _pp), (pP, "P", _pp), (pO, "O", _pp)
+            ])
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineReport")
     assert result.exists()
+    # --8<-- [end:LineReport]
 
 def test_barycenter():
+    # --8<-- [start:LineBarycenter]
     from euclid_geometry import Point, Line
     pA = Point(0, -1); pB = Point(4, 2)
     lAB = Line(pA, pB)
@@ -253,13 +276,18 @@ def test_barycenter():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
+            _pp = LP(dir=90)
             self.draw_line((pA, pB))
-            self.draw_labeled_points( [(pA, "A"), (pB, "B"), (pG, "G")] )
+            self.draw_labeled_points( [
+                (pA, "A", _pp), (pB, "B", _pp), (pG, "G", _pp)
+            ] )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineBarycenter")
     assert result.exists()
+    # --8<-- [end:LineBarycenter]
 
 def test_point():
+    # --8<-- [start:LinePoint]
     from euclid_geometry import Point, Line
     pA = Point(-1, -1); pB = Point(1, 1)
     lAB = Line(pA, pB)
@@ -269,13 +297,19 @@ def test_point():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
+            _pp = LP(dir=160)
             self.draw_line((pA, pB), k=0.4)
-            self.draw_labeled_points( [(pA, "A"), (pB, "B"), (pI, "I"), (pJ, "J")] )
+            self.draw_labeled_points([
+                (pA, "A", _pp), (pB, "B", _pp), 
+                (pI, "I", _pp), (pJ, "J", _pp)
+            ])
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LinePoint")
     assert result.exists()
+    # --8<-- [end:LinePoint]
 
 def test_harmonic_int():
+    # --8<-- [start:LineHarmonicInt]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(6,0)
     lAB = Line(pA, pB)
@@ -293,8 +327,10 @@ def test_harmonic_int():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineHarmonicInt")
     assert result.exists()
+     # --8<-- [end:LineHarmonicInt]
 
 def test_harmonic_ext():
+    # --8<-- [start:LineHarmonicExt]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(6,0)
     lAB = Line(pA, pB)
@@ -312,8 +348,10 @@ def test_harmonic_ext():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineHarmonicExt")
     assert result.exists()
+    # --8<-- [end:LineHarmonicExt]
 
 def test_harmonic_both():
+    # --8<-- [start:LineHarmonicBoth]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(6,0)
     lAB = Line(pA, pB)
@@ -330,8 +368,10 @@ def test_harmonic_both():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineHarmonicBoth")
     assert result.exists()
+    # --8<-- [end:LineHarmonicBoth]
 
 def test_gold_ratio():
+    # --8<-- [start:LineGoldRatio]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(6,0)
     lAB = Line(pA, pB)
@@ -348,8 +388,10 @@ def test_gold_ratio():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineGoldRatio")
     assert result.exists()
+    # --8<-- [end:LineGoldRatio]
 
 def test_normalize():
+    # --8<-- [start:LineNormalize]
     from euclid_geometry import Point, Line, TAU
     pA = Point(1, 1)
     pB = Point(5, 4)
@@ -373,8 +415,11 @@ def test_normalize():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineNormalize")
     assert result.exists()
+    # --8<-- [end:LineNormalize]
+
 
 def test_r_collinear_at():
+    # --8<-- [start:LineRCollinear]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(4, 0); pC = Point(1, 3)
     lAB = Line(pA, pB)
@@ -394,11 +439,13 @@ def test_r_collinear_at():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineRCollinear")
     assert result.exists()
+    # --8<-- [end:LineRCollinear]
 
 
 
 
 def test_r_orthogonal_at():
+    # --8<-- [start:LineROrthogonalAt]
     pA = Point(0, 0); pB = Point(2, 0); pC = Point(1, 1)
     lAB = Line(pA, pB)
     pD = lAB.r_orthogonal_at(pC, 0.5)
@@ -410,9 +457,9 @@ def test_r_orthogonal_at():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_labeled_points(
-                [(pA, "A", LP(dir=90)), (pB, "B", LP(dir=90)), (pC, "C", LP(dir=0,a=mn.DL))]
-            )
+            self.draw_labeled_points([
+                (pA, "A", LP(dir=90)), (pB, "B", LP(dir=90)), (pC, "C", LP(dir=0))
+            ])
             self.draw_line((pA, pB))
             emph = {"stroke_color":mn.RED}
             # ratio is 0.5 of the length of AB
@@ -433,10 +480,11 @@ def test_r_orthogonal_at():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineROrthogonalAt")
     assert result.is_file()
+    # --8<-- [end:LineROrthogonalAt]
 
 
-### from here only use `Make doc` in KI
 def test_ll_from():
+    # --8<-- [start:LineLlFrom]
     pA = Point(1, 1); pB = Point(2, 2)
     lAB = Line(pA, pB)
     pC = lAB.north_pa; pD = lAB.south_pa
@@ -457,8 +505,11 @@ def test_ll_from():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineLlFrom")
     assert result.is_file()
+    # --8<-- [end:LineLlFrom]
+
 
 def test_ortho_from():
+    # --8<-- [start:LineOrthoFrom]
     pA = Point(1, 1); pB = Point(3, 2)
     lAB = Line(pA, pB)
     pC = Point(1, 3)
@@ -477,8 +528,11 @@ def test_ortho_from():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineOrthoFrom")
     assert result.is_file()
+    # --8<-- [end:LineOrthoFrom]
+
 
 def test_mediator():
+    # --8<-- [start:LineMediator]
     pA = Point(0,0); pB = Point(5, 0)
     lAB = Line(pA, pB)
     pM = lAB.mid
@@ -495,9 +549,11 @@ def test_mediator():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineMediator")
     assert result.is_file()
+    # --8<-- [end:LineMediator]
 
 
 def test_collinear_at_distance():
+    # --8<-- [start:LineCollinearAtDistance]
     pA = Point(0,0); pB = Point(5, 2)
     lAB = Line(pA, pB)
     ln = lAB.collinear_at_distance(-1)
@@ -514,8 +570,10 @@ def test_collinear_at_distance():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineCollinearAtDistance")
     assert result.is_file()
+    # --8<-- [end:LineCollinearAtDistance]
 
 def test_intersect():
+    # --8<-- [start:LineIntersect]
     pI = Point(8,6); pA = Point(6,7); pB = Point(2, 9)
     pC = Point(10, 9); pD = Point(4, 0)
     lAB = Line(pA, pB); lCD = Line(pC, pD)
@@ -540,8 +598,10 @@ def test_intersect():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIntersect")
     assert result.is_file()
+    # --8<-- [end:LineIntersect]
 
 def test_equidistant_with():
+    # --8<-- [start:LineEquidistantWith]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(4, 1); pC = Point(0, 3); pD = Point(4, 2)
     lAB = Line(pA, pB); lCD = Line(pC, pD)
@@ -566,8 +626,10 @@ def test_equidistant_with():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineEquidistantWith.png")
     assert result.is_file()
+    # --8<-- [end:LineEquidistantWith]
 
 def test_circle():
+    # --8<-- [start:LineCircle]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(1,1)
     lAB = Line(pA, pB)
@@ -583,8 +645,10 @@ def test_circle():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineCircle")
     assert result.exists()
+    # --8<-- [end:LineCircle]
 
 def test_diameter():
+    # --8<-- [start:LineDiameter]
     pA = Point(0,0); pB = Point(1,1)
     lAB = Line(pA, pB)
     circle = lAB.diameter()
@@ -597,8 +661,10 @@ def test_diameter():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineDiameter")
     assert result.is_file()
+    # --8<-- [end:LineDiameter]
 
 def test_equilateral():
+    # --8<-- [start:LineEquilateral]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0, 2); pB = Point(3, 1)
@@ -617,8 +683,10 @@ def test_equilateral():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineEquilateral")
     assert result.is_file()
+    # --8<-- [end:LineEquilateral]
 
 def test_isosceles():
+    # --8<-- [start:LineIsosceles]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(1,2); pB = Point(3,1)
@@ -640,9 +708,11 @@ def test_isosceles():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineIsosceles")
     assert result.is_file()
+    # --8<-- [end:LineIsosceles]
 
-# work in progress
+
 def test_school():
+    # --8<-- [start:LineSchool]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(4,0)
@@ -659,8 +729,10 @@ def test_school():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSchool")
     assert result.is_file()
+    # --8<-- [end:LineSchool]
 
 def test_half():
+    # --8<-- [start:LineHalf]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(4,0)
@@ -677,9 +749,11 @@ def test_half():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineHalf")
     assert result.is_file()
+    # --8<-- [end:LineHalf]
 
 
 def test_two_angles():
+    # --8<-- [start:LineTwoAngles]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(4,1)
@@ -701,10 +775,11 @@ def test_two_angles():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineTwoAngles")
     assert result.is_file()
-
+    # --8<-- [end:LineTwoAngles]
 
 
 def test_s_x_s():
+    # --8<-- [start:LineSXS]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(5,0)
@@ -725,10 +800,12 @@ def test_s_x_s():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSXS")
     assert result.is_file()
+    # --8<-- [start:LineSXS]
 
 
 
 def test_s_a_x():
+    # --8<-- [start:LineSAX]
     from euclid_geometry import Point, Line
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     pA = Point(0,0); pB = Point(5,0)
@@ -750,8 +827,10 @@ def test_s_a_x():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSAX")
     assert result.exists()
+    # --8<-- [end:LineSAX]
 
 def test_x_a_s():
+    # --8<-- [start:LineXAS]
     from euclid_geometry import Point, Line
     pA = Point(0,0); pB = Point(5,0)
     lAB = Line(pA, pB)
@@ -772,9 +851,11 @@ def test_x_a_s():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineXAS")
     assert result.exists()
+    # --8<-- [end:LineXAS]
 
 
 def test_s_x_a():
+    # --8<-- [start:LineSXA]
     from euclid_geometry import Point, Line
     pA = Point(0, 0); pB = Point(5, 0)
     lAB = Line(pA, pB)
@@ -796,9 +877,11 @@ def test_s_x_a():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSXA")
     assert result.exists()
+    # --8<-- [end:LineSXA]
 
 
 def test_a_x_s():
+    # --8<-- [start:LineAXS]
     from euclid_geometry import Point, Line
     pA = Point(0, 0); pB = Point(5, 0)
     lAB = Line(pA, pB)
@@ -819,6 +902,7 @@ def test_a_x_s():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineAXS")
     assert result.exists()
+    # --8<-- [end:LineAXS]
 
 ##################################################
 # above this line are done
@@ -902,6 +986,7 @@ def test_square():
 # below this line are done
 ##############################################
 def test_projection():
+    # --8<-- [start:LineProjection]
     from euclid_geometry import Point, Line
     pa = Point(0, 0)
     pb = Point(4, 1)
@@ -926,8 +1011,10 @@ def test_projection():
 
     result = render_manim_scene(lambda: Draw(), "LineProjection")
     assert result.exists()
+    # --8<-- [end:LineProjection]
 
 def test_projection_ll():
+    # --8<-- [start:LineProjectionLL]
     from euclid_geometry import Point, Line
     pa = Point(0, 0)
     pb = Point(4, 1)
@@ -951,10 +1038,12 @@ def test_projection_ll():
             self.draw_line( (pm, pe) ); self.draw_labeled_point((pe, "e"))
             self.draw_line( (pn, pf) ); self.draw_labeled_point((pf, "f"))
             self.wait()
-    result = render_manim_scene(lambda: Draw(), "LineProjectLL")
+    result = render_manim_scene(lambda: Draw(), "LineProjectionLL")
     assert result.exists()
+    # --8<-- [end:LineProjectionLL]
     
 def test_affinity():
+    # --8<-- [start:LineAffinityPoints]
     from euclid_geometry import Point, Line
     pa = Point(0, 0)
     pb = Point(4, 1)
@@ -983,10 +1072,12 @@ def test_affinity():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineAffinityPoints")
     assert result.exists()
+    # --8<-- [end:LineAffinityPoints]
 
 
 
 def test_translation():
+    # --8<-- [start:LineTranslation]
     from euclid_geometry import Point, Line
     pA = Point(0, 0)
     pB = Point(1, 2)
@@ -1013,6 +1104,7 @@ def test_translation():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineTranslation")
     assert result.exists()
+    # --8<-- [end:LineTranslation]
 
 
 def test_reflection():

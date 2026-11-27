@@ -5,7 +5,7 @@ NC='\033[0m'   # no color
 
 # remove caches
 echo -e "${RED}Remove python caches${NC}"
-rm -rf dist build .pytest_cache .ruff_cache
+rm -rfv dist build .pytest_cache .ruff_cache .cache
 find . -type d -name __pycache__ -exec rm -rf {} +
 
 # remove coverage

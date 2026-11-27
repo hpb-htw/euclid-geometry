@@ -783,8 +783,7 @@ class BlueprintImg(Scene):
 
     def tear_down(self):
         super().tear_down()
-        write_png = os.environ.get(_WRITE_PNG)
-        print("GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG", write_png)
+        write_png = os.environ.get(_WRITE_PNG)        
         if write_png is not None:
             self._also_write_png()
         
@@ -792,9 +791,7 @@ class BlueprintImg(Scene):
 
 def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:
     r"""Rendern a Manim-Scene to video.
-    This function can only apply Manim configuration in the scene,
-    which is newly created in `scence_fn`.
-
+    
     <!-- ![BlueprintImgRenderManimScene](../zzz-media/videos/2160p30/BlueprintImgRenderManimScene.mp4) -->
     <video controls width="100%">
         <source src="../zzz-media/videos/2160p30/BlueprintImgRenderManimScene.mp4" type="video/mp4">
