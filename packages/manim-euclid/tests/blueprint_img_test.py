@@ -14,8 +14,8 @@ def test_draw_point():
     class DrawPoint(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_point(p)
-            self.draw_point(o)
+            self.draw_point(p, FadeIn)
+            self.draw_point(o, Create)
             self.wait()
     result = render_manim_scene(lambda : DrawPoint(), "BlueprintDrawPoint")
     assert result.exists()
@@ -124,63 +124,6 @@ def test_draw_labeled_point():
     # --8<-- [end:BlueprintImgDrawLabeledPoint]
 
 
-def test_add_label():
-    # --8<-- [start:BlueprintImgAddLabel]
-    axis = Blueprint.make_axis([0, 3], [0, 3])
-    p = 1.5 + 1.5j
-    class AddLabel(BlueprintImg):
-        def construct(self) -> None:
-            self.setup_axis(axis)
-            d = self.draw_point(p)
-            style = STYLE.label
-            mnLabel = MathTex("P", **style.to_dict())
-            partes = 5
-            an_unit = 360 / partes
-            for i in range(0, partes):
-                # label moves around point
-                an = i * an_unit
-                l = self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
-            self.wait()
-    # --8<-- [end:BlueprintImgAddLabel]
-
-    video = render_manim_scene(lambda: AddLabel(), "BlueprintImgAddLabel")
-    assert video.is_file()
-
-def test_add_tex_label():
-    # --8<-- [start:BlueprintImgAddTexLabel]
-    x_range = [0, 3]; y_range = [0, 3.5]
-    axis = Blueprint.make_axis(x_range, y_range)
-    p = 2+3j
-    class Draw(BlueprintImg):
-        def construct(self) -> None:
-            self.setup_axis(axis)
-            d = self.draw_point(p)
-            self.add_tex_label(d, r"\alpha", position=LP(0.5, 45), **{"fill_color": RED})
-            self.add_tex_label(d, f"2 + 3i", position=LP(1  ,180), animation=Create)
-
-    result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
-    assert result.is_file()
-    # --8<-- [end:BlueprintImgAddTexLabel]
-
-def test_add_text_label():
-    # --8<-- [start:BlueprintImgAddTexLabel]
-    x_range = [0, 3]; y_range = [0, 3.5]
-    axis = Blueprint.make_axis(x_range, y_range)
-    p = 2+3j
-    class Draw(BlueprintImg):
-        def construct(self) -> None:
-            self.setup_axis(axis)
-            d = self.draw_point(p)
-            self.add_text_label(d, r"Pkt mit Beschriftung: $\alpha$",
-                                position=LP(0.5, 90), **{"fill_color": RED})
-            self.add_text_label(d, r"Koordinaten: $2 + 3i$",
-                                position=LP(2  ,180), animation=Create)
-            self.wait()
-
-    result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
-    assert result.is_file()
-    # --8<-- [end:BlueprintImgAddTexLabel]
-
 def test_draw_labeled_points():
     # --8<-- [start:BlueprintImgDrawLabeledPoints]
     n = 3
@@ -214,8 +157,32 @@ def test_draw_line():
     assert result.is_file()
     # --8<-- [end:BlueprintImgDrawLine]
 
+def test_draw_lines():
+    # --8<-- [start:BlueprintImgDrawLines]
+    import math
+    pa = 0 + 0j; radius = 1.5
+    parts = 5
+    unit = 2*math.pi / parts
+    radial_fn = lambda i : math.cos(i*unit) + math.sin(i*unit)*1j
+    radial= [ ( pa, radius*radial_fn(i) ) for i in range(parts) ]
+
+    axis = Blueprint.make_axis([-radius,radius],[-radius,radius])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_point(pa)
+            self.draw_lines(radial, k=0.7, animation=FadeIn)  # ty: ignore[invalid-argument-type]
+            for l in radial:
+                self.draw_line(l, k=0.2, animation=Create, **{'stroke_color': RED})
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLines")
+    assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawLines]
+
+
 def test_draw_segment():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgDrawSegment]
     pa = 2.5 + 3.5j; pb = 0.5 + 1.5j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
@@ -230,7 +197,7 @@ def test_draw_segment():
     # --8<-- [end:BlueprintImgDrawSegment]
 
 def test_draw_segments():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgDrawSegments]
     pa = 2.5 + 3.5j; pb = 0.5 + 1.5j
     axis = Blueprint.make_axis([-3,3],[-4,4])
     class Draw(BlueprintImg):
@@ -245,7 +212,7 @@ def test_draw_segments():
     # --8<-- [end:BlueprintImgDrawSegments]
 
 def test_draw_vector():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgDrawVector]
     pa = 2.5 + 3.5j; pb = 0.5 + 4.5j; po = 0 + 0j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
@@ -322,13 +289,35 @@ def test_draw_circle():
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_circle( (c, t), animation=Create )
             self.draw_points([c, t])
+            self.draw_circle( (c, t), animation=Create )
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCircle")
     assert result.is_file()
     # --8<-- [end:BlueprintImgDrawCircle]
+
+def test_draw_circles():
+    # --8<-- [start:BlueprintImgDrawCircles]
+    import math
+    pt = 0+0j; radius = 2
+    parts = 5
+    unit = 2*math.pi/parts
+    center = lambda i : math.cos(i*unit) + math.sin(i*unit)*1j
+    circles = [ (radius*center(i), pt) for i in range(parts)]
+
+    axis = Blueprint.make_axis([-radius, radius], [-radius, radius], length_scale=0.8)
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_point(pt)
+            self.draw_circles(circles, animation=Create)
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCircles")
+    assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawCircles]
+
 
 def test_draw_compass():
     # --8<-- [start:BlueprintImgDrawCompass]

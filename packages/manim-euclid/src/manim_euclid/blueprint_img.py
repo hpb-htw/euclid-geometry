@@ -88,9 +88,15 @@ class BlueprintImg(Scene):
         Draws a point on the complex plane of this scene.
 
 
-        ![BlueprintDrawPoint](../zzz-media/images/BlueprintDrawPoint.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintDrawPoint.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintDrawPoint.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintDrawPoint"
+        ```
 
         Parameters
         ----------
@@ -115,9 +121,15 @@ class BlueprintImg(Scene):
         r"""
         Draws a list of Points on the complex plane at the same time.
 
-        ![BlueprintDrawPoints](../zzz-media/images/BlueprintDrawPoints.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawPoints.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawPoints.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawPoints"
+        ```
 
         Parameters
         ----------
@@ -142,6 +154,16 @@ class BlueprintImg(Scene):
                            animation:type[Animation]|None=None,
                            dot_kwargs:dict={}, label_kwargs:dict={}):
         r"""
+
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLabeledPoint"
+        ```
 
         Parameters
         ----------
@@ -173,10 +195,15 @@ class BlueprintImg(Scene):
 
         Usage:
 
-        <video controls width="100%">
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgAddLabel.png"
+            width="100%">
             <source src="../zzz-media/videos/2160p30/BlueprintImgAddLabel.mp4" type="video/mp4">
         </video>
 
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgAddLabel"
+        ```
 
         Parameters
         ----------
@@ -209,11 +236,15 @@ class BlueprintImg(Scene):
                       **kwargs)-> MathTex:
         r"""
 
-        ![Blueprint.add_tex_label](../zzz-media/images/BlueprintImgAddTexLabel.png)
-
-        Usage:
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgAddTexLabel.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgAddTexLabel.mp4" type="video/mp4">
+        </video>
         
-
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgAddTexLabel"
+        ```
 
         Parameters
         ----------
@@ -239,11 +270,15 @@ class BlueprintImg(Scene):
         r"""
         Add mixed label next to a Manim Dot
 
-        ![BlueprintAddTextLabel](../zzz-media/images/BlueprintImgAddTextLabel.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgAddTextLabel.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgAddTextLabel.mp4" type="video/mp4">
+        </video>
 
-        Usage:
-
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgAddTextLabel"
+        ```
 
         Parameters
         ----------
@@ -271,9 +306,15 @@ class BlueprintImg(Scene):
             animation:type[Animation]|None=None, **dot_config_kwargs):
         r"""
 
-        ![BlueprintImgDrawLabeledPoints](../zzz-media/images/BlueprintImgDrawLabeledPoints.png)
-
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
+        </video>
         
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLabeledPoints"
+        ```
 
         Parameters
         ----------
@@ -309,9 +350,15 @@ class BlueprintImg(Scene):
                   **kwargs):
         r"""
 
-        ![BlueprintImgDrawLine](../zzz-media/images/BlueprintImgDrawLine.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLine.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLine.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLine"
+        ```
 
         Parameters
         ----------
@@ -343,6 +390,27 @@ class BlueprintImg(Scene):
                    k:tuple[float,float|None]|float=(0.2,None),
                    animation:type[Animation]|None=None,
                    **kwargs):
+        r"""Draws a list of lines at the same time.
+
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLines.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLines.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLines"
+        ```
+
+        Parameters
+        ----------
+        ab : list[tuple[complex,complex] | TShape]
+            _description_
+        k : tuple[float,float | None] | float, optional
+            _description_, by default (0.2,None)
+        animation : type[Animation] | None, optional
+            _description_, by default None
+        """
         _k = (0.2, None)
         if isinstance(k, float):
             _k = (k, k)
@@ -362,9 +430,15 @@ class BlueprintImg(Scene):
                 animation:type[Animation]|None=None, **kwargs)-> Line:
         r"""
 
-        ![BlueprintImgDrawSegment](../zzz-media/images/BlueprintImgDrawSegment.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawSegment.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawSegment.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawSegment"
+        ```
 
         Parameters
         ----------
@@ -386,6 +460,16 @@ class BlueprintImg(Scene):
     def draw_segments(self, abs:list[tuple[complex,complex]],
                       animation:type[Animation]|None=None, **kwargs):
         r"""
+
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawSegments.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawSegments.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawSegments"
+        ```
 
         Parameters
         ----------
@@ -409,9 +493,15 @@ class BlueprintImg(Scene):
             animation:type[Animation]|None=None, **kwargs)-> Line:
         r"""
 
-        ![BlueprintImgDrawVector](../zzz-media/images/BlueprintImgDrawVector.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawVector.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawVector.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawVector"
+        ```        
 
         Parameters
         ----------
@@ -434,9 +524,15 @@ class BlueprintImg(Scene):
                             vector_style:dict={}, label_style:dict={}):
         r"""
 
-        ![BlueprintImgDrawLabeledVector](../zzz-media/images/BlueprintImgDrawLabeledVector.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLabeledVector.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLabeledVector.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLabeledVector"
+        ```
 
         Parameters
         ----------
@@ -478,7 +574,11 @@ class BlueprintImg(Scene):
                 animation:type[Animation]|None=None, **kwargs):
         r"""
 
-        ![BlueprintImgDrawPolygon](../zzz-media/images/BlueprintImgDrawPolygon.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawPolygon.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawPolygon.mp4" type="video/mp4">
+        </video>
 
         ```python
         --8<-- "blueprint_img_test.py:BlueprintImgDrawPolygon"
@@ -505,7 +605,11 @@ class BlueprintImg(Scene):
                     animation:type[Animation]|None=None, **kwargs):
         r"""
 
-        ![BlueprintImgDrawCircle](../zzz-media/images/BlueprintImgDrawCircle.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawCircle.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawCircle.mp4" type="video/mp4">
+        </video>
 
         ```python
         --8<-- "blueprint_img_test.py:BlueprintImgDrawCircle"
@@ -535,6 +639,16 @@ class BlueprintImg(Scene):
                      animation:type[Animation]|None=None, **kwargs)-> list[Circle]:
         r"""
 
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawCircles.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawCircles.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawCircles"
+        ```
+
         Parameters
         ----------
         circles
@@ -563,7 +677,11 @@ class BlueprintImg(Scene):
                     ):
         r"""Draw a compass trace with center point and though a point.
 
-        ![BlueprintImgDrawCompass](../zzz-media/images/BlueprintImgDrawCompass.png)
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawCompass.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawCompass.mp4" type="video/mp4">
+        </video>
 
         ```python
         --8<-- "blueprint_img_test.py:BlueprintImgDrawCompass"
@@ -612,6 +730,7 @@ class BlueprintImg(Scene):
                 angle=max(alpha.get_value() * total_angle, 0.0001),
                 arc_center=center,
                 color=arc.get_color(),
+                stroke_width=arc.get_stroke_width()
             )
         )
         _style = merge(STYLE.compass_arrow, arrow_style)
