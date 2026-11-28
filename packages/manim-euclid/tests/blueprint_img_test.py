@@ -7,7 +7,7 @@ from manim_euclid import (BlueprintImg, Blueprint, STYLE,
 from manim import *
 
 def test_draw_point():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintDrawPoint]
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([0,3], [0,3])
     p = 2 + 2j; o = 0 + 0j
@@ -19,10 +19,10 @@ def test_draw_point():
             self.wait()
     result = render_manim_scene(lambda : DrawPoint(), "BlueprintDrawPoint")
     assert result.exists()
-    # --8<-- [end:]
+    # --8<-- [end:BlueprintDrawPoint]
 
 def test_add_label():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgAddLabel]
     from manim_euclid import (BlueprintImg, Blueprint, STYLE,
                               render_manim_scene,
                               LabelPosition as LP)
@@ -43,10 +43,10 @@ def test_add_label():
             self.wait()
     result = render_manim_scene(lambda: AddLabel(), "BlueprintImgAddLabel")
     assert result.is_file()
-    # --8<-- [end:]
+    # --8<-- [end:BlueprintImgAddLabel]
 
 def test_add_tex_label():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgAddTexLabel]
     from manim_euclid import (BlueprintImg, Blueprint, STYLE,
                               render_manim_scene,
                               LabelPosition as LP)
@@ -61,10 +61,10 @@ def test_add_tex_label():
             self.add_tex_label(d, f"2 + 3i", position=LP(1  ,180), animation=Create)
     result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
     assert result.is_file()
-    # --8<-- [end:]
+    # --8<-- [end:BlueprintImgAddTexLabel]
 
 def test_add_text_label():    
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgAddTextLabel]
     from manim_euclid import (BlueprintImg, Blueprint, STYLE,
                               render_manim_scene,
                               LabelPosition as LP)
@@ -82,13 +82,13 @@ def test_add_text_label():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTextLabel")
     assert result.is_file()
-    # --8<-- [end:]
+    # --8<-- [end:BlueprintImgAddTextLabel]
 
 
 
 
 def test_draw_points():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgDrawPoints]
     axis = Blueprint.make_axis([0, 5], [0,5])
     points = [ i + i*1j for i in range(6)]
 
@@ -99,10 +99,10 @@ def test_draw_points():
 
     video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
     assert video.exists()
-    # --8<-- [end:]
+    # --8<-- [end:BlueprintImgDrawPoints]
 
 def test_draw_labeled_point():
-    # --8<-- [start:]
+    # --8<-- [start:BlueprintImgDrawLabeledPoint]
     axis = Blueprint.make_axis([-4,4], [-4, 4])
     point = 0+0j
     text = r"O=(0,0)"
@@ -121,10 +121,11 @@ def test_draw_labeled_point():
             self.wait()
     video = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoint")
     assert video.exists()
-    # --8<-- [end:]
+    # --8<-- [end:BlueprintImgDrawLabeledPoint]
 
 
 def test_add_label():
+    # --8<-- [start:BlueprintImgAddLabel]
     axis = Blueprint.make_axis([0, 3], [0, 3])
     p = 1.5 + 1.5j
     class AddLabel(BlueprintImg):
@@ -140,12 +141,13 @@ def test_add_label():
                 an = i * an_unit
                 l = self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
             self.wait()
-
+    # --8<-- [end:BlueprintImgAddLabel]
 
     video = render_manim_scene(lambda: AddLabel(), "BlueprintImgAddLabel")
     assert video.is_file()
 
 def test_add_tex_label():
+    # --8<-- [start:BlueprintImgAddTexLabel]
     x_range = [0, 3]; y_range = [0, 3.5]
     axis = Blueprint.make_axis(x_range, y_range)
     p = 2+3j
@@ -158,8 +160,10 @@ def test_add_tex_label():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgAddTexLabel]
 
 def test_add_text_label():
+    # --8<-- [start:BlueprintImgAddTexLabel]
     x_range = [0, 3]; y_range = [0, 3.5]
     axis = Blueprint.make_axis(x_range, y_range)
     p = 2+3j
@@ -175,8 +179,10 @@ def test_add_text_label():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgAddTexLabel]
 
 def test_draw_labeled_points():
+    # --8<-- [start:BlueprintImgDrawLabeledPoints]
     n = 3
     an_unit = 360/(n+1)
     points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1) ]
@@ -191,8 +197,10 @@ def test_draw_labeled_points():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawLabeledPoints]
 
 def test_draw_line():
+    # --8<-- [start:BlueprintImgDrawLine]
     pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
@@ -204,9 +212,10 @@ def test_draw_line():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLine")
     assert result.is_file()
-
+    # --8<-- [end:BlueprintImgDrawLine]
 
 def test_draw_segment():
+    # --8<-- [start:]
     pa = 2.5 + 3.5j; pb = 0.5 + 1.5j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
@@ -218,8 +227,10 @@ def test_draw_segment():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawSegment")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawSegment]
 
 def test_draw_segments():
+    # --8<-- [start:]
     pa = 2.5 + 3.5j; pb = 0.5 + 1.5j
     axis = Blueprint.make_axis([-3,3],[-4,4])
     class Draw(BlueprintImg):
@@ -231,8 +242,10 @@ def test_draw_segments():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawSegments")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawSegments]
 
 def test_draw_vector():
+    # --8<-- [start:]
     pa = 2.5 + 3.5j; pb = 0.5 + 4.5j; po = 0 + 0j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
@@ -249,8 +262,10 @@ def test_draw_vector():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawVector")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawVector]
 
 def test_draw_labeled_vector():
+    # --8<-- [start:BlueprintImgDrawLabeledVector]
     from manim_euclid import VectorStyle, LabelStyle, LabelPosition as LP
     pa = 2 + 0.5j; pb = 0.5 + 4.5j
     axis = Blueprint.make_axis([0,3],[0,5])
@@ -273,6 +288,7 @@ def test_draw_labeled_vector():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledVector")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawLabeledVector]
 
 
 def test_draw_polygon():
@@ -335,8 +351,7 @@ def test_draw_compass():
                 (d,t), (10,10), 
                 animation_time=2
             )
-            self.draw_point(t, FadeIn)
-            self.wait()
+            self.draw_point(t, FadeIn)            
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCompass")
     assert result.is_file()
     pass
@@ -355,11 +370,11 @@ def test_draw_compass():
 
 #################################################################
 # test standalone function
-def test_render_manim_image():
+def test_render_manim_scene():
     # --8<-- [start:BlueprintTestGeneralUsage]
     from manim_euclid import render_manim_scene, STYLE, Style, styling
     from manim import Square, Transform
-    class SquareToCircle(Scene):
+    class SquareToCircle(BlueprintImg):
         def construct(self):
             self.camera.background_color = STYLE.scene.background_color
             circle = Circle().scale(0.5)
@@ -380,9 +395,9 @@ def test_render_manim_image():
 
 def test_render_manim_image():
     # --8<-- [start:BlueprintImgRenderManimImage]
-    from manim_euclid import render_manim_scene, STYLE, Style, styling
+    from manim_euclid import render_manim_image, STYLE, Style, styling
     from manim import Square, Transform
-    class SquareToCircle(Scene):
+    class SquareToCircle(BlueprintImg):
         def construct(self):
             self.camera.background_color = STYLE.scene.background_color
             circle = Circle().scale(0.5)

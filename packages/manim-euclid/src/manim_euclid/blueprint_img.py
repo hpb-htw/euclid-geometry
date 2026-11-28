@@ -1,4 +1,4 @@
-from zensical.extensions.media import _style
+import manim
 import os
 import logging
 from pathlib import Path
@@ -644,23 +644,32 @@ class BlueprintImg(Scene):
         self.remove(partial_arc,arrow)
         self.add(arc)
 
+    # -------------------------------------
     # render image
     # -------------------------------------
     def _also_write_png(self):
         self.renderer.update_frame(self)
-        png_path = Path(self.renderer.file_writer.image_file_path)
+        png_path = Path(self.renderer.file_writer.image_file_path)        
+        manim_logger = logging.getLogger("manim")        
+        manim_logger.info(f"Image file '{png_path}'")
         png_path.parent.mkdir(parents=True, exist_ok=True)
         self.renderer.camera.get_image().save(png_path) # ty: ignore[missing-union-attribute]
+        
 
     def tear_down(self):
         super().tear_down()
         write_png = os.environ.get(_WRITE_PNG)        
-        if write_png is not None:
-            self._also_write_png()
+        if (write_png is not None) :
+            manim_logger = logging.getLogger("manim")
+            if (not config.save_last_frame):                
+                manim_logger.info(f"Also create png")
+                self._also_write_png()
+            else:
+                manim_logger.info(f"Manim is configured to write png: config.save_last_frame={config.save_last_frame}")
         
 
 
-def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:
+def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.INFO)-> Path:
     r"""Rendern a Manim-Scene to video.
     
     <!-- ![BlueprintTestGeneralUsage](../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4) -->
@@ -709,7 +718,7 @@ def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.WAR
         manim_logger.setLevel(manim_log_level)
 
 
-def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:
+def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.INFO)-> Path:
     r"""Rendern a Manim-Scene to image.
     This function can only apply Manim configuration in the scene,
     which is newly created in `scence_fn`.
