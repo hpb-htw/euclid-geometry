@@ -1,7 +1,5 @@
 # BlueprintImg
 
-(Almost Drop-in) Replacement for BlueprintImage
-
 ::: manim_euclid.BlueprintImg
     options:
       show_root_heading: true

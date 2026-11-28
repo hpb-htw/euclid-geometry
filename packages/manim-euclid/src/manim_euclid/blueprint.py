@@ -1,3 +1,4 @@
+from markdown.test_tools import Kwargs
 import math
 from typing import NamedTuple, Protocol
 
@@ -42,30 +43,11 @@ class Blueprint:
     r"""
     generates [`MObject`][manim.MObject] in conjunction with a [`ComplexPlane`][manim.ComplexPlane].
 
-    For most common usecases one can extend the ready-to-run class
+    For most common use cases one can extend the ready-to-run class
     [`BlueprintImg`][manim_euclid.BlueprintImg] as followings:
 
-    ```pycon
-    >>> # file: common-case.py
-    >>> from manim_euclid import BlueprintImg, render_manim_scene, render_manim_image
-    >>> p = 1 + 3j; o = -1 + 4j
-    >>> # other construction ....
-    >>> axis = Blueprint.make_axis([-1, 1], [0, 4])
-    >>> class DrawPoint(BlueprintImg):
-    ...     def construct(self) -> None:
-    ...         # always call `setup_axis` at first to set up axis and the attribute
-    ...         # `bp:Blueprint`
-    ...         self.setup_axis(axis)
-    ...         self.draw_point(p)
-    ...         self.draw_point(o)
-    ...         self.wait()
-    >>> video = render_manim_scene(lambda : DrawPoint(), "BlueprintCommonCaseUsage")
-    >>> video.exists()
-    True
-    >>> img = render_manim_image(lambda : DrawPoint(), "BlueprintCommonCaseUsageImage")
-    >>> img.exists()
-    True
-    >>>
+    ```python
+    --8<-- "blueprint_test.py:BlueprintTestGeneralUsage"
     ```
 
     Instead of using [`render_manim_scene`][manim_euclid.render_manim_scene],
@@ -77,48 +59,13 @@ class Blueprint:
 
     The result is shown below:
 
-    [Video: BlueprintCommonCaseUsage](../zzz-media/videos/2160p30/BlueprintCommonCaseUsage.mp4)
+    [Video: BlueprintTestGeneralUsage](../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4)
 
-    ![BlueprintCommonCaseUsageImage](../zzz-media/images/BlueprintCommonCaseUsageImage.png)
+    ![BlueprintTestGeneralUsage](../zzz-media/images/BlueprintTestGeneralUsage.png)
 
-    Here is an example of low-level usage of `Blueprint` as general purpose bridge between constructions and
-    Manim Scene.
+    
 
-    ![BlueprintGeneralUsage](../zzz-media/images/BlueprintGeneralPurpose.png)
-
-    ```pycon
-    >>> import manim as mn
-    >>> from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE
-    >>> class DrawPoints(mn.Scene):
-    ...     def __init__(self):
-    ...         super().__init__()
-    ...         self.axis = Blueprint.make_axis([-1, 1], [0, 4])
-    ...         self.bp = Blueprint(self.axis)
-    ...
-    ...     def setup_background(self):
-    ...         self.camera.background_color = STYLE.scene.background_color
-    ...
-    ...     def initial_grid(self):
-    ...         self.play(mn.Create(self.bp.grid), run_time=3)
-    ...         self.play(mn.Create(self.bp.ticks), run_time=1)
-    ...
-    ...     def draw(self):
-    ...         a = self.bp.map_point( 1 + 3j)
-    ...         b = self.bp.map_point(-1 + 4j)
-    ...         self.play( mn.Create(a), mn.Create(b) )
-    ...
-    ...     def construct(self) -> None:
-    ...         # one can comment out one of these method call to save time
-    ...         # during devlopment time
-    ...         self.setup_background()
-    ...         self.initial_grid()
-    ...         self.draw()
-    ...         self.wait()
-    >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintGeneralPurpose")
-    >>> img.exists()
-    True
-    >>>
-    ```
+   
 
     """
 
@@ -296,15 +243,11 @@ class Blueprint:
         Returns
         -------
 
-        """
-        vector_style = STYLE.vector
-        vector_style = merge(vector_style, vector_kwargs).to_dict()
-        tip = vector_style["tip"]
-        del vector_style["tip"]
-        del vector_style['tip_length']
-        del vector_style['tip_width']
-        #ab = self.map_line(v_ab, (0,0), **vector_style)
-        #ab.add_tip(tip)
+        """        
+        _style = merge(STYLE.vector, vector_kwargs)
+        tip = _style.tip()
+        vector_style = _style.to_dict(exclude=('tip', 'tip_length', 'tip_width'))
+        
         a = Dot(self.complex_plane.n2p(v_ab[0]))
         b = Dot(self.complex_plane.n2p(v_ab[1]))
         ab = Arrow(a.get_center(), b.get_center(), **vector_style)
@@ -328,8 +271,43 @@ class Blueprint:
         t = self.complex_plane.n2p(through)
         r = np.linalg.norm(c - t)
         circle_style = merge(STYLE.circle, circle_kwarg).to_dict()
-        circle = Circle(radius=r, arc_center=c, **circle_style)
-        return circle
+        mn_circle = Circle(radius=r, arc_center=c, **circle_style)
+        return mn_circle
+
+    def map_compass(self, circle:tuple[complex, complex]|TShape, 
+                          d:float|tuple[float,float], 
+                          compass_style:dict={}, 
+                          center_style:dict={},
+                          through_style:dict={}) -> tuple[Arc,Dot, Dot]:
+        r"""
+        return a tuple of Arc, center:Dot, through:Dot
+        """
+        if isinstance(circle, tuple):
+            center, through = circle
+        else:
+            center, through = circle.get()
+        if isinstance(d, float):
+            d1, d2 = d,d
+        elif isinstance(d, tuple):
+            d1, d2 = d
+        c = self.complex_plane.n2p(center)
+        t = self.complex_plane.n2p(through)
+        v = t - c
+        r = np.linalg.norm(v)
+        theta = angle_of_vector(v)
+        style_compass = merge(STYLE.compass, compass_style).to_dict()
+        # 
+        c_dot = self.map_point(center, **center_style)
+        t_dot = self.map_point(through, **through_style)
+        return ( Arc(
+            radius=r, 
+            start_angle=theta - d1*DEGREES,
+            angle=(d1 + d2)*DEGREES, 
+            arc_center=c, 
+            **style_compass
+        ), c_dot, t_dot )
+
+
 
     @staticmethod
     def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y=None,

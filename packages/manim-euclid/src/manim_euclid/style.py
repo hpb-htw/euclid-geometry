@@ -5,14 +5,16 @@ from dataclasses import dataclass, field, fields, is_dataclass, asdict, replace
 from typing import Any, Final, Self, get_type_hints, Iterator, Mapping
 
 import manim as mm
-from manim import ArrowTriangleFilledTip
+from manim import ArrowTriangleFilledTip, ManimColor
 
 COLORS = ['#1b9e77','#d95f02','#7570b3','#e7298a',
           '#66a61e','#e6ab02','#a6761d','#666666']
 OBJECTS = ['line', 'circle', 'vector', 'polygon',
-           'ellipse', 'parable', 'hyperbole', 'others']
+           'ellipse', 'parable', 'hyperbole', 'compass']
 
-COLOR_MAP = dict(zip(OBJECTS, COLORS))
+MN_COLORS = [ManimColor(c) for c in COLORS]
+
+COLOR_MAP = dict(zip(OBJECTS, MN_COLORS))
 
 class _FromDict:
     @classmethod
@@ -68,8 +70,13 @@ class VectorStyle(_FromDict):
     tip_length:float=0.4
     tip_width:float=0.25
     buff:float = 0.05
-    tip: ArrowTriangleFilledTip = ArrowTriangleFilledTip(fill_color=COLOR_MAP['vector'],
-                                                         length=tip_length, width=tip_width)
+
+    def tip(self):
+        return ArrowTriangleFilledTip(
+            fill_color=self.fill_color,
+            length=self.tip_length, 
+            width=self.tip_width
+        )
 
 @dataclass()
 class PolygonStyle(_FromDict):
@@ -85,6 +92,28 @@ class CircleStyle(_FromDict):
     stroke_color: mm.ManimColor = COLOR_MAP['circle']
     stroke_width: float = 3
 
+@dataclass()
+class CompassStyle(_FromDict):
+    r"""Style for Compass"""
+    fill_color: mm.ManimColor = COLOR_MAP['compass']
+    stroke_color: mm.ManimColor = COLOR_MAP['compass']
+    stroke_width: float = 2
+
+@dataclass
+class CompassArrowStyle(_FromDict):    
+    fill_color: mm.ManimColor = COLOR_MAP['compass']
+    stroke_color:mm.ManimColor=COLOR_MAP['compass']
+    stroke_width: float = 2
+
+    tip_length:float=0.4
+    tip_width:float=0.125
+
+    def tip(self):
+        return ArrowTriangleFilledTip(
+            fill_color=self.fill_color,
+            length=self.tip_length, 
+            width=self.tip_width
+        )
 
 
 @dataclass()
@@ -172,6 +201,8 @@ class Style(_FromDict):
     vector: VectorStyle = field(default_factory=VectorStyle)
     polygon: PolygonStyle = field(default_factory=PolygonStyle)
     circle: CircleStyle = field(default_factory=CircleStyle)
+    compass: CompassStyle = field(default_factory=CompassStyle)
+    compass_arrow: CompassArrowStyle = field(default_factory=CompassArrowStyle)
     label: LabelStyle = field(default_factory=LabelStyle)
     axis: AxisStyle = field(default_factory=AxisStyle)
     grid: GridStyle = field(default_factory=GridStyle)
@@ -229,16 +260,7 @@ def styling(style: Style) -> Iterator[Style]:
     """customize styling. Usage:
 
     ```python
-    >>> from manim_euclid import Style, STYLE
-    >>> custom = Style()
-    >>> custom.dot.radius = 0.1
-    >>> print(STYLE.dot.radius)        #
-    0.05
-    >>> with styling(custom):
-    ...     print(STYLE.dot.radius, STYLE.axis.font_size)
-    ...     # customized value for dot.radius, but default value for axis.font_size
-    0.1 24
-    >>>
+    --8<-- "style_test.py:StyleCustomizeStyle"
     ```
 
     """

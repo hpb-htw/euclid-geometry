@@ -1,9 +1,10 @@
+from zensical.extensions.media import _style
 import os
 import logging
 from pathlib import Path
 from typing import Callable, Sequence
 
-from .style import STYLE, merge
+from .style import STYLE, merge, _FromDict
 from .blueprint import Blueprint, LabelPosition, TShape
 
 from manim import *
@@ -15,6 +16,8 @@ Z_INDEX_LABEL = 5
 
 # environ variable to set if also write png 
 _WRITE_PNG = "MNE_WRITE_PNG"
+
+Animator = Callable[..., Animation]
 
 class BlueprintImg(Scene):
     r"""
@@ -87,20 +90,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintDrawPoint](../zzz-media/images/BlueprintDrawPoint.png)
 
-        ```pycon
-        >>> from manim_euclid import Blueprint, BlueprintImg, render_manim_image
-        >>> axis = Blueprint.make_axis([0,3], [0,3])
-        >>> p = 2 + 2j; o = 0 + 0j
-        >>> class DrawPoint(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_point(p)
-        ...         self.draw_point(o)
-        >>> img = render_manim_image(lambda : DrawPoint(), "BlueprintDrawPoint")
-        >>> img.exists()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -127,20 +117,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintDrawPoints](../zzz-media/images/BlueprintDrawPoints.png)
 
-        ```pycon
-        >>> from manim_euclid import BlueprintImg, Blueprint, render_manim_image
-        >>> axis = Blueprint.make_axis([0, 5], [0,5])
-        >>> points = [ i + i*1j for i in range(6)]
-        >>>
-        >>> class DrawPoints(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_points(points)
-        >>> img = render_manim_image(lambda : DrawPoints(), "BlueprintDrawPoints")
-        >>> img.exists()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -201,32 +178,6 @@ class BlueprintImg(Scene):
         </video>
 
 
-        ```pycon
-        >>> from manim_euclid import (BlueprintImg, Blueprint, STYLE,
-        ...                  render_manim_image,
-        ...                  LabelPosition as LP)
-        >>> axis = Blueprint.make_axis([0, 3], [0, 3])
-        >>> p = 1.5 + 1.5j
-        >>> class AddLabel(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         d = self.draw_point(p)
-        ...         style = STYLE.label
-        ...         mnLabel = MathTex("P", **style.to_dict())
-        ...         partes = 5
-        ...         an_unit = 360 / partes
-        ...         for i in range(0, partes):
-        ...             # label moves around point
-        ...             an = i * an_unit
-        ...             l = self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
-        ...         self.wait()
-        >>> video = render_manim_scene(lambda: AddLabel(), "BlueprintImgAddLabel")
-        >>> video.is_file()
-        True
-        >>>
-        ```
-
-
         Parameters
         ----------
         dot
@@ -261,26 +212,8 @@ class BlueprintImg(Scene):
         ![Blueprint.add_tex_label](../zzz-media/images/BlueprintImgAddTexLabel.png)
 
         Usage:
-        ```pycon
-        >>> from manim import *
-        >>> from manim_euclid import (BlueprintImg, Blueprint, STYLE,
-        ...                  render_manim_image,
-        ...                  LabelPosition as LP)
-        >>> x_range = [0, 3]; y_range = [0, 3.5]
-        >>> axis = Blueprint.make_axis(x_range, y_range)
-        >>> p = 2+3j
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         d = self.draw_point(p)
-        ...         self.add_tex_label(d, r"\alpha", position=LP(0.5, 45), **{"fill_color": RED})
-        ...         self.add_tex_label(d, f"2 + 3i", position=LP(1  ,180), animation=Create)
+        
 
-        >>> img = render_manim_image(lambda: Draw(), "BlueprintImgAddTexLabel")
-        >>> img.is_file()
-        True
-        >>>
-        ```
 
         Parameters
         ----------
@@ -310,28 +243,7 @@ class BlueprintImg(Scene):
 
         Usage:
 
-        ```pycon
-        >>> from manim import *
-        >>> from manim_euclid import (BlueprintImg, Blueprint, STYLE,
-        ...                  render_manim_image,
-        ...                  LabelPosition as LP)
-        >>> x_range = [0, 3]; y_range = [0, 3.5]
-        >>> axis = Blueprint.make_axis(x_range, y_range)
-        >>> p = 2+3j
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         d = self.draw_point(p)
-        ...         self.add_text_label(d, r"Pkt mit Beschriftung: $\alpha$",
-        ...                             position=LP(0.5, 90), **{"fill_color": RED})
-        ...         self.add_text_label(d, r"Koordinaten: $2 + 3i$",
-        ...                             position=LP(2  ,180), animation=Create)
-        ...         self.wait()
-        >>> img = render_manim_image(lambda: Draw(), "BlueprintImgAddTextLabel")
-        >>> img.is_file()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -361,28 +273,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawLabeledPoints](../zzz-media/images/BlueprintImgDrawLabeledPoints.png)
 
-        ```pycon
-        >>> from manim import *
-        >>> from manim_euclid import (BlueprintImg,
-        ...                  render_manim_image,
-        ...                  LabelPosition as LP)
-        >>> n = 3
-        >>> an_unit = 360/(n+1)
-        >>> points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1)]
-        >>> reverted_points = [ (i-n + i*1j, f"I_{i}")          for i in range(n+1) ]
-        >>> axis = Blueprint.make_axis([-n,0], [0, n])
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_labeled_points(points, animation=FadeIn)
-        ...         self.draw_labeled_points(reverted_points, animation=FadeIn)
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLabeledPoints")
-        >>> result.is_file()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -420,21 +311,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawLine](../zzz-media/images/BlueprintImgDrawLine.png)
 
-        ```pycon
-        >>> pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
-        >>> axis = Blueprint.make_axis([0,3],[0,5])
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_points([pa, pb], animation=FadeIn )
-        ...         self.draw_line( (pa,pb), animation=Create )
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLine")
-        >>> result.is_file()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -487,21 +364,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawSegment](../zzz-media/images/BlueprintImgDrawSegment.png)
 
-        ```pycon
-        >>> pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
-        >>> axis = Blueprint.make_axis([0,3],[0,5])
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_points([pa, pb], animation=FadeIn )
-        ...         self.draw_segment( (pa,pb), animation=Create )
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawSegment")
-        >>> result.is_file()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -548,22 +411,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawVector](../zzz-media/images/BlueprintImgDrawVector.png)
 
-        ```pycon
-        >>> pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
-        >>> axis = Blueprint.make_axis([0,3],[0,5])
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_point( 0+0j )
-        ...         self.draw_points([pa, pb], animation=FadeIn )
-        ...         self.draw_vector( (pa,pb), animation=FadeIn )
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawVector")
-        >>> result.is_file()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -588,32 +436,7 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawLabeledVector](../zzz-media/images/BlueprintImgDrawLabeledVector.png)
 
-        ```pycon
-        >>> from manim_euclid import VectorStyle, LabelStyle, LabelPosition as LP
-        >>> pa = 2 + 0.5j; pb = 0.5 + 4.5j
-        >>> axis = Blueprint.make_axis([0,3],[0,5])
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_point( 0+0j )
-        ...         self.draw_points([pa, pb], animation=FadeIn )
-        ...         vector_style = VectorStyle()
-        ...         vector_style.stroke_width = 8
-        ...         label_style = LabelStyle()
-        ...         label_style.fill_color = "#FF0000"
-        ...         self.draw_labeled_vector( (pa,pb), r"\vec{v}",
-        ...                                   proportion=0.75, position=LP(0.5,80),
-        ...                                   animation=FadeIn,
-        ...                                   vector_style=vector_style.to_dict(),
-        ...                                   label_style=label_style.to_dict()
-        ...                                   )
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawLabeledVector")
-        >>> result.is_file()
-        True
-        >>>
-        ```
+        
 
         Parameters
         ----------
@@ -657,27 +480,8 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawPolygon](../zzz-media/images/BlueprintImgDrawPolygon.png)
 
-        ```pycon
-        >>> import math
-        >>> parts = 5
-        >>> unit = (2*math.pi)/parts
-        >>> l = 2.5
-        >>> phi = lambda i : i*unit + math.pi/4
-        >>> x = lambda i : l*math.cos(phi(i))
-        >>> y = lambda i : l*math.sin(phi(i))*1j
-        >>> points = [ x(i) +  y(i) for i in range(parts) ]
-        >>> axis = Blueprint.make_axis([-l,l], [-l, l])
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axis)
-        ...         self.draw_points(points)
-        ...         self.draw_polygon(points, animation=Create)
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawPolygon")
-        >>> result.is_file()
-        True
-        >>>
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawPolygon"
         ```
 
 
@@ -703,21 +507,8 @@ class BlueprintImg(Scene):
 
         ![BlueprintImgDrawCircle](../zzz-media/images/BlueprintImgDrawCircle.png)
 
-        ```pycon
-        >>> c = 2.5 + 2.5j
-        >>> t = 0 + 0j
-        >>> axix = Blueprint.make_axis([0, 5], [0, 5], length_scale=0.8)
-        >>> class Draw(BlueprintImg):
-        ...     def construct(self) -> None:
-        ...         self.setup_axis(axix)
-        ...         self.draw_circle( (c, t), animation=Create )
-        ...         self.draw_points([c, t])
-        ...         self.wait()
-        ...
-        >>> result = render_manim_image(lambda: Draw(), "BlueprintImgDrawCircle")
-        >>> result.is_file()
-        True
-        >>>
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawCircle"
         ```
 
         Parameters
@@ -739,15 +530,6 @@ class BlueprintImg(Scene):
             self.play( animation(c) )
         return c
 
-    """ #TODO: also create a PNG file do it later
-    def tear_down(self) -> None:
-        super().tear_down()
-        if not config.save_last_frame:
-            png_path = Path(self.renderer.file_writer.image_file_path)
-            png_path.parent.mkdir(parents=True, exist_ok=True)
-            self.renderer.camera.get_image().save(png_path)
-    """
-    pass
 
     def draw_circles(self, circles:list[tuple[complex, complex]|TShape],
                      animation:type[Animation]|None=None, **kwargs)-> list[Circle]:
@@ -771,15 +553,104 @@ class BlueprintImg(Scene):
             self.play(animation(group))
         return c
 
+    def draw_compass(self, 
+                    circle:tuple[complex,complex], 
+                    d:float|tuple[float,float],
+                    animation_time:float=0, 
+                    compass_style:dict={},
+                    center_style:dict={},
+                    arrow_style:dict={}
+                    ):
+        r"""Draw a compass trace with center point and though a point.
+
+        ![BlueprintImgDrawCompass](../zzz-media/images/BlueprintImgDrawCompass.png)
+
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawCompass"
+        ```
+
+        Parameters
+        ----------
+        circle : tuple[complex,complex]
+            defines the center and through point of the compass arc
+        d : float | tuple[float,float]
+            delta angle in degree of compass trace before and after the though point.
+            If it is a float, the value is used for both before and after angle.
+            If it is a tuple[float,float] the first value is used for before angle, the second for the after
+        animation_time : float, optional
+            how long does the animation take, zero or negative means no animation
+        compass_style : dict, optional
+            if the argument is empty, `STYLE.compass` is used for look-and-feel
+        center_style : dict, optional
+            if the argument is empty, `STYLE.dot` is used to draw center
+        arrow_style : dict, optional
+            if the argument is empty, `STYLE.compass_arrow` is used for look and feel of arrow
+        """
+        arc, center, _ = self.bp.map_compass(circle, d, 
+                compass_style, center_style
+        )
+        if animation_time > 0:
+            self._draw_arc_with_arrow(arc, center, 
+                    arrow_style, run_time=animation_time
+            )
+        else:
+            self.add(arc)
+
+    def _draw_arc_with_arrow(self, arc, C, arrow_style, run_time=3):
+        center = C.get_center()
+
+        radius = arc.radius
+        start_angle = arc.start_angle
+        total_angle = arc.angle
+
+        alpha = ValueTracker(0)
+
+        partial_arc = always_redraw(
+            lambda: Arc(
+                radius=radius,
+                start_angle=start_angle,
+                angle=max(alpha.get_value() * total_angle, 0.0001),
+                arc_center=center,
+                color=arc.get_color(),
+            )
+        )
+        _style = merge(STYLE.compass_arrow, arrow_style)
+        tip = _style.tip()
+        arrow_style = _style.to_dict(exclude=('tip', 'tip_length', 'tip_width'))
+
+        def make_arrow():
+            arrow = Arrow(
+                center,
+                center + radius * np.array([
+                    np.cos(start_angle + alpha.get_value() * total_angle),
+                    np.sin(start_angle + alpha.get_value() * total_angle),
+                    0
+                ]),
+                buff=0,
+                **arrow_style,                
+            )
+            arrow.pop_tips()
+            arrow.add_tip(tip)
+            return arrow
+
+        arrow = always_redraw(make_arrow)
+
+        self.add(partial_arc, arrow)
+        self.play(
+            alpha.animate.set_value(1),
+            run_time=run_time,
+            rate_func=linear,
+        )
+        self.remove(partial_arc,arrow)
+        self.add(arc)
+
+    # render image
     # -------------------------------------
     def _also_write_png(self):
         self.renderer.update_frame(self)
-        fw = self.renderer.file_writer
-        #img_dir = Path(config.get_dir("images_dir", scene_name=fw.output_name))
-        img_dir = Path(config.media_dir) / "images"
-        img_dir.mkdir(parents=True, exist_ok=True)
-        out = img_dir / f"{fw.output_name}.png"
-        self.renderer.camera.get_image().save(out)  # ty: ignore[missing-union-attribute]
+        png_path = Path(self.renderer.file_writer.image_file_path)
+        png_path.parent.mkdir(parents=True, exist_ok=True)
+        self.renderer.camera.get_image().save(png_path) # ty: ignore[missing-union-attribute]
 
     def tear_down(self):
         super().tear_down()
@@ -792,41 +663,13 @@ class BlueprintImg(Scene):
 def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.WARNING)-> Path:
     r"""Rendern a Manim-Scene to video.
     
-    <!-- ![BlueprintImgRenderManimScene](../zzz-media/videos/2160p30/BlueprintImgRenderManimScene.mp4) -->
+    <!-- ![BlueprintTestGeneralUsage](../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4) -->
     <video controls width="100%">
-        <source src="../zzz-media/videos/2160p30/BlueprintImgRenderManimScene.mp4" type="video/mp4">
+        <source src="../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4" type="video/mp4">
     </video>
 
-    ```pycon
-    >>> import manim as mn
-    >>> from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE
-    >>> class DrawPoints(mn.Scene):
-    ...     def __init__(self):
-    ...         super().__init__()
-    ...         self.axis = Blueprint.make_axis([-1, 1], [0, 4])
-    ...         self.bp = Blueprint(self.axis)
-    ...
-    ...     def setup_background(self):
-    ...         self.camera.background_color = STYLE.scene.background_color
-    ...
-    ...     def initial_grid(self):
-    ...         self.play(mn.Create(self.bp.grid), run_time=3)
-    ...         self.play(mn.Create(self.bp.ticks), run_time=1)
-    ...
-    ...     def draw(self):
-    ...         a = self.bp.map_point( 1 + 3j)
-    ...         b = self.bp.map_point(-1 + 4j)
-    ...         self.play( mn.Create(a), mn.Create(b) )
-    ...
-    ...     def construct(self) -> None:
-    ...         self.setup_background()
-    ...         self.initial_grid()
-    ...         self.draw()
-    ...         self.wait()
-    >>> img = render_manim_scene(lambda : DrawPoints(), "BlueprintImgRenderManimScene")
-    >>> img.exists()
-    True
-    >>>
+    ```python
+    --8<-- "blueprint_test.py:BlueprintTestGeneralUsage"
     ```
 
     Parameters
@@ -872,27 +715,10 @@ def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.WAR
     which is newly created in `scence_fn`.
 
     ```python
-    >>> from manim_euclid import render_manim_image, STYLE, Style, styling
-    >>> from manim import *
-    >>> class SquareToCircle(Scene):
-    ...     def construct(self):
-    ...         self.camera.background_color = STYLE.scene.background_color
-    ...         circle = Circle().scale(0.5)
-    ...         circle.set_fill(PINK, opacity=0.5)
-    ...
-    ...         square = Square().scale(0.5)
-    ...         square.rotate(PI / 4)
-    ...
-    ...         self.play(Create(square))
-    ...         self.play(Transform(square, circle))
-    >>> customized_style = Style()
-    >>> customized_style.scene.background_color = "#7bffff"
-    >>> with styling(customized_style):
-    ...     img = render_manim_image(lambda : SquareToCircle(), "BlueprintImgSquareToCircle")
-    >>> img.is_file()
-    True
-    >>>
+    --8<-- "blueprint_img_test.py:BlueprintImgRenderManimImage"
     ```
+
+    ![BlueprintImgRenderManimImage](../zzz-media/images/BlueprintImgRenderManimImage.png)
 
     Parameters
     ----------

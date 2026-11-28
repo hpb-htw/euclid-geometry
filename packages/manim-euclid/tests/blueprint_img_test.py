@@ -6,10 +6,89 @@ from manim_euclid import (BlueprintImg, Blueprint, STYLE,
                           VectorStyle, LabelStyle)
 from manim import *
 
+def test_draw_point():
+    # --8<-- [start:]
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([0,3], [0,3])
+    p = 2 + 2j; o = 0 + 0j
+    class DrawPoint(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_point(p)
+            self.draw_point(o)
+            self.wait()
+    result = render_manim_scene(lambda : DrawPoint(), "BlueprintDrawPoint")
+    assert result.exists()
+    # --8<-- [end:]
+
+def test_add_label():
+    # --8<-- [start:]
+    from manim_euclid import (BlueprintImg, Blueprint, STYLE,
+                              render_manim_scene,
+                              LabelPosition as LP)
+    axis = Blueprint.make_axis([0, 3], [0, 3])
+    p = 1.5 + 1.5j
+    class AddLabel(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            d = self.draw_point(p)
+            style = STYLE.label
+            mnLabel = MathTex("P", **style.to_dict())
+            partes = 5
+            an_unit = 360 / partes
+            for i in range(0, partes):
+                # label moves around point
+                an = i * an_unit
+                l = self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
+            self.wait()
+    result = render_manim_scene(lambda: AddLabel(), "BlueprintImgAddLabel")
+    assert result.is_file()
+    # --8<-- [end:]
+
+def test_add_tex_label():
+    # --8<-- [start:]
+    from manim_euclid import (BlueprintImg, Blueprint, STYLE,
+                              render_manim_scene,
+                              LabelPosition as LP)
+    x_range = [0, 3]; y_range = [0, 3.5]
+    axis = Blueprint.make_axis(x_range, y_range)
+    p = 2+3j
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            d = self.draw_point(p)
+            self.add_tex_label(d, r"\alpha", position=LP(0.5, 45), **{"fill_color": RED})
+            self.add_tex_label(d, f"2 + 3i", position=LP(1  ,180), animation=Create)
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
+    assert result.is_file()
+    # --8<-- [end:]
+
+def test_add_text_label():    
+    # --8<-- [start:]
+    from manim_euclid import (BlueprintImg, Blueprint, STYLE,
+                              render_manim_scene,
+                              LabelPosition as LP)
+    x_range = [0, 3]; y_range = [0, 3.5]
+    axis = Blueprint.make_axis(x_range, y_range)
+    p = 2+3j
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            d = self.draw_point(p)
+            self.add_text_label(d, r"Pkt mit Beschriftung: $\alpha$",
+                                position=LP(0.5, 90), **{"fill_color": RED})
+            self.add_text_label(d, r"Koordinaten: $2 + 3i$",
+                                position=LP(2  ,180), animation=Create)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTextLabel")
+    assert result.is_file()
+    # --8<-- [end:]
+
 
 
 
 def test_draw_points():
+    # --8<-- [start:]
     axis = Blueprint.make_axis([0, 5], [0,5])
     points = [ i + i*1j for i in range(6)]
 
@@ -20,8 +99,10 @@ def test_draw_points():
 
     video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
     assert video.exists()
+    # --8<-- [end:]
 
 def test_draw_labeled_point():
+    # --8<-- [start:]
     axis = Blueprint.make_axis([-4,4], [-4, 4])
     point = 0+0j
     text = r"O=(0,0)"
@@ -40,6 +121,7 @@ def test_draw_labeled_point():
             self.wait()
     video = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabeledPoint")
     assert video.exists()
+    # --8<-- [end:]
 
 
 def test_add_label():
@@ -151,20 +233,25 @@ def test_draw_segments():
     assert result.is_file()
 
 def test_draw_vector():
-    pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+    pa = 2.5 + 3.5j; pb = 0.5 + 4.5j; po = 0 + 0j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_point( 0+0j )
+            self.draw_point( po )
             self.draw_points([pa, pb], animation=FadeIn )
-            self.draw_vector( (pa,pb), animation=GrowArrow )
+            vector_style = VectorStyle()
+            vector_style.tip_length = 0.4
+            vector_style.tip_width = 0.125     
+            self.draw_vector( (pa,pb), animation=GrowArrow, **vector_style.to_dict() )
+            self.draw_vector( (po,pb), animation=GrowArrow )
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawVector")
     assert result.is_file()
 
 def test_draw_labeled_vector():
+    from manim_euclid import VectorStyle, LabelStyle, LabelPosition as LP
     pa = 2 + 0.5j; pb = 0.5 + 4.5j
     axis = Blueprint.make_axis([0,3],[0,5])
     class Draw(BlueprintImg):
@@ -175,7 +262,7 @@ def test_draw_labeled_vector():
             vector_style = VectorStyle()
             vector_style.stroke_width = 8
             label_style = LabelStyle()
-            label_style.fill_color = "#FF0000"
+            label_style.fill_color = ManimColor("#FF0000")
             self.draw_labeled_vector( (pa,pb), r"\vec{v}",
                                       proportion=0.75, position=LP(0.5,80),
                                       animation=FadeIn,
@@ -189,6 +276,7 @@ def test_draw_labeled_vector():
 
 
 def test_draw_polygon():
+    # --8<-- [start:BlueprintImgDrawPolygon]
     parts = 5
     unit = (2*math.pi)/parts
     l = 2.5
@@ -206,21 +294,53 @@ def test_draw_polygon():
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawPolygon")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawPolygon]
 
 
 def test_draw_circle():
+    # --8<-- [start:BlueprintImgDrawCircle]
+    import math
     c = 2.5 + 2.5j
     t = 0 + 0j
-    axix = Blueprint.make_axis([0, 5], [0, 5], length_scale=0.8)
+    axis = Blueprint.make_axis([0, 5], [0, 5], length_scale=0.8)
     class Draw(BlueprintImg):
         def construct(self) -> None:
-            self.setup_axis(axix)
+            self.setup_axis(axis)
             self.draw_circle( (c, t), animation=Create )
             self.draw_points([c, t])
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCircle")
     assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawCircle]
+
+def test_draw_compass():
+    # --8<-- [start:BlueprintImgDrawCompass]
+    c = 0 + 0j; d = 3 + 3j 
+    t = 4 + 2j
+    axis = Blueprint.make_axis([0,4],[0,3])
+    compass_arrow_style = {
+        'stroke_color': RED_B,
+        'fill_color': BLUE_B
+    } # Bug: fill_color does not affect tip
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_points([c, d], FadeIn)            
+            self.draw_compass( (c,t), (5,5),   
+                animation_time=2, 
+                arrow_style=compass_arrow_style
+            )
+            self.draw_compass( 
+                (d,t), (10,10), 
+                animation_time=2
+            )
+            self.draw_point(t, FadeIn)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCompass")
+    assert result.is_file()
+    pass
+    # --8<-- [end:BlueprintImgDrawCompass]
 
 
 
@@ -233,5 +353,51 @@ def test_draw_circle():
 
 
 
+#################################################################
+# test standalone function
+def test_render_manim_image():
+    # --8<-- [start:BlueprintTestGeneralUsage]
+    from manim_euclid import render_manim_scene, STYLE, Style, styling
+    from manim import Square, Transform
+    class SquareToCircle(Scene):
+        def construct(self):
+            self.camera.background_color = STYLE.scene.background_color
+            circle = Circle().scale(0.5)
+            circle.set_fill(PINK, opacity=0.5)
+
+            square = Square().scale(0.5)
+            square.rotate(PI / 4)
+
+            self.play(Create(square))
+            self.play(Transform(square, circle))
+    customized_style = Style()
+    customized_style.scene.background_color = "#7bffff"
+    with styling(customized_style):
+        result = render_manim_scene(lambda : SquareToCircle(), "BlueprintTestGeneralUsage")
+    assert result.is_file()
+    # --8<-- [end:BlueprintTestGeneralUsage]
+
+
+def test_render_manim_image():
+    # --8<-- [start:BlueprintImgRenderManimImage]
+    from manim_euclid import render_manim_scene, STYLE, Style, styling
+    from manim import Square, Transform
+    class SquareToCircle(Scene):
+        def construct(self):
+            self.camera.background_color = STYLE.scene.background_color
+            circle = Circle().scale(0.5)
+            circle.set_fill(PINK, opacity=0.5)
+
+            square = Square().scale(0.5)
+            square.rotate(PI / 4)
+
+            self.play(Create(square))
+            self.play(Transform(square, circle))
+    customized_style = Style()
+    customized_style.scene.background_color = "#7bffff"
+    with styling(customized_style):
+        result = render_manim_image(lambda : SquareToCircle(), "BlueprintImgRenderManimImage")
+    assert result.is_file()
+    # --8<-- [end:BlueprintImgRenderManimImage]
 
 
