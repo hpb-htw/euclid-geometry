@@ -7,20 +7,15 @@ from typing import Any, Final, Self, get_type_hints, Iterator, Mapping
 import manim as mm
 from manim import ArrowTriangleFilledTip, ManimColor
 
-COLORS_GINGER = ['#1b9e77','#d95f02','#7570b3','#e7298a', '#66a61e','#e6ab02','#a6761d','#666666']
-COLORS_ANNA = ['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#666666']
-COLORS_SANDRA = ['#a6cee3','#1f78b4','#b2df8a','#33a02c','#fb9a99','#e31a1c','#fdbf6f','#ff7f00']
-COLORS_NICOLE = ['#fbb4ae','#b3cde3','#ccebc5','#decbe4','#fed9a6','#ffffcc','#e5d8bd','#fddaec']
-COLORS_EMILY = ['#b3e2cd','#fdcdac','#cbd5e8','#f4cae4','#e6f5c9','#fff2ae','#f1e2cc','#cccccc']
-COLORS_YULIA = ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#ffff33','#a65628','#f781bf']
-COLORS_KATHIE = ['#66c2a5','#fc8d62','#8da0cb','#e78ac3','#a6d854','#ffd92f','#e5c494','#b3b3b3']
-COLORS_DANA = ['#8dd3c7','#ffffb3','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5']
+from . import color_brewer as cb
 
-OBJECTS = ['line', 'circle', 'vector', 'polygon', 'ellipse', 'parable', 'hyperbole', 'compass']
+COLOR_MAP = cb.ColorScheme(cb.OBJECTS, cb.ColorBrewer.GINGER)
 
-MN_COLORS = [ManimColor(c) for c in COLORS]
+def use_color(colorPallet):
+    COLOR_MAP.use(colorPallet)
 
-COLOR_MAP = dict(zip(OBJECTS, MN_COLORS))
+use_color(cb.ColorBrewer.GINGER)
+
 
 class _FromDict:
     @classmethod
@@ -63,15 +58,15 @@ class DotStyle(_FromDict):
 @dataclass()
 class LineStyle(_FromDict):
     """STYLE for construction line (most lines are construction line)"""
-    fill_color: mm.ManimColor = COLOR_MAP['line']
-    stroke_color: mm.ManimColor = COLOR_MAP['line']
+    fill_color: mm.ManimColor = COLOR_MAP.line
+    stroke_color: mm.ManimColor = COLOR_MAP.line
     stroke_width: float = 3
 
 @dataclass()
 class VectorStyle(_FromDict):
     """STYLE for vector"""
-    fill_color: mm.ManimColor = COLOR_MAP['vector']
-    stroke_color: mm.ManimColor = COLOR_MAP['vector']
+    fill_color: mm.ManimColor = COLOR_MAP.vector
+    stroke_color: mm.ManimColor = COLOR_MAP.vector
     stroke_width: float = 3
     tip_length:float=0.4
     tip_width:float=0.25
@@ -87,28 +82,28 @@ class VectorStyle(_FromDict):
 @dataclass()
 class PolygonStyle(_FromDict):
     """STYLE for construction line (most lines are construction line)"""
-    fill_color: mm.ManimColor = COLOR_MAP['polygon']
-    stroke_color: mm.ManimColor = COLOR_MAP['polygon']
+    fill_color: mm.ManimColor = COLOR_MAP.polygon
+    stroke_color: mm.ManimColor = COLOR_MAP.polygon
     stroke_width: float = 3
 
 @dataclass()
 class CircleStyle(_FromDict):
     r"""Style for Circle"""
-    fill_color: mm.ManimColor = COLOR_MAP['circle']
-    stroke_color: mm.ManimColor = COLOR_MAP['circle']
+    fill_color: mm.ManimColor = COLOR_MAP.circle
+    stroke_color: mm.ManimColor = COLOR_MAP.circle
     stroke_width: float = 3
 
 @dataclass()
 class CompassStyle(_FromDict):
     r"""Style for Compass"""
-    fill_color: mm.ManimColor = COLOR_MAP['compass']
-    stroke_color: mm.ManimColor = COLOR_MAP['compass']
+    fill_color: mm.ManimColor = COLOR_MAP.compass
+    stroke_color: mm.ManimColor = COLOR_MAP.compass
     stroke_width: float = 2
 
 @dataclass
 class CompassArrowStyle(_FromDict):    
-    fill_color: mm.ManimColor = COLOR_MAP['compass']
-    stroke_color:mm.ManimColor=COLOR_MAP['compass']
+    fill_color: mm.ManimColor = COLOR_MAP.compass
+    stroke_color:mm.ManimColor=COLOR_MAP.compass
     stroke_width: float = 2
 
     tip_length:float=0.4
