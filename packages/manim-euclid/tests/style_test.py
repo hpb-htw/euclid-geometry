@@ -14,20 +14,18 @@ def test_customize_style():
         assert str(STYLE.axis.font_size) == "24"
     # --8<-- [end:StyleCustomizeStyle]
 
-def test_dummy2():
-    #c = STYLE.line
-    c = COLOR_MAP.line
-    d = asdict(c)
-    print(d)
 
 def test_merge():
     c = {'stroke_color': "#aabbdd"}
     d = merge(STYLE.line , c)
-    d.to_dict()
-
+    e = d.to_dict()
+    assert e['stroke_color'] == c['stroke_color']
 
 def test_use_color():
     c = COLOR_MAP.line
-    print(c)
+    use_color(ColorBrewer.GINGER)    
+    d = str(c) # resolve value
+    assert d == ColorBrewer.GINGER[0]
     use_color(ColorBrewer.ANNA)    
-    print(c)
+    e = str(c)
+    assert e == ColorBrewer.ANNA[0]

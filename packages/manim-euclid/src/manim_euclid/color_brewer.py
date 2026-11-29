@@ -46,8 +46,8 @@ class LiveColor:
     def __format__(self, spec):
         return format(self.value, spec)
 
-    def __getattr__(self, attr):           # delegate str methods: .upper(), .lstrip('#'), ...
-        return getattr(self.value, attr)
+    #def __getattr__(self, attr):
+    #    return getattr(self.value, attr)
 
 
 class ColorScheme:

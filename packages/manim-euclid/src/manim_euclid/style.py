@@ -1,3 +1,4 @@
+from manim_euclid.color_brewer import LiveColor
 from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
@@ -14,7 +15,7 @@ COLOR_MAP = cb.ColorScheme(cb.OBJECTS, cb.ColorBrewer.GINGER)
 def use_color(colorPallet):
     COLOR_MAP.use(colorPallet)
 
-use_color(cb.ColorBrewer.GINGER)
+use_color(cb.ColorBrewer.ANNA)
 
 
 class _FromDict:
@@ -38,7 +39,12 @@ class _FromDict:
 
     def to_dict(self, *, exclude: tuple[str, ...] = ()) -> dict[str, Any]:
         """Recursive copy as plain dicts, optionally skipping top-level fields."""
-        return {k: v for k, v in asdict(self).items() if k not in exclude}
+        d = {k: v for k, v in asdict(self).items() if k not in exclude}
+        for key,value in d.items():
+            if isinstance(value, LiveColor):
+                d[key] = value.value # 
+        return d
+        
 
 
 @dataclass()
