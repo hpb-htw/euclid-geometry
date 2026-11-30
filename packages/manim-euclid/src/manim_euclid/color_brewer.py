@@ -4,6 +4,19 @@ from manim import ManimColor
 
 @dataclass
 class ColorBrewer():
+    """Collection of [Color Brewer 2](https://colorbrewer2.org/#type=qualitative&scheme=Set3&n=8) Color Schemata.
+    They are named: `GINGER`, `ANNA`, `SANDRA`, `NICOLE`, `EMILY`, `YULIA`, `KATHIE`, `DANA`.
+    The default schema is `ANNA`.
+
+    To use them, one can call 
+
+    ```python
+    use_color_scheme(ColorBrewer.SANDRA)
+    ```
+    See also [`use_color_scheme`][manim_euclid.use_color_scheme]
+
+
+    """
     GINGER = ['#7fc97f','#beaed4','#fdc086','#ffff99','#386cb0','#f0027f','#bf5b17','#666666']
     ANNA = ['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#666666']
     SANDRA = ['#a6cee3','#1f78b4','#b2df8a','#33a02c','#fb9a99','#e31a1c','#fdbf6f','#ff7f00']

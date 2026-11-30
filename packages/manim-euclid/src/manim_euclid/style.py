@@ -3,19 +3,23 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, field, fields, is_dataclass, asdict, replace
-from typing import Any, Final, Self, get_type_hints, Iterator, Mapping
+from typing import Any, Final, Self, get_type_hints, Iterator, Mapping, Generator
 
 import manim as mm
 from manim import ArrowTriangleFilledTip, ManimColor
 
 from . import color_brewer as cb
 
+# Private, don't use this variable directly in your code!
 COLOR_MAP = cb.ColorScheme(cb.OBJECTS, cb.ColorBrewer.GINGER)
 
-def use_color(colorPallet):
+def use_color_scheme(colorPallet):
+    r"""Change the default colors of each geometry type. 
+    The change has only effect on objects create after the call of this function.
+    """
     COLOR_MAP.use(colorPallet)
 
-use_color(cb.ColorBrewer.ANNA)
+use_color_scheme(cb.ColorBrewer.ANNA)
 
 
 class _FromDict:
@@ -202,18 +206,35 @@ class BackgroundLineStyle(_FromDict):
 
 @dataclass()
 class Style(_FromDict):
+    """Class to collect style of different geometry objects.
+
+    Attributes:
+    
+    """
     scene: SceneStyle = field(default_factory=SceneStyle)
+    """ [SceneStyle][manim_euclid] """
     dot: DotStyle = field(default_factory=DotStyle)
+    """ [DotStyle][manim_euclid.DotStyle] """
     line: LineStyle = field(default_factory=LineStyle)
+    """ [LineStyle][manim_euclid.LineStyle] """
     vector: VectorStyle = field(default_factory=VectorStyle)
+    """ [VectorStyle][manim_euclid.VectorStyle] """
     polygon: PolygonStyle = field(default_factory=PolygonStyle)
+    """ [PolygonStyle][manim_euclid.PolygonStyle] """
     circle: CircleStyle = field(default_factory=CircleStyle)
+    """ [CircleStyle][manim_euclid.CircleStyle] """
     compass: CompassStyle = field(default_factory=CompassStyle)
+    """ [CompassStyle][manim_euclid.CompassStyle] """
     compass_arrow: CompassArrowStyle = field(default_factory=CompassArrowStyle)
+    """ [CompassArrowStyle][manim_euclid.CompassArrowStyle] """
     label: LabelStyle = field(default_factory=LabelStyle)
+    """ [LabelStyle][manim_euclid.LabelStyle] """
     axis: AxisStyle = field(default_factory=AxisStyle)
+    """ [AxisStyle][manim_euclid.AxisStyle] """
     grid: GridStyle = field(default_factory=GridStyle)
+    """ [GridStyle][manim_euclid.GridStyle] """
     background_line_style: BackgroundLineStyle = field(default_factory=BackgroundLineStyle)
+    """ [BackgroundLineStyle][manim_euclid.BackgroundLineStyle] """
 
 
 _current: ContextVar[Style] = ContextVar("style", default=Style())
@@ -230,7 +251,15 @@ class _StyleProxy:
 
 
 STYLE: Final[Style] = _StyleProxy()  # type: ignore[assignment]
-"""saves default style for each type of geometry
+"""saves default style for each type of geometry. 
+All available Styles are attributes of [Style][manim_euclid.Style]
+
+For example one can use the stroke color of line:
+
+```python
+line_color = STYLE.line.stroke_color
+```
+
 """
 
 def merge(base: Any, overrides: Mapping[str, Any]) -> "Dataclass":
@@ -263,7 +292,7 @@ def merge(base: Any, overrides: Mapping[str, Any]) -> "Dataclass":
     return replace(base, **changes)
 
 @contextmanager
-def styling(style: Style) -> Iterator[Style]:
+def styling(style: Style) -> Generator[Style]:
     """customize styling. Usage:
 
     ```python
