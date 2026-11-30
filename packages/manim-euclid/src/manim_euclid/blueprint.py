@@ -200,6 +200,7 @@ class Blueprint:
     def map_line(self,
                  p_ab:tuple[complex,complex]|TShape,
                  k:tuple[float,float|None]=(0.2,None),
+                 k_is_relative=True,
                  **line_kwargs)-> Line:
         r"""
 
@@ -209,7 +210,11 @@ class Blueprint:
         ----------
         p_ab
         k
+        k_is_relative
+            if True an amount of `k_{0,1}*length(p_ab)` are added to each endpoints of p_ab
+            if False an amount of `k_{0,1}*norm(p_ab)` are added to each endpoints of p_ab
         line_kwargs
+            forward to Manim
 
         Returns
         -------
@@ -218,18 +223,30 @@ class Blueprint:
         if isinstance(p_ab, tuple):
             pa, pb = p_ab
         else:
-            pa, pb = p_ab.get()
-        ka, kb = k
-        if kb is None:
-            kb = ka
-        ab = pb - pa
-        pc = pb + kb*ab # extend b to k*ab
-        pd = pa - ka*ab # extend a to k*ab
+            pa, pb = p_ab.get()        
+        (a_x, b_x) = self._cal_extend(pa, pb, k, k_is_relative)
+        pd = pa + a_x # extend a to k*ab
+        pc = pb + b_x # extend b to k*ab
         d_c = self.complex_plane.n2p(pc)
         d_d = self.complex_plane.n2p(pd)
         line_style = merge(STYLE.line, line_kwargs).to_dict()
         line = Line(d_d, d_c, **line_style)
         return line
+
+    def _cal_extend(self,
+                    pa: complex, pb: complex,
+                    k:tuple[float,float|None]=(0.2,None),
+                    k_is_relative=True
+                    ):
+        ab = pb - pa
+        ka, kb = k
+        if kb is None: kb = ka
+        if k_is_relative:
+            return (-ka*ab, kb*ab)
+        unit_vector = 1/abs(ab) * ab
+        return (-ka*unit_vector, kb*unit_vector)
+        
+
 
     def map_vector(self,v_ab:tuple[complex,complex], **vector_kwargs)-> Line:
         r"""

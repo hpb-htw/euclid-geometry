@@ -66,12 +66,12 @@ class Line:
         """
         pi_halb = math.pi / 2
         self._mid = (pa + pb) / 2
-        self._north_pa = pa.rotate( pi_halb, pb)
-        self._south_pa = pa.rotate(-pi_halb, pb)
-        self._north_pb = pb.rotate(-pi_halb, pa)
-        self._south_pb = pb.rotate( pi_halb, pa)
-        self._west = pa.rotate( pi_halb, self._north_pa)
-        self._east = pb.rotate( pi_halb, self._south_pb)
+        self._north_pa = pa.rotation( pi_halb, pb)
+        self._south_pa = pa.rotation(-pi_halb, pb)
+        self._north_pb = pb.rotation(-pi_halb, pa)
+        self._south_pb = pb.rotation( pi_halb, pa)
+        self._west = pa.rotation( pi_halb, self._north_pa)
+        self._east = pb.rotation( pi_halb, self._south_pb)
         self._vec = Vector(pa, pb)
         self._slope = angle_normalize(self._vec.z.argument)
         self._length = self._vec.norm
@@ -860,7 +860,7 @@ class Line:
 
         """
         direction = -math.pi/3 if swap else math.pi/3
-        pt = self.pA.rotate(direction, self.pB)
+        pt = self.pA.rotation(direction, self.pB)
         return TriangleShape(self.pA, self.pB, pt)
 
     def isosceles(self, a:float, swap:bool=False)-> TriangleShape:
@@ -912,8 +912,8 @@ class Line:
 
         """
         an1, an2 = (math.pi/3, -math.pi/6) if swap else (math.pi/6, -math.pi/3)
-        pta:Point = self.pA.rotate(an1, self.pB)
-        ptb:Point = self.pB.rotate(an2, self.pA)
+        pta:Point = self.pA.rotation(an1, self.pB)
+        ptb:Point = self.pB.rotation(an2, self.pA)
 
         pt = intersection_ll( (self.pA, pta), (self.pB, ptb) )        
         if pt is None:
@@ -964,8 +964,8 @@ class Line:
 
         """
         (alpha, beta) = (-angle_a, angle_b) if swap else (angle_a, -angle_b)
-        pta = self.pA.rotate(alpha, self.pB)
-        ptb = self.pB.rotate(beta, self.pA)
+        pta = self.pA.rotation(alpha, self.pB)
+        ptb = self.pB.rotation(beta, self.pA)
         pt = intersection_ll( (self.pA, pta), (self.pB, ptb) )
         if pt is None:
             raise LineError(self.two_angles, "Cannot construct a triangle")
@@ -1027,7 +1027,7 @@ class Line:
         """
         x = report(self, d)
         phi = -an if swap else an
-        pt = self.pA.rotate(phi, x)        
+        pt = self.pA.rotation(phi, x)        
         return TriangleShape(self.pA, self.pB, pt)
 
     def  x_a_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
@@ -1040,7 +1040,7 @@ class Line:
         """
         x = report((self.pB, self.pA), d)
         phi = an if swap else -an
-        pt = self.pB.rotate(phi, x)
+        pt = self.pB.rotation(phi, x)
         return TriangleShape(self.pA, self.pB, pt)
 
     def s_x_a(self, d:float, an:float, swap:bool=False) -> TriangleShape:
@@ -1059,7 +1059,7 @@ class Line:
         r"""
         """
         (pA, pB) = l
-        x:Point = pB.rotate(-an, pA)
+        x:Point = pB.rotation(-an, pA)
         y:Point = report( (pA,pB) , d)
         intersections = intersection_lc( (pB, x), (pA, y) )
         if len(intersections) == 0:

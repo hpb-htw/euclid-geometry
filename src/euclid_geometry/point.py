@@ -22,11 +22,21 @@ class Point(complex):
 
     A point can be created by a pair of coordinate, or a complex number:
 
-    ![PointConstructor](../zzz-media/images/PointConstructor.png)
+    <video controls 
+            poster="../../zzz-media/images/PointConstructor.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointConstructor.mp4" type="video/mp4">
+        </video>
+
+    ```python
+    --8<-- "point_test.py:PointConstructor"
+    ```
 
     Properties of a Point are:
     
-
+    ```python
+    --8<-- "point_test.py:PointProperties"
+    ```
     
     """
 
@@ -63,7 +73,11 @@ class Point(complex):
     def polar(cls, r: float, an:float)-> "Point":
         """A point can be created by given radius from origin and angle:
 
-        ![PointPolar](../zzz-media/images/PointPolar.png)
+        <video controls 
+            poster="../../zzz-media/images/PointPolar.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointPolar.mp4" type="video/mp4">
+        </video>
 
         ```python
         --8<-- "point_test.py:PointPolar"
@@ -87,7 +101,11 @@ class Point(complex):
     def polar_deg(cls,r:float, an:float)-> "Point":
         """A point can be created by given radius from origin and angle:
 
-        ![PointPolarDegree](../zzz-media/images/PointPolarDegree.png)
+        <video controls 
+            poster="../../zzz-media/images/PointPolarDegree.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointPolarDegree.mp4" type="video/mp4">
+        </video>
 
         ```python
         --8<-- "point_test.py:PointPolarDegree"
@@ -130,7 +148,11 @@ class Point(complex):
         The optional argument d represents the vertical distance.
         If omitted, a default value of 1 is used.
 
-        ![PointNorth](../zzz-media/images/PointNorth.png)
+        <video controls 
+            poster="../../zzz-media/images/PointNorth.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointNorth.mp4" type="video/mp4">
+        </video>
 
         ```python
         --8<-- "point_test.py:PointNorth"
@@ -255,38 +277,37 @@ class Point(complex):
             raise PointError(Point.normalize_from, f"the two points are identical")
         return Point(u.real/d, u.imag/d) + p
         
-# work in progress
+
     def orthogonal(self, d:float|int|None=None)-> "Point":
-        """
+        r"""
         [tkz-elements:11.3.7]
-        Let 𝑂 be the origin of the plane, and let 𝐴 be a point distinct from 𝑂.
-        This method constructs a new point 𝐵 such that the vectors ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐵 and ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐴 are orthogonal:
+        Let $O$ be the origin of the plane, and let $A$ be a point distinct from $O$.
+        This method constructs a new point $B$ such that the vectors $\overrightarrow{OB}$ and $\overrightarrow{OA}$ are orthogonal:
 
-        ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐵 ⟂ ⃗⃗⃗⃗⃗⃗⃗⃗𝑂𝐴
+        \[
+        \overrightarrow{OB} \perp \overrightarrow{OA}
+        \]
 
-        By default, the point 𝐵 is chosen so that |𝑂𝐵| = |𝑂𝐴|.
-        If the optional argument d is provided, then the point is constructed so that |𝑂𝐵| = 𝑑.
+        By default, the point $B$ is chosen so that $|OB| = |OA|$.
+        If the optional argument d is provided, then the point is constructed so that $|OB| = d$.
 
-        ![Point Orthogonal](../zzz-media/images/PointOrthogonal.png)
+        <video controls 
+            poster="../../zzz-media/images/PointOrthogonal.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointOrthogonal.mp4" type="video/mp4">
+        </video>
 
+        ```python
+        --8<-- "point_test.py:PointOrthogonal"
+        ```
         
 
         
 
         Points next to Origin or the origin cause error:
 
-        ```pycon
-        >>> origin = Point(0, 0)
-        >>> origin.orthogonal(1) # doctest: +IGNORE_EXCEPTION_DETAIL
-        Traceback (most recent call last):
-        ...
-        PointError
-        >>> next_to_origin = Point(0+1e-33, 0+1e-33)
-        >>> next_to_origin.orthogonal(1) # doctest: +IGNORE_EXCEPTION_DETAIL
-        Traceback (most recent call last):
-        ...
-        PointError
-        >>>
+        ```python
+        --8<-- "point_test.py:PointOrthogonalNullVector"
         ```
 
         Parameters
@@ -304,19 +325,33 @@ class Point(complex):
         s = d/self.modulus
         return Point(-self.imag * s, self.real * s)
 
+# work in progress
     def at(self, pC: "Point")-> "Point":
         """Given a point A, this method
         creates a new Point B which is a translation of Point A along vector (O,C).
 
-        ![PointAtEasy](../zzz-media/images/PointAtEasy.png)
+        <video controls 
+            poster="../../zzz-media/images/PointAtEasy.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointAtEasy.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "point_test.py:PointAtEasy"
+        ```
+
 
         Example in [tkz-element:11.3.8]
 
-        ![PointAt](../zzz-media/images/PointAt.png)
+        <video controls 
+            poster="../../zzz-media/images/PointAt.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointAt.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "point_test.py:PointAt"
+        ```
 
         Parameters
         ----------
@@ -335,21 +370,18 @@ class Point(complex):
         A positive distance corresponds to a rotation of the vector 𝐴𝐵 ⃗⃗⃗⃗⃗⃗⃗⃗  by +90°
         around the point A, while a negative distance corresponds to −90°.
 
-        ![PointShiftOrthogonalEasy](../zzz-media/images/PointShiftOrthogonalEasy.png)
+        <video controls 
+            poster="../../zzz-media/images/PointShiftOrthogonalEasy.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointShiftOrthogonalEasy.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "point_test.py:PointShiftOrthogonalEasy"
+        ```
+
 
         
-
-
-        ```pycon
-        >>> from euclid_geometry import Point
-        >>> from manim_euclid import BlueprintImg, render_manim_image
-        >>> # construction
-        >>> pA = Point(3, 2); pa = Point(3, 3)
-        >>> pB = Point(7, 3); pb = Point(7, 4)
-        >>> ## IGNORE for now! cA = Circle(pA, pa); cB = Circle(pB, pB)
-        >>> ## IGNORE for now! tA = pA.shift_orthogonal_to(pB,  cA.radius)
-        >>> ## IGNORE for now! tB = pB.shift_orthogonal_to(pA, -cA.radius)
-        ```
 
         """
         v = pt - self                # vector self -> pt
@@ -361,9 +393,15 @@ class Point(complex):
         returns the point obtained by shifting the current point A in the
         same direction that line (AB), at a signed distance dist.
 
-        ![PointShiftCollinearTo](../zzz-media/images/PointShiftCollinearTo.png)
+        <video controls 
+            poster="../../zzz-media/images/PointShiftCollinearTo.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointShiftCollinearTo.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "point_test.py:PointShiftCollinearTo"
+        ```
 
         Parameters
         ----------
@@ -381,14 +419,14 @@ class Point(complex):
         return self + v*d
 
     @overload
-    def rotate(self, an:float, object:"Point") -> "Point": ...
+    def rotation(self, an:float, object:"Point") -> "Point": ...
     @overload
-    def rotate(self, an:float, object:"PointSequence|Sequence[Point]") -> "list[Point]": ...
-    def rotate(self, an:float, object:"Point|PointSequence|Sequence[Point]") -> "Point|list[Point]":
+    def rotation(self, an:float, object:"PointSequence|Sequence[Point]") -> "list[Point]": ...
+    def rotation(self, an:float, object:"Point|PointSequence|Sequence[Point]") -> "Point|list[Point]":
         """
         rotates a point around this point about the given angle (Radians).
 
-        ![PointRotate](../zzz-media/images/PointRotate.png)
+        ![PointRotate](../zzz-media/images/PointRotation.png)
 
         
 

@@ -1,3 +1,4 @@
+import pytest
 import manim as mn
 from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE, BlueprintImg, render_manim_scene
 
@@ -38,3 +39,11 @@ def test_general_usage():
     pass
     # --8<-- [end:BlueprintTestGeneralUsage]
 
+def test__cal_extend():
+    pa = 3+0j; pb=5+4j
+    axis = Blueprint.make_axis([0, 5], [0,4])
+    bp = Blueprint(axis)
+    (a_x, b_x) = bp._cal_extend(pa, pb, k=(0.5, 0.1), k_is_relative=False)
+    assert abs(a_x) == pytest.approx(0.5)
+    assert abs(b_x) == pytest.approx(0.1)
+    

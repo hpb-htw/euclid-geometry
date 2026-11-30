@@ -146,7 +146,7 @@ def test_draw_labeled_points():
     assert result.is_file()
     # --8<-- [end:BlueprintImgDrawLabeledPoints]
 
-def test_draw_line():
+def test_draw_line_k_relative():
     # --8<-- [start:BlueprintImgDrawLine]
     pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
     axis = Blueprint.make_axis([0,3],[0,5])
@@ -160,6 +160,22 @@ def test_draw_line():
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLine")
     assert result.is_file()
     # --8<-- [end:BlueprintImgDrawLine]
+
+def test_draw_line_k_not_relative():
+    # --8<-- [start:BlueprintImgDrawLineKNotRelative]
+    pa = 2.5 + 3.5j; pb = 0.5 + 4.5j
+    axis = Blueprint.make_axis([0,3],[0,5])
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_points([pa, pb], animation=FadeIn )
+            self.draw_line( (pa,pb), k=(1, 1.5), k_is_relative=False, animation=Create )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLineKNotRelative")
+    assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawLineKNotRelative]
+
 
 def test_draw_lines():
     # --8<-- [start:BlueprintImgDrawLines]

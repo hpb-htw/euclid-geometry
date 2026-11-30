@@ -184,8 +184,8 @@ def test_is_orthogonal():
     lBC = Line(pB, pC)
     assert lAB.is_orthogonal(lBC)
     pCenter = Point(2.5, 0); angle = -math.pi / 6
-    lABp = Line( *pCenter.rotate(angle, lAB) )
-    lBCp = Line( *pCenter.rotate(angle, lBC) )
+    lABp = Line( *pCenter.rotation(angle, lAB) )
+    lBCp = Line( *pCenter.rotation(angle, lBC) )
     assert lABp.is_orthogonal(lBCp)
     axis = Blueprint.make_axis([0, 5], [0, 4])
     class Draw(BlueprintImg):
@@ -400,8 +400,8 @@ def test_normalize():
     parts = 16; roundsAboutA = []; roundsAboutB = []
     for i in range(parts):
         angle = (i+1) * TAU/parts
-        roundsAboutA.append( pA.rotate(angle, pC) )
-        roundsAboutB.append( pB.rotate(angle, pD) )
+        roundsAboutA.append( pA.rotation(angle, pC) )
+        roundsAboutB.append( pB.rotation(angle, pD) )
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([0, 5], [0, 4])
     class Draw(BlueprintImg):

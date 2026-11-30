@@ -1,7 +1,8 @@
+# --8<-- [start:DivideSegment]
 from euclid_geometry.intersection import intersection_ll
 import manim as mn
 from euclid_geometry import Point, Line
-from manim_euclid import Blueprint, BlueprintImg, LabelPosition as LP, render_manim_scene
+from manim_euclid import Blueprint, BlueprintImg, LabelPosition as LP
 
 
 parts = 5
@@ -39,14 +40,22 @@ class DivideSegment(BlueprintImg):
         self.draw_line(lAB)
         self.draw_line(lAC, k=(0,0.2), animation=mn.Create)
         for i in range(1, parts+1):
-            self.draw_compass((pp[i-1], pp[i]), d=5, animation_time=1)
+            self.draw_compass((pp[i-1], pp[i]), d=10, animation_time=1)
             self.draw_point(pp[i])
         self.draw_line(base_line,animation=mn.Create)
-        for idx in range(parts):
-            self.draw_line(divisor_lines[idx], animation=mn.Create)
+        for idx in range(parts-1):
+            self.draw_line(divisor_lines[idx], 
+                    k=0.25, 
+                    k_is_relative=False, 
+                    animation=mn.Create
+            )
             self.draw_point(divisor_points[idx], animation=mn.FadeIn)
-        #self.wait()
+
+# Compile with Manim as usually
+# --8<-- [end:DivideSegment]
         
 
-#video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
-#assert video.exists()
+
+from manim_euclid import render_manim_scene
+video = render_manim_scene(lambda : DivideSegment(), "DivideSegment")
+assert video.exists()

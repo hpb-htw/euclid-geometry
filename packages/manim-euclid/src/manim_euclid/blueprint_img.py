@@ -346,9 +346,11 @@ class BlueprintImg(Scene):
 
     def draw_line(self, ab:tuple[complex,complex]|TShape,
                   k:tuple[float,float|None]|float=(0.2,None),
+                  k_is_relative=True,
                   animation:type[Animation]|None=None,
                   **kwargs):
         r"""
+        Bei default k is relative:
 
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLine.png"
@@ -360,26 +362,43 @@ class BlueprintImg(Scene):
         --8<-- "blueprint_img_test.py:BlueprintImgDrawLine"
         ```
 
+        Set k to absolute:
+
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLineKNotRelative.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLineKNotRelative.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLineKNotRelative"
+        ```
+
+
         Parameters
         ----------
         ab
+            drawn line
         k
+            add k*length to each endpoints of the line
+        k_is_relative
+            * if True add an amount of `k_{0,1}` to each endpoints of the line
+            * if False add an amount of `k_{0,1}*length(ab)` to each endpoints of the line
         animation
+            animation to draw the line. None = no animation
         kwargs
+            forwarding to [`Blueprint.map_line`][manim_euclid.Blueprint.map_line]
 
         Returns
         -------
 
         """
         _k = (0.2, None)
-        if isinstance(k, float):
+        if isinstance(k, float|int):
             _k = (k, k)
-        elif isinstance(k, tuple):
-            if len(k) == 1:
-                _k = (k[0], k[k0])
-            else:
-                _k = k
-        line = self.bp.map_line(ab, _k, **kwargs)
+        elif isinstance(k, tuple):            
+            _k = k
+        line = self.bp.map_line(ab, _k, k_is_relative, **kwargs)
         if animation is None:
             self.add(line)
         else:

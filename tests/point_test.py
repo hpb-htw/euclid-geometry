@@ -1,6 +1,6 @@
 import math
 
-from euclid_geometry import Point, ListPoint, PointError, EPSILON
+from euclid_geometry import Point, Circle, ListPoint, PointError, EPSILON
 from manim_euclid import (
     BlueprintImg, Blueprint, render_manim_scene, 
     LabelPosition as LP, 
@@ -25,8 +25,7 @@ def test_point_constructor():
                 (b, "B")],
                 animation=mn.FadeIn
             )
-            self.wait()
-            return
+            self.wait()            
     result = render_manim_scene(lambda : Draw(), "PointConstructor")
     assert result.is_file()
     # --8<-- [end:PointConstructor]
@@ -157,7 +156,7 @@ def test_normalize():
     assert result.is_file()
     # --8<-- [end:PointNormalize]
 
-# work in progress
+
 def test_orthogonal():
     # --8<-- [start:PointOrthogonal]
     pA = Point(3, 1); pB = pA.orthogonal(1)
@@ -176,6 +175,16 @@ def test_orthogonal():
     assert result.is_file()
     # --8<-- [end:PointOrthogonal]
 
+def test_orthogonal_near_origin():
+    # --8<-- [start:PointOrthogonalNullVector]
+    origin = Point(1e-15, 1e-15)
+    with pytest.raises(PointError) as ex:
+        origin.orthogonal(1)
+    assert "null vector" in str(ex)
+    # --8<-- [end:PointOrthogonalNullVector]
+
+
+# work in progress
 def test_at():
     # --8<-- [start:PointAtEasy]
     pO = Point(0, 0); pA = Point(3, 2); pC = Point(0.25, 1); pB = pA.at(pC)
@@ -241,6 +250,18 @@ def test_shift_orthogonal_to():
     assert result.is_file()
     # --8<-- [end:PointShiftOrthogonalEasy]
 
+@pytest.mark.skip("## IGNORE for now!")
+def test_shift_orthogonal_to_tkz():
+    # --8<-- [start:PointShiftOrthogonalTkz]
+    from euclid_geometry import Point
+    from manim_euclid import BlueprintImg, render_manim_image
+    pA = Point(3, 2); pa = Point(3, 3)
+    pB = Point(7, 3); pb = Point(7, 4)
+    cA = Circle(pA, pa); cB = Circle(pB, pB)
+    tA = pA.shift_orthogonal_to(pB,  cA.radius)
+    tB = pB.shift_orthogonal_to(pA, -cA.radius)
+    # --8<-- [end:PointShiftOrthogonalTkz]
+
 def test_shift_collinear_to():
     # --8<-- [start:PointShiftCollinearTo]
     pA = Point(3, 2); pC = Point(-1, 1)
@@ -263,14 +284,14 @@ def test_shift_collinear_to():
     assert result.is_file()
     # --8<-- [end:PointShiftCollinearTo]
 
-def test_rotate():
-    # --8<-- [start:PointRotate]
+def test_rotation():
+    # --8<-- [start:PointRotation]
     pX = Point(-1, -2)
     others = ListPoint(
         Point(0, 0), Point(1, 0), Point(1, 1), Point(0, 1)
     )
     labels = ["A", "B", "C", "D"]
-    rotated_points = pX.rotate(math.pi / 4, others)
+    rotated_points = pX.rotation(math.pi / 4, others)
     axis = Blueprint.make_axis([-3, 2], [-2, 3])
     class Draw(BlueprintImg):
         def construct(self) -> None:
@@ -291,9 +312,9 @@ def test_rotate():
                 self.draw_labeled_points([p], animation=mn.Create, **dot_option.to_dict())
 
 
-    result = render_manim_scene(lambda: Draw(), "PointRotate")
+    result = render_manim_scene(lambda: Draw(), "PointRotation")
     assert result.is_file()
-    # --8<-- [end:PointRotate]
+    # --8<-- [end:PointRotation]
 
 
 
