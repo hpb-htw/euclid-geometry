@@ -1,5 +1,5 @@
 from manim import ManimColor
-from manim_euclid.style import COLOR_MAP, use_color
+from manim_euclid.style import COLOR_MAP, use_color_scheme
 from manim_euclid import Style, STYLE, styling, merge, ColorBrewer
 from dataclasses import asdict
 
@@ -23,9 +23,9 @@ def test_merge():
 
 def test_use_color():
     c = COLOR_MAP.line
-    use_color(ColorBrewer.GINGER)    
+    use_color_scheme(ColorBrewer.GINGER)    
     d = str(c) # resolve value
     assert d == ColorBrewer.GINGER[0]
-    use_color(ColorBrewer.ANNA)    
+    use_color_scheme(ColorBrewer.ANNA)    
     e = str(c)
     assert e == ColorBrewer.ANNA[0]

@@ -89,13 +89,17 @@ def test_add_text_label():
 
 def test_draw_points():
     # --8<-- [start:BlueprintImgDrawPoints]
-    axis = Blueprint.make_axis([0, 5], [0,5])
+    import manim as mn
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    
     points = [ i + i*1j for i in range(6)]
-
+    axis = Blueprint.make_axis([0, 5], [0,5])
+    
     class DrawPoints(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            self.draw_points(points, animation=FadeIn)
+            self.draw_points(points, animation=mn.FadeIn)
 
     video = render_manim_scene(lambda : DrawPoints(), "BlueprintImgDrawPoints")
     assert video.exists()

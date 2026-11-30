@@ -403,6 +403,7 @@ class Line:
         if pt :
             return Point(result + pt - self.pA)
         return Point(result)
+    point_at_distance = report
 
     def barycenter(self, ka:float, kb:float)-> Point:
         r"""

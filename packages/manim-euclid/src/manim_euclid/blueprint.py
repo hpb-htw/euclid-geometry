@@ -286,8 +286,8 @@ class Blueprint:
             center, through = circle
         else:
             center, through = circle.get()
-        if isinstance(d, float):
-            d1, d2 = d,d
+        if isinstance(d, float|int):
+            d1, d2 = d,d            
         elif isinstance(d, tuple):
             d1, d2 = d
         c = self.complex_plane.n2p(center)
