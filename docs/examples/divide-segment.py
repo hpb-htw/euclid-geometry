@@ -39,10 +39,12 @@ class DivideSegment(BlueprintImg):
         ])
         self.draw_line(lAB)
         self.draw_line(lAC, k=(0,0.2), animation=mn.Create)
+        self.draw_line(lAC, k=(0,0.2))
         for i in range(1, parts+1):
-            self.draw_compass((pp[i-1], pp[i]), d=10, animation_time=1)
+            self.draw_compass((pp[i-1], pp[i]), d=10, animation_time=0.5)            
             self.draw_point(pp[i])
         self.draw_line(base_line,animation=mn.Create)
+        
         for idx in range(parts-1):
             self.draw_line(divisor_lines[idx], 
                     k=0.25, 
@@ -59,3 +61,4 @@ class DivideSegment(BlueprintImg):
 from manim_euclid import render_manim_scene
 video = render_manim_scene(lambda : DivideSegment(), "DivideSegment")
 assert video.exists()
+

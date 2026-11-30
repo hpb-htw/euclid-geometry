@@ -21,7 +21,7 @@ def test_point_constructor():
         def construct(self) -> None:
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (a, "A"),
+                (a, r"A"),
                 (b, "B")],
                 animation=mn.FadeIn
             )
@@ -316,15 +316,69 @@ def test_rotation():
     assert result.is_file()
     # --8<-- [end:PointRotation]
 
+##########################
+# arithmetic
 
+def test_plus():
+    # --8<-- [start:plus]
+    from euclid_geometry import Point
+    pA = Point(-1, 2); pB = Point(1, 3)
+    pC = pA + pB                 # Infix Plus operator
+    nC = complex(*pC.get())
+    assert nC == pytest.approx(0.0 + 5j)
+    assert type(pC).__name__ == "Point"
+    pD = 1.5 + pA
+    nD = complex(*pD.get())
+    assert nD == pytest.approx(0.5 + 2.0j)
+    assert type(pD).__name__ == "Point"
+    # --8<-- [end:plus]
 
+def test_minus():
+    # --8<-- [start:minus]
+    pA = Point(5,  4)
+    pB = Point(2, -1)
+    pC = pA - pB                   # Infix Minus operator
+    nC = complex(*pC.get())
+    assert nC == pytest.approx(3+5j)
+    # --8<-- [end:minus]
 
+def test_star():
+    # --8<-- [start:star]
+    pA = Point(3 , 5); pB = Point(1, 6)
+    # complex * complex
+    pC = pA * pB                   # Infix Star operator
+    assert complex(*pC.get()) == pytest.approx(-27+23j)
+    pD = 2*pA
+    assert complex(*pD.get()) == pytest.approx(6+10j)
+    pE = pA*2
+    assert complex(*pE.get()) == pytest.approx(6+10j)
+    # --8<-- [end:star]
 
+def test_slash():
+    # --8<-- [start:slash]
+    pA = Point(2, 3)
+    pB = 1/pA
+    assert complex(pB) == pytest.approx(0.1538461538 - 0.230769230769j)
+    assert complex(pA/2) == pytest.approx(1 + 1.5j)
+    # --8<-- [end:slash]
 
+def test_at():
+    # --8<-- [start:at]
+    pA = Point(-3, 2); pB = (2 + 3j)
+    pC = pA @ pB
+    assert pC == pytest.approx(0.0)    
+    pD = pA @ 2 # implicitly convert 2 to complex
+    assert pD == pytest.approx(-6.0)    
+    # --8<-- [end:at]
 
-
-
-
+def test_caret():
+    # --8<-- [start:caret]
+    pA = Point(2, 3); pB = Point(1, 4)
+    c = pA ^ pB
+    assert c == pytest.approx(5.0)
+    d = pB ^ pA
+    assert d == pytest.approx(-5)
+    # --8<-- [end:caret]
 
 
 

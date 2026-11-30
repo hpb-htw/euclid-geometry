@@ -38,6 +38,7 @@ class Point(complex):
     --8<-- "point_test.py:PointProperties"
     ```
     
+    Others properties are listed below.
     """
 
     __slots__ = ()
@@ -380,9 +381,6 @@ class Point(complex):
         --8<-- "point_test.py:PointShiftOrthogonalEasy"
         ```
 
-
-        
-
         """
         v = pt - self                # vector self -> pt
         n = v.orthogonal(distance)   # normalized v
@@ -458,23 +456,11 @@ class Point(complex):
 
 
     def __add__(self, other)-> "Point":
-        """
+        r"""
         Arithmetic Addition of two complex numbers
 
-        ```pycon
-        >>> from euclid_geometry import Point
-        >>> pA = Point(-1, 2); pB = Point(1, 3)
-        >>> pC = pA + pB
-        >>> pC.get() # pytest: +NUMBER
-        (0.0, 5.0)
-        >>> type(pC).__name__
-        'Point'
-        >>> pD = 1.5 + pA
-        >>> pD.get() # pytest: +NUMBER
-        (0.5, 2.0)
-        >>> type(pD).__name__
-        'Point'
-        >>>
+        ```python
+        --8<-- "point_test.py:plus"
         ```
 
         """
@@ -491,16 +477,10 @@ class Point(complex):
 
 
     def __sub__(self, other)-> "Point":
-        """
-        Usage:
+        r"""Arithmetic Subtraction of two complex numbers
 
-        ```pycon
-        >>> pA = Point(5, 4)
-        >>> pB = Point(2, -1)
-        >>> pC = pA - pB
-        >>> pC.get()
-        (3.0, 5.0)
-        >>>
+        ```python
+        --8<-- "point_test.py:minus"
         ```
         """
         result = complex.__sub__(self, other)
@@ -517,16 +497,8 @@ class Point(complex):
     def __mul__(self, other)-> "Point":
         """Complex multiplication:
 
-        ```pycon
-        >>> pA = Point(3 , 5); pB = Point(1, 6)
-        >>> pC = pA * pB # complex * complex
-        >>> pC.get()
-        (-27.0, 23.0)
-        >>> 2*pA
-        (6,10)
-        >>> pA*2
-        (6,10)
-        >>>
+        ```python
+        --8<-- "point_test.py:star"
         ```
         """
         result = complex.__mul__(self, other)
@@ -538,16 +510,12 @@ class Point(complex):
 
     def __truediv__(self, other)->"Point":
         """
-        Division of complex number
+        Arithmetic Division of 2 complex numbers
 
-        ```pycon
-        >>> pA = Point(2, 3)
-        >>> 1/pA # pytest: +ELLIPSIS
-        (0.154...,-0.231...)
-        >>> pA/2 # pytest: +ELLIPSIS
-        (1,1.5)
-        >>>
+        ```python
+        --8<-- "point_test.py:slash"
         ```
+
         """
         result = complex.__truediv__(self, other)
         if result is NotImplemented:
@@ -565,17 +533,14 @@ class Point(complex):
 
 
     def __matmul__(self, other:float|complex)-> float:
-        """ dot product: `a @ b`
+        r"""Dot product: `a @ b`:
 
-        ```pycon
-        >>> pA = Point(-3, 2)
-        >>> pA @ (2 + 3j)
-        0.0
-        >>> pA @ 2
-        -6.0
-        >>> 2@pA
-        -6.0
-        >>>
+        \[
+            (a_x + a_y j) @ (b_x + b_y j) = a_x\cdot b_x + a_y\cdot b_y
+        \]
+
+        ```python
+        --8<-- "point_test.py:at"
         ```
 
         """
@@ -588,20 +553,14 @@ class Point(complex):
 
 
     def __xor__(self, other)-> float:
-        r""" cross product / determinant: `a ^ b`
+        r"""Cross product / determinant: `a ^ b`
 
-        $$
-        \begin{vmatrix} a_x & a_y \\ b_x & b_y \end{vmatrix}
-        $$
+        \[
+        a \text{^}{} b = \begin{vmatrix} a_x & a_y \\ b_x & b_y \end{vmatrix}
+        \]
 
-        ```pycon
-        >>> pA = Point(2, 3)
-        >>> pB = Point(1, 4)
-        >>> pA ^ pB
-        5.0
-        >>> pB ^ pA
-        -5.0
-        >>>
+        ```python
+        --8<-- "point_test.py:caret"
         ```
 
         """
@@ -637,7 +596,8 @@ class PointError(ValueError):
 
 class PointPosition(Enum):
     r"""
-    [tkz-elements:38.5.] Geometric objects provide a unified classification interface based on three possible states:
+    [tkz-elements:38.5.] Geometric objects provide a unified 
+    classification interface based on three possible states:
 
     Attributes
     ----------
@@ -651,6 +611,10 @@ class PointPosition(Enum):
     ON = "ON"
     IN = "IN"
     OUT = "OUT"
+
+
+#########################################
+# private helper-functions
 
 def _rotate_point(center:Point, a:float, pt:Point)-> Point:
     r"""rotate a point pt around a point center about a in Radiant.

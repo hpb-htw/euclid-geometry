@@ -735,51 +735,35 @@ class BlueprintImg(Scene):
 
     def _draw_arc_with_arrow(self, arc, C, arrow_style, run_time=3):
         center = C.get_center()
+        
 
-        radius = arc.radius
-        start_angle = arc.start_angle
-        total_angle = arc.angle
+        style = merge(STYLE.compass_arrow, arrow_style)
+        arrow_kwargs = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
 
-        alpha = ValueTracker(0)
-
-        partial_arc = always_redraw(
-            lambda: Arc(
-                radius=radius,
-                start_angle=start_angle,
-                angle=max(alpha.get_value() * total_angle, 0.0001),
-                arc_center=center,
-                color=arc.get_color(),
-                stroke_width=arc.get_stroke_width()
-            )
-        )
-        _style = merge(STYLE.compass_arrow, arrow_style)
-        tip = _style.tip()
-        arrow_style = _style.to_dict(exclude=('tip', 'tip_length', 'tip_width'))
-
-        def make_arrow():
-            arrow = Arrow(
-                center,
-                center + radius * np.array([
-                    np.cos(start_angle + alpha.get_value() * total_angle),
-                    np.sin(start_angle + alpha.get_value() * total_angle),
-                    0
-                ]),
-                buff=0,
-                **arrow_style,                
-            )
+        def make_arrow(a):
+            arrow = Arrow(center, arc.point_from_proportion(a), buff=0, **arrow_kwargs)
             arrow.pop_tips()
-            arrow.add_tip(tip)
+            arrow.add_tip(style.tip())
             return arrow
 
-        arrow = always_redraw(make_arrow)
+        partial = arc.copy()
+        arrow = make_arrow(0)
+        group = VGroup(partial, arrow)
 
-        self.add(partial_arc, arrow)
+        def update(_mob, a):
+            partial.pointwise_become_partial(arc, 0, max(a, 1e-4))
+            arrow.become(make_arrow(a))
+        self.wait(0.125)
         self.play(
-            alpha.animate.set_value(1),
-            run_time=run_time,
-            rate_func=linear,
+            UpdateFromAlphaFunc(
+                group,
+                update,
+                run_time=run_time/abs(arc.angle),
+                rate_func=linear,
+                introducer=False,  # added when the animation starts
+                remover=True,     # removed when it ends
+            )
         )
-        self.remove(partial_arc,arrow)
         self.add(arc)
 
     # -------------------------------------
