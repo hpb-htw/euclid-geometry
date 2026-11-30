@@ -426,9 +426,15 @@ class Point(complex):
         """
         rotates a point around this point about the given angle (Radians).
 
-        ![PointRotate](../zzz-media/images/PointRotation.png)
+        <video controls 
+            poster="../../zzz-media/images/PointRotation.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointRotation.mp4" type="video/mp4">
+        </video>
 
-        
+        ```python
+        --8<-- "point_test.py:PointRotation"
+        ```
 
 
         Parameters
