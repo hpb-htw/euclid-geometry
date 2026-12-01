@@ -21,7 +21,7 @@ def test_constructor():
         def construct(self):
             self.setup_axis(axis)
             self.draw_circle(circle.get(), animation=mn.Create)
-            self.draw_points([ circle.pC, circle.pT ], animation=mn.FadeIn)
+            self.draw_points([ circle.pc, circle.pt ], animation=mn.FadeIn)
             # TODO: draw all attributes of circle            
             pass
 
@@ -30,10 +30,10 @@ def test_constructor():
 
 def test_through():
     pA = Point(0, 0); pB = Point(2, 1)
-    cT = Circle.through(pA, math.sqrt(5), math.pi / 2)
+    pT = Circle.through(pA, math.sqrt(5), math.pi / 2)[1]
     lAB = Line(pA, pB)
-    ca = Circle( *lAB.diameter() )
-    pT = cT.pT
+    ca = Circle( *Circle.diameter(pA, pB) )
+    
     cb = Circle(  *Line(pA, pT).diameter(swap=True) )
 
     axis = Blueprint.make_axis([-3, 3], [-3,3], length_scale=0.75)
@@ -452,7 +452,7 @@ def test_radical_center():
     px1, py1 = lrAB.get()
     px2, py2 = lrAC.get()
     px3, py3 = lrBC.get()
-    pt = cAa.radical_circle(cBb, cCc).pT
+    pt = cAa.radical_circle(cBb, cCc).pt
     pw1, pt1 = cAa.radical_circle(cBb).get()
     cB = Circle(pB, pB)
     pw2, pt2 = cAa.radical_circle(cB).get()

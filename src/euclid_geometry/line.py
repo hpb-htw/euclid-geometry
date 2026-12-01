@@ -5,10 +5,15 @@ from typing import Protocol, Sequence, overload
 from collections.abc import Iterable
 
 from .aux import EPSILON, INV_PHI, TAU, signum
+from .mathtools import (
+    angle_normalize, 
+    get_angle_normalize, 
+    barycenter, 
+    is_linear_
+)
+from .vector import Vector
 from .point import Point, PointPosition, PointSequence, _translation
 from .point_fn import rotate90
-
-from . import circle_fn as circle
 
 from .shape import (
     LineShape, LineLike, LineRelation, PointLineRelation,
@@ -16,20 +21,18 @@ from .shape import (
     TriangleShape, 
     SquareShape
 )
-from .intersection import(
-    intersection_ll,
-    intersection_lc,
-    intersection_cc
-)
-
 from .line_fn import (
-    distance_l_p, report, projection_p_on_l, projection_parallel, _affinity, _symmetry_axial
+    _distance_l_p, _report, _projection_p_on_l, _projection_parallel, 
+    _affinity, _symmetry_axial,
+    _intersection_ll
 )
 
-from .vector import Vector
-from .mathtools import (angle_normalize, get_angle_normalize, 
-    barycenter, 
-    is_linear_)
+from .circle_fn import(
+    _radius,
+    _intersection_lc,
+    _intersection_cc
+)
+
 
 
 class Line:
@@ -171,7 +174,7 @@ class Line:
         -------
 
         """
-        return distance_l_p((self.pa, self.pb), pt)
+        return _distance_l_p((self.pa, self.pb), pt)
     pass
 
     def side_line(self, pt:Point)-> int:
@@ -792,7 +795,7 @@ class Line:
         -------
 
         """
-        return intersection_ll(self, other)
+        return _intersection_ll(self, other)
 
     def equidistant_with(self, l:"Line")-> "list[Line]":
         r"""return the (two) locus of the points  equidistant from the line and from the line l
@@ -908,9 +911,9 @@ class Line:
         -------
 
         """
-        c1 = circle.radius(self.pa, a)
-        c2 = circle.radius(self.pb, a)
-        pta, ptb = intersection_cc(c1, c2)
+        c1 = _radius(self.pa, a)
+        c2 = _radius(self.pb, a)
+        pta, ptb = _intersection_cc(c1, c2)
         _angle_1 = get_angle_normalize(self.pa, self.pb, pta)
         _angle_2 = get_angle_normalize(self.pa, self.pb, ptb)
         if _angle_1 < _angle_2:
@@ -944,7 +947,7 @@ class Line:
         pta:Point = self.pa.rotation(an1, self.pb)
         ptb:Point = self.pb.rotation(an2, self.pa)
 
-        pt = intersection_ll( (self.pa, pta), (self.pb, ptb) )        
+        pt = _intersection_ll( (self.pa, pta), (self.pb, ptb) )        
         if pt is None:
             raise LineError(Line.school, "the line is degenerate (its two points are (almost) identical)")
         return TriangleShape(self.pa, self.pb, pt)
@@ -995,7 +998,7 @@ class Line:
         (alpha, beta) = (-angle_a, angle_b) if swap else (angle_a, -angle_b)
         pta = self.pa.rotation(alpha, self.pb)
         ptb = self.pb.rotation(beta, self.pa)
-        pt = intersection_ll( (self.pa, pta), (self.pb, ptb) )
+        pt = _intersection_ll( (self.pa, pta), (self.pb, ptb) )
         if pt is None:
             raise LineError(self.two_angles, "Cannot construct a triangle")
         return TriangleShape(self.pa, self.pb, pt)
@@ -1020,7 +1023,7 @@ class Line:
         """
         pta = self.pa + Point(d1, 0)
         ptb = self.pb + Point(d2, 0)
-        i, j = intersection_cc( (self.pa, pta), (self.pb, ptb) )
+        i, j = _intersection_cc( (self.pa, pta), (self.pb, ptb) )
         an = get_angle_normalize(self.pa, self.pb, i)
         if an < 0: (i, j) = (j, i)
         if swap: return TriangleShape(self.pa, self.pb, j)
@@ -1053,7 +1056,7 @@ class Line:
         -------
 
         """
-        x = report(self, d)
+        x = _report(self, d)
         phi = -an if swap else an
         pt = self.pa.rotation(phi, x)        
         return TriangleShape(self.pa, self.pb, pt)
@@ -1066,7 +1069,7 @@ class Line:
         --8<-- "line_test.py:LineXAS"
         ``` 
         """
-        x = report((self.pb, self.pa), d)
+        x = _report((self.pb, self.pa), d)
         phi = an if swap else -an
         pt = self.pb.rotation(phi, x)
         return TriangleShape(self.pa, self.pb, pt)
@@ -1088,8 +1091,8 @@ class Line:
         """
         (pA, pB) = l
         x:Point = pB.rotation(-an, pA)
-        y:Point = report( (pA,pB) , d)
-        intersections = intersection_lc( (pB, x), (pA, y) )
+        y:Point = _report( (pA,pB) , d)
+        intersections = _intersection_lc( (pB, x), (pA, y) )
         if len(intersections) == 0:
             raise LineError(Line._angle_side, "no solution for these data")
         if len(intersections)  == 1: # unique solution
@@ -1192,8 +1195,8 @@ class Line:
 
         """
         if isinstance(obj, Point):
-            return projection_p_on_l(self, obj)
-        return [projection_p_on_l(self, e) for e in obj]
+            return _projection_p_on_l(self, obj)
+        return [_projection_p_on_l(self, e) for e in obj]
 
 
     @overload
@@ -1226,8 +1229,8 @@ class Line:
 
         """
         if isinstance(obj, Point):
-            return projection_parallel(self, l, obj)
-        return [projection_parallel(self, l, e) for e in obj]
+            return _projection_parallel(self, l, obj)
+        return [_projection_parallel(self, l, e) for e in obj]
             
     @overload
     def affinity(self, l:"Line", k:float, obj:Point) -> Point: ...

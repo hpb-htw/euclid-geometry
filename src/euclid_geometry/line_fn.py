@@ -7,15 +7,13 @@ from .mathtools import is_linear_, barycenter
 from .point import Point, _homothety, _symmetry
 from .shape import (LineShape, LineLike)
 
-
-
-def distance_l_p(l:LineShape|tuple[Point,Point], pt:Point) -> float:
+def _distance_l_p(l:LineShape|tuple[Point,Point], pt:Point) -> float:
     r"""calculates the distance from the projection of a point pt on line (a,b) 
     to the point itself.    
     """
-    return abs(projection_p_on_l(l, pt) - pt)
+    return abs(_projection_p_on_l(l, pt) - pt)
 
-def projection_p_on_l(l:LineLike, pt: Point) -> Point:
+def _projection_p_on_l(l:LineLike, pt: Point) -> Point:
     r"""calculate the projection of a point pt on a line (a,b)
     """
     pA, pB = l
@@ -32,7 +30,7 @@ def ll_from(p:Point, l:LineLike) -> Point:
 
 
 
-def projection_parallel(base:LineLike, l:LineLike, pt:Point) -> Point:
+def _projection_parallel(base:LineLike, l:LineLike, pt:Point) -> Point:
     pa, pb = base
     pc, pd = l
     if is_linear_(pa, pb, pt): return pt
@@ -40,7 +38,7 @@ def projection_parallel(base:LineLike, l:LineLike, pt:Point) -> Point:
     return _intersection_ll((pt, m), (pa, pb))  # ty: ignore[invalid-explicit-return]
 
 
-def report(l:LineLike, d:float, pt:Point|None=None) -> Point:
+def _report(l:LineLike, d:float, pt:Point|None=None) -> Point:
     r"""TODO: write doc!
     """
     za, zb = l
@@ -77,12 +75,12 @@ def _intersection_ll(l1:LineLike, l2:LineLike, esp:float=EPSILON) -> Point|None:
     return Point(nx/det, ny/det)
 
 def _affinity( l1:LineLike, l2:LineLike, k:float, pt:Point ) -> Point:
-    p = projection_parallel(l1, l2, pt)
+    p = _projection_parallel(l1, l2, pt)
     return _homothety(p, k, pt)
 
 
 
 def _symmetry_axial(l:LineLike, pt:Point) -> Point:
     pa, pb = l
-    p = projection_p_on_l( (pa, pb), pt)
+    p = _projection_p_on_l( (pa, pb), pt)
     return _symmetry(p, pt)

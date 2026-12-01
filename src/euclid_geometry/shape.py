@@ -46,8 +46,8 @@ class CircleShape(NamedTuple):
     r"""Represents a type Circle with a center and a point through.
     The name Circle is reserved for the class Circle, which represents a geometric Circle.    
     """
-    pC: Point
-    pT: Point
+    pc: Point
+    pt: Point
 
 type CircleLike = CircleShape|tuple[Point,Point]| PointSequence
 

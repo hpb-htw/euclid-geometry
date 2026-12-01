@@ -39,11 +39,11 @@ class Circle:
         return "circle"
 
     @property
-    def pC(self) -> Point:
+    def pc(self) -> Point:
         return self._c
 
     @property
-    def pT(self) -> Point:
+    def pt(self) -> Point:
         return self._t
 
     @property
@@ -84,8 +84,8 @@ class Circle:
 
     # <PointSequence Interface>
     def __getitem__(self, index: int) -> Point:
-        if index == 0: return self.pC
-        if index == 1: return self.pT
+        if index == 0: return self.pc
+        if index == 1: return self.pt
         raise IndexError("Index must be 0 or 1")
 
     def __len__(self) -> int:
@@ -93,12 +93,16 @@ class Circle:
     # </PointSequence Interface>
     
     def get(self) -> tuple[Point, Point]:
-        return self.pC, self.pT
+        return self.pc, self.pt
 
-    @classmethod
-    def through(cls, c:Point, r:float, d:float=0)-> "Circle":
-        r"""
-        Static method to create a circle with c as center an r as radius
+    @staticmethod
+    def through(c:Point, r:float, d:float=0)-> tuple[Point,Point]:
+        r"""[tkz-elements:13.2.2]
+            Constructs a circle based on:
+            * a center point,
+            * a radius (positive real),
+            * an optional angle (in radians) specifying the position of the point on the circumference.
+
 
         Parameters
         ----------
@@ -118,7 +122,32 @@ class Circle:
         else:
             x = r*math.cos(d); y = r*math.sin(d)
             pt = c + Point(x, y)
-        return cls(c, pt)
+        return c, pt
+
+    @staticmethod
+    def diameter(pa:Point, pb:Point, swap=False) -> tuple[Point,Point]:
+        r"""[tkz-elements:13.2.2]
+
+        Constructs a circle using two diametrically opposed points. The function returns:
+        * the midpoint of [AB] as the center,
+        * one of the two points as the through point.
+
+
+        Parameters
+        ----------
+        pa : Point
+            _description_
+        pb : Point
+            _description_
+        swap : bool
+            _description_
+
+        Returns
+        -------
+        tuple[Point,Point]
+            Tuple of (center, through)
+        """
+        return
 
 
     def is_tangent(self, l:Line)-> bool:
@@ -209,19 +238,7 @@ class Circle:
         """
         return None
 
-    def position_disk(self, pt:Point):
-        r"""
-        classifies the position of a point relative to the disk bounded by this circle.
-
-        Parameters
-        ----------
-        pt
-
-        Returns
-        -------
-
-        """
-        return
+    
     
 
     def lines_position(self, 
@@ -304,10 +321,8 @@ class Circle:
         """
         return
 
-    def point(self, ration:float, pt:Point|None=None)-> Point:
+    def point(self, ration:float, pt:Point|None=None)-> "Point":
         r"""
-
-        
 
         Parameters
         ----------
@@ -320,16 +335,33 @@ class Circle:
         """
         return
 
-    def random(self, inside:bool=False)-> Point:
-        r"""
-        
+    def inversion(self, obj) -> "Point":
+        r"""_summary_
+
         Parameters
         ----------
-        inside
+        obj : _type_
+            _description_
 
         Returns
         -------
+        Point
+            _description_
+        """
+        return 
 
+    def inversion_neg(self, obj) -> "Point":
+        r"""_summary_
+
+        Parameters
+        ----------
+        obj : _type_
+            _description_
+
+        Returns
+        -------
+        Point
+            _description_
         """
         return
 
@@ -376,9 +408,6 @@ class Circle:
 
     # method return a sequence of points
     # ##################################
-    def line_intersect(self, l:Line, eps:float=EPSILON) -> tuple[Point, ...]:
-        return 
-
     def intersect(self, other:"Circle") -> tuple[Point, ...]:
         return
 
@@ -401,7 +430,20 @@ class Circle:
     def common_tangent(self, other) -> Line:
         return None
 
+    def polar(self) -> Line:
+        return
+
     # methods return a Circle
+    #########################
+    def orthogonal_from(self, pt:Point) -> Circle:
+        return
+
+    def orthogonal_through(pa:Point, pb:Point) -> Circle:
+        return 
+
+    def midcircle(self, c:Circle) -> Circle:
+        return 
+
     def radical_circle(self, c1:Circle, c2:Circle|None=None) -> Circle:
         return None
 

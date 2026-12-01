@@ -692,8 +692,8 @@ def test_circle():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_circle( (cAB.pC, cAB.pT) )
-            self.draw_circle( (cBA.pC, cBA.pT) )
+            self.draw_circle( (cAB.pc, cAB.pt) )
+            self.draw_circle( (cBA.pc, cBA.pt) )
             self.draw_line((pA, pB))
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineCircle")
@@ -709,7 +709,7 @@ def test_diameter():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_circle( (circle.pC, circle.pT) )
+            self.draw_circle( (circle.pc, circle.pt) )
             self.draw_points( [pA, pB, lAB.mid] )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineDiameter")
