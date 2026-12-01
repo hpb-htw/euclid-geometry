@@ -514,7 +514,7 @@ def test_ortho_from():
     lAB = Line(pA, pB)
     pC = Point(1, 3)
     lCD = lAB.ortho_from(pC)
-    pD = lCD.pB
+    pD = lCD.pb
     assert lAB.is_orthogonal(lCD)
     axis = Blueprint.make_axis([0, 3], [1, 5])
 

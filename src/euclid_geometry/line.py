@@ -34,16 +34,16 @@ from .mathtools import (angle_normalize, get_angle_normalize,
 
 class Line:
     def __init__(self, pa: Point, pb: Point):
-        r"""
-        create new line object with 2 points pa and pb.
-        [tkz-elements:12.1]
-        To define a line passing through two point, use the following:
+        r"""([tkz-elements:12.1])
+        Create new line object with 2 points pa and pb.
+        
+        For example:
+        To define a line passing through two points `A(1, 1)` and `B(5, 4)`, use the following:
 
-        ```pycon
-        >>> from euclid_geometry import Point, Line
-        >>> pa = Point(1, 1); pb = Point(5, 4)
-        >>> lAB = Line(pa, pb)
-        >>>
+        ```python
+        from euclid_geometry import Point, Line
+        pa = Point(1, 1); pb = Point(5, 4)
+        lAB = Line(pa, pb)
         ```
 
         This creates a line object `lAB` representing
@@ -81,6 +81,14 @@ class Line:
     @property
     def type(self):
         return "line"
+
+    @property
+    def pa(self) -> Point:
+        return self._pa
+
+    @property
+    def pb(self) -> Point:
+        return self._pb
 
     @property
     def mid(self) -> Point:
@@ -122,32 +130,26 @@ class Line:
     def slope(self)-> float:
         return self._slope
 
-    @property
-    def pA(self) -> Point:
-        return self._pa
-
-    @property
-    def pB(self) -> Point:
-        return self._pb
+    
 
     # -----------------------
     # <PointSequence interface>
     def __getitem__(self, index: int) -> Point:
-        if index == 0: return self.pA
-        if index == 1: return self.pB
+        if index == 0: return self.pa
+        if index == 1: return self.pb
         raise IndexError("Index must be 0 or 1")
 
     def __len__(self) -> int:
         return 2
     
     def affine(self, f, name:str, similar:bool, degenerate:bool) -> "Line":
-        return Line( f(self.pA), f(self.pB) )
+        return Line( f(self.pa), f(self.pb) )
     # </PointSequence interface>
 
 
     # Lua compatible, may be removed later
     def get(self) -> tuple[Point, Point]:
-        return self.pA, self.pB
+        return self.pa, self.pb
 
     def distance(self, pt:Point) -> float:
         r"""
@@ -163,7 +165,7 @@ class Line:
         -------
 
         """
-        return distance_l_p((self.pA, self.pB), pt)
+        return distance_l_p((self.pa, self.pb), pt)
     pass
 
     def side_line(self, pt:Point)-> int:
@@ -192,7 +194,7 @@ class Line:
         -1 : int
             Point on left side of vector (pa,pb)
         """
-        det = (self.pA - self.pB) ^ (self.pA - pt)
+        det = (self.pa - self.pb) ^ (self.pa - pt)
         if abs(det) < EPSILON: return 0
         return 1 if (det > 0) else -1
 
@@ -206,7 +208,7 @@ class Line:
         ```
 
         """
-        a = self.pA; b = self.pB
+        a = self.pa; b = self.pb
         det = (b - a) ^ (pt - a)
         return PointPosition.ON if abs(det) < eps else PointPosition.OUT
 
@@ -235,7 +237,7 @@ class Line:
         """
         if self.position(pt) == PointPosition.OUT:
             return PointPosition.OUT
-        a = self.pA; b = self.pB
+        a = self.pa; b = self.pb
         is_on_segment = (pt - a).modulus + (pt - b).modulus - (b - a).modulus < eps
         return PointPosition.ON if is_on_segment else PointPosition.OUT
 
@@ -361,9 +363,9 @@ class Line:
         LineRelation.PARALLEL
         LineRelation.INTERSECT
         """
-        det = (self.pB - self.pA) ^ (l2.pB - l2.pA) # parallel of identical
+        det = (self.pb - self.pa) ^ (l2.pb - l2.pa) # parallel of identical
         if abs(det) < EPSILON:
-            line_on = (self.pB - self.pA) ^ (l2.pA - self.pA) # check if l2.pa is on self.
+            line_on = (self.pb - self.pa) ^ (l2.pa - self.pa) # check if l2.pa is on self.
             if abs(line_on) < epsilon:
                 return LineRelation.IDENTICAL
             else:
@@ -399,9 +401,9 @@ class Line:
         if abs(self.length) < EPSILON:
             raise LineError(Line.report, "the line is degenerate (its two points are identical)")
         t = r / self.length
-        result = barycenter( (self.pA, 1 - t), (self.pB, t) )
+        result = barycenter( (self.pa, 1 - t), (self.pb, t) )
         if pt :
-            return Point(result + pt - self.pA)
+            return Point(result + pt - self.pa)
         return Point(result)
     point_at_distance = report
 
@@ -427,7 +429,7 @@ class Line:
         -------
 
         """
-        return Point( barycenter((self.pA, ka), (self.pB, kb)) )
+        return Point( barycenter((self.pa, ka), (self.pb, kb)) )
 
     def point(self, r:float)-> Point:
         r"""
@@ -455,7 +457,7 @@ class Line:
         -------
 
         """
-        return Point( barycenter((self.pA, 1 - r),(self.pB, r)) )
+        return Point( barycenter((self.pa, 1 - r),(self.pb, r)) )
 
     def harmonic_int(self, pt:Point)-> Point:
         r"""
@@ -559,7 +561,7 @@ class Line:
         -------
 
         """
-        return self.pA + (self.pB - self.pA) * INV_PHI
+        return self.pa + (self.pb - self.pa) * INV_PHI
 
     def normalize(self)-> Point:
         r"""
@@ -572,11 +574,11 @@ class Line:
         ```
         
         """
-        return self.pA + (self.pB - self.pA) / self.length
+        return self.pa + (self.pb - self.pa) / self.length
 
     def normalize_inv(self)-> Point:
         """S. `normalize`"""
-        return self.pB + (self.pA - self.pB) / self.length
+        return self.pb + (self.pa - self.pb) / self.length
 
     def r_collinear_at(self, pt:Point, ratio:float=1)-> Point:
         r"""
@@ -596,7 +598,7 @@ class Line:
         -------
 
         """
-        return pt + ratio*(self.pB - self.pA)
+        return pt + ratio*(self.pb - self.pa)
 
     def l_collinear_at(self, pt:Point, length:float)-> Point:
         r""" S `r_collinear_at`
@@ -631,7 +633,7 @@ class Line:
         -------
 
         """
-        return orthogonal_at_(self.pA, self.pB, pt, ratio)
+        return orthogonal_at_(self.pa, self.pb, pt, ratio)
 
 
     def l_orthogonal_at(self, pt:Point, length:float)-> Point:
@@ -648,7 +650,7 @@ class Line:
 
         """
         ratio = length / self.length
-        return orthogonal_at_(self.pA, self.pB, pt, ratio)
+        return orthogonal_at_(self.pa, self.pb, pt, ratio)
 
     def random(self)-> Point:
         r"""
@@ -678,7 +680,7 @@ class Line:
         -------
 
         """
-        return Line(pt, pt + self.pB - self.pA)
+        return Line(pt, pt + self.pb - self.pa)
 
     parallel_from = ll_from
     """alias of ll_from"""
@@ -700,7 +702,7 @@ class Line:
         -------
 
         """
-        v = (self.pB - self.pA) * Point(0, 1)
+        v = (self.pb - self.pa) * Point(0, 1)
         return Line(pt - v, pt + v)
 
     orthogonal_from = ortho_from
@@ -720,7 +722,7 @@ class Line:
 
         """
         m = self.mid
-        v = self.pB - m
+        v = self.pb - m
         pa = m + Point(-v.imag,  v.real)
         pb = m + Point( v.imag, -v.real)
         return Line( pa, pb )
@@ -742,7 +744,7 @@ class Line:
         -------
 
         """
-        u = self.l_orthogonal_at(self.pA, d)
+        u = self.l_orthogonal_at(self.pa, d)
         v = self.r_collinear_at(u)
         return Line(u, v)
 
@@ -794,7 +796,7 @@ class Line:
         -------
 
         """
-        return Line(self.pB, self.pA)
+        return Line(self.pb, self.pa)
 
     # -------------------------
     # Method return a circle -> return a pair of center and through points of a circle
@@ -818,8 +820,8 @@ class Line:
 
         """
         if swap:
-            return CircleShape(self.pB, self.pA)
-        return CircleShape(self.pA, self.pB)
+            return CircleShape(self.pb, self.pa)
+        return CircleShape(self.pa, self.pb)
 
     def diameter(self, swap=False)-> CircleShape:
         r"""
@@ -837,8 +839,8 @@ class Line:
         """
         center = self.mid
         if not swap:
-            return CircleShape(center, self.pB)
-        return CircleShape(center, self.pA)
+            return CircleShape(center, self.pb)
+        return CircleShape(center, self.pa)
 
 
     # Methods return triangle -> return a tuple of three vertices of triangle
@@ -860,8 +862,8 @@ class Line:
 
         """
         direction = -math.pi/3 if swap else math.pi/3
-        pt = self.pA.rotation(direction, self.pB)
-        return TriangleShape(self.pA, self.pB, pt)
+        pt = self.pa.rotation(direction, self.pb)
+        return TriangleShape(self.pa, self.pb, pt)
 
     def isosceles(self, a:float, swap:bool=False)-> TriangleShape:
         r"""
@@ -879,19 +881,19 @@ class Line:
         -------
 
         """
-        c1 = circle.radius(self.pA, a)
-        c2 = circle.radius(self.pB, a)
+        c1 = circle.radius(self.pa, a)
+        c2 = circle.radius(self.pb, a)
         pta, ptb = intersection_cc(c1, c2)
-        _angle_1 = get_angle_normalize(self.pA, self.pB, pta)
-        _angle_2 = get_angle_normalize(self.pA, self.pB, ptb)
+        _angle_1 = get_angle_normalize(self.pa, self.pb, pta)
+        _angle_2 = get_angle_normalize(self.pa, self.pb, ptb)
         if _angle_1 < _angle_2:
             pt1 = pta; pt2 = ptb
         else:
             pt1 = ptb; pt2 = pta
         if swap:
-            return TriangleShape(self.pA, self.pB, pt2)
+            return TriangleShape(self.pa, self.pb, pt2)
         else:
-            return TriangleShape(self.pA, self.pB, pt1)
+            return TriangleShape(self.pa, self.pb, pt1)
 
 
     def school(self, swap:bool=False)-> TriangleShape:
@@ -912,13 +914,13 @@ class Line:
 
         """
         an1, an2 = (math.pi/3, -math.pi/6) if swap else (math.pi/6, -math.pi/3)
-        pta:Point = self.pA.rotation(an1, self.pB)
-        ptb:Point = self.pB.rotation(an2, self.pA)
+        pta:Point = self.pa.rotation(an1, self.pb)
+        ptb:Point = self.pb.rotation(an2, self.pa)
 
-        pt = intersection_ll( (self.pA, pta), (self.pB, ptb) )        
+        pt = intersection_ll( (self.pa, pta), (self.pb, ptb) )        
         if pt is None:
             raise LineError(Line.school, "the line is degenerate (its two points are (almost) identical)")
-        return TriangleShape(self.pA, self.pB, pt)
+        return TriangleShape(self.pa, self.pb, pt)
 
 
 
@@ -940,9 +942,9 @@ class Line:
 
         """
         x = self.mid
-        o, ccw = (self.pA, True) if swap else (self.pB, False)
+        o, ccw = (self.pa, True) if swap else (self.pb, False)
         pt = rotate90(o, x, ccw=ccw)
-        return TriangleShape(self.pA, self.pB, Point(pt.real, pt.imag))
+        return TriangleShape(self.pa, self.pb, Point(pt.real, pt.imag))
 
 
 
@@ -964,12 +966,12 @@ class Line:
 
         """
         (alpha, beta) = (-angle_a, angle_b) if swap else (angle_a, -angle_b)
-        pta = self.pA.rotation(alpha, self.pB)
-        ptb = self.pB.rotation(beta, self.pA)
-        pt = intersection_ll( (self.pA, pta), (self.pB, ptb) )
+        pta = self.pa.rotation(alpha, self.pb)
+        ptb = self.pb.rotation(beta, self.pa)
+        pt = intersection_ll( (self.pa, pta), (self.pb, ptb) )
         if pt is None:
             raise LineError(self.two_angles, "Cannot construct a triangle")
-        return TriangleShape(self.pA, self.pB, pt)
+        return TriangleShape(self.pa, self.pb, pt)
 
     def s_x_s(self, d1:float, d2:float, swap:bool=False)-> TriangleShape:
         r"""
@@ -989,13 +991,13 @@ class Line:
         -------
 
         """
-        pta = self.pA + Point(d1, 0)
-        ptb = self.pB + Point(d2, 0)
-        i, j = intersection_cc( (self.pA, pta), (self.pB, ptb) )
-        an = get_angle_normalize(self.pA, self.pB, i)
+        pta = self.pa + Point(d1, 0)
+        ptb = self.pb + Point(d2, 0)
+        i, j = intersection_cc( (self.pa, pta), (self.pb, ptb) )
+        an = get_angle_normalize(self.pa, self.pb, i)
         if an < 0: (i, j) = (j, i)
-        if swap: return TriangleShape(self.pA, self.pB, j)
-        return TriangleShape(self.pA, self.pB, i)
+        if swap: return TriangleShape(self.pa, self.pb, j)
+        return TriangleShape(self.pa, self.pb, i)
 
     def s_a_x(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""
@@ -1027,8 +1029,8 @@ class Line:
         """
         x = report(self, d)
         phi = -an if swap else an
-        pt = self.pA.rotation(phi, x)        
-        return TriangleShape(self.pA, self.pB, pt)
+        pt = self.pa.rotation(phi, x)        
+        return TriangleShape(self.pa, self.pb, pt)
 
     def  x_a_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""        
@@ -1038,10 +1040,10 @@ class Line:
         --8<-- "line_test.py:LineXAS"
         ``` 
         """
-        x = report((self.pB, self.pA), d)
+        x = report((self.pb, self.pa), d)
         phi = an if swap else -an
-        pt = self.pB.rotation(phi, x)
-        return TriangleShape(self.pA, self.pB, pt)
+        pt = self.pb.rotation(phi, x)
+        return TriangleShape(self.pa, self.pb, pt)
 
     def s_x_a(self, d:float, an:float, swap:bool=False) -> TriangleShape:
         r"""TODO:Doc!
@@ -1086,7 +1088,7 @@ class Line:
         --8<-- "line_test.py:LineAXS"
         ``` 
         """ 
-        return Line._angle_side( (self.pB, self.pA), d, -an, swap=swap )
+        return Line._angle_side( (self.pb, self.pa), d, -an, swap=swap )
         
 
 ##########################################
@@ -1257,7 +1259,7 @@ class Line:
         ```
 
         """
-        u = self.pB - self.pA
+        u = self.pb - self.pa
         def f(p:Point) -> Point:
             return _translation(u, p)
         if (isinstance(obj,Point)): return f(obj)
