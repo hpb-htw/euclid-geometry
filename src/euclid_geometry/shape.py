@@ -20,8 +20,8 @@ class LineShape(NamedTuple):
     r"""
     represents a type Line thought two points A and B
     """
-    pA: Point
-    pB: Point
+    pa: Point
+    pa: Point
 type LineLike = LineShape | tuple[Point,Point] | PointSequence
 r"""A LineLike is an object with `pA:Point`, `pB:Point`, or a tuple/Sequence of two `Point`s
 """

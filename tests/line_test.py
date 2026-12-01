@@ -37,8 +37,35 @@ def test_constructor():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineConstructor")
     assert result.exists()
-    # --8<-- [start:LineConstructor]
+    # --8<-- [end:LineConstructor]
 
+def test_distance():
+    # --8<-- [start:LineDistance]
+    pa = Point(0,0); pb = Point(4, 3)
+    pc = Point(1, 5)
+    lab = Line(pa, pb)
+    d = lab.distance(pc)
+    assert d == pytest.approx(3.4)
+    ph = lab.projection(pc)
+
+    axis = Blueprint.make_axis([0, 4],[0, 5])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pa, "A", LP(dir=90)), (pb, "B",LP(dir=90)), (pc, "C")
+            ])
+            dh = self.draw_labeled_point((ph, "H", LP(r=0.5,dir=80)))
+            self.draw_lines([
+                lab, (pc, ph)
+            ])
+            self.add_tex_label(dh[0], f"CH = {d}", LP(r=2,dir=90))
+            self.add_tex_label(dh[0], f"AB = {lab.length}", LP(r=1,dir=-90))
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineDistance")
+    assert result.exists()
+    pass
+    # --8<-- [end:LineDistance]
 
 def test_side_line():
     # --8<-- [start:LineSideLine]
@@ -92,18 +119,18 @@ def test_position():
     assert result.exists()
     # --8<-- [end:RelationPointLinePosition]
 
-def test_segment_position():
-    # --8<-- [start:RelationPointSegmentPosition]
+def test_position_segment():
+    # --8<-- [start:RelationPointPositionSegment]
     from euclid_geometry import Point, Line
     from euclid_geometry import PointPosition
     pA = Point(-1, 0); pB = Point(2, 2)
     lAB = Line(pA, pB)
     pC = Point(0.5, 1)
-    assert lAB.segment_position(pC) == PointPosition.ON
+    assert lAB.position_segment(pC) == PointPosition.ON
     pD = pA.shift_collinear_to(pB, -0.75)
-    assert lAB.segment_position(pD) == PointPosition.OUT
+    assert lAB.position_segment(pD) == PointPosition.OUT
     pE = pA.shift_orthogonal_to(pB, 1)
-    assert lAB.segment_position(pE) == PointPosition.OUT
+    assert lAB.position_segment(pE) == PointPosition.OUT
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene, STYLE
     import manim as mn
     axis = Blueprint.make_axis([-1, 2], [-1, 2])
@@ -122,9 +149,9 @@ def test_segment_position():
             self.add(labelD)
             self.add(labelD2)
             self.wait()
-    result = render_manim_scene(lambda: Draw(), "RelationPointSegmentPosition")
+    result = render_manim_scene(lambda: Draw(), "RelationPointPositionSegment")
     assert result.exists()
-    # --8<-- [end:RelationPointSegmentPosition]
+    # --8<-- [end:RelationPointPositionSegment]
 
 
 def test_where_on_line():
@@ -204,6 +231,32 @@ def test_is_orthogonal():
     result = render_manim_scene(lambda: Draw(), "LineIsOrthogonal")
     assert result.exists()
     # --8<-- [end:LineIsOrthogonal]
+
+def test_is_equidistant():
+    # --8<-- [start:LineIsEquidistant]
+    from euclid_geometry import Point, Line
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene, LabelPosition as LP
+    pa = Point(0,0)
+    pb = Point(0, 4)
+    pc = Point(4, 4)
+    lAC = Line(pa, pc)
+    assert lAC.is_equidistant(pb)
+    axis = Blueprint.make_axis([0,4],[0,4])
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pa, "A", LP(dir=-45)), (pb, "B"), (pc, "C", LP(dir=-45))
+            ])
+            self.draw_lines([
+                lAC, (pa, pb), (pc, pb)
+            ])
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "LineIsEquidistant")
+    assert result.is_file()
+    pass
+    # --8<-- [end:LineIsEquidistant]
+
 
 def test_relation():
     # --8<-- [start:RelationLineLinePosition]
@@ -800,7 +853,7 @@ def test_s_x_s():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSXS")
     assert result.is_file()
-    # --8<-- [start:LineSXS]
+    # --8<-- [end:LineSXS]
 
 
 

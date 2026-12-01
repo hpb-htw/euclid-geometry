@@ -82,6 +82,7 @@ class Circle:
     def west(self) -> Point:
         return self._west
 
+    # <PointSequence Interface>
     def __getitem__(self, index: int) -> Point:
         if index == 0: return self.pC
         if index == 1: return self.pT
@@ -89,8 +90,8 @@ class Circle:
 
     def __len__(self) -> int:
         return 2
-
-    # Lua Interface, may be removed later
+    # </PointSequence Interface>
+    
     def get(self) -> tuple[Point, Point]:
         return self.pC, self.pT
 

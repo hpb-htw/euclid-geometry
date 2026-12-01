@@ -146,16 +146,22 @@ class Line:
         return Line( f(self.pa), f(self.pb) )
     # </PointSequence interface>
 
-
-    # Lua compatible, may be removed later
+    
     def get(self) -> tuple[Point, Point]:
+        r"""
+        returns tuple of two endpoints
+        """
         return self.pa, self.pb
 
     def distance(self, pt:Point) -> float:
         r"""
         This method gives the distance from a point to a straight line.
 
-        
+        ![LineDistance](../zzz-media/images/LineDistance.png)
+
+        ```python
+        --8<-- "line_test.py:LineDistance"
+        ```
 
         Parameters
         ----------
@@ -212,13 +218,13 @@ class Line:
         det = (b - a) ^ (pt - a)
         return PointPosition.ON if abs(det) < eps else PointPosition.OUT
 
-    def segment_position(self, pt: Point, eps: float = EPSILON)-> PointPosition:
+    def position_segment(self, pt: Point, eps: float = EPSILON)-> PointPosition:
         r"""check if a point is on the segment [a,b]
 
-        ![RelationPointSegmentPosition](../zzz-media/images/RelationPointSegmentPosition.png)
+        ![RelationPointSegmentPosition](../zzz-media/images/RelationPointPositionSegment.png)
 
         ```python
-        --8<-- "line_test.py:RelationPointSegmentPosition"
+        --8<-- "line_test.py:RelationPointPositionSegment"
         ```
 
         Parameters
@@ -342,6 +348,27 @@ class Line:
         pC, pD = line2.get()
         dot = (pB - pA) @ (pD - pC)
         return abs(dot) < eps
+
+    def is_equidistant(self, pt:Point) -> bool:
+        r"""checks if the two endpoints of this line is equidistant to a point
+
+        ![LineIsOrthogonal](../zzz-media/images/LineIsEquidistant.png)
+
+        ```python
+        --8<-- "line_test.py:LineIsEquidistant"
+        ```
+
+        Parameters
+        ----------
+        pt : Point
+            Point to be checked
+
+        Returns
+        -------
+        bool
+            True if both endpoint have same distance to pt
+        """
+        return _is_equidistant(self, pt)
 
     def relation(self, l2: "Line", epsilon: float = EPSILON):
         r"""
@@ -1000,8 +1027,7 @@ class Line:
         return TriangleShape(self.pa, self.pb, i)
 
     def s_a_x(self, d:float, an:float, swap:bool=False)-> TriangleShape:
-        r"""
-        [tkz-elements:12.9.7]
+        r"""[tkz-elements:12.9.7]
         This method constructs a triangle from a given base (the line), a side length,
         and the angle between that side and the base.
 
@@ -1340,3 +1366,7 @@ def lines_equidistant_(l1:"Line", l2:"Line")-> "list[Line]":
     return [b1, b2]
 
 
+def _is_equidistant(l:LineLike, p:Point) -> bool:
+    a, b = l
+    da = abs(a -p); db = abs(b-p)
+    return abs(da - db) < EPSILON
