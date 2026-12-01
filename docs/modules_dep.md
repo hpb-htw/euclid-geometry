@@ -30,6 +30,7 @@ flowchart TD
   circle_fn --> shape;
   circle --> shape;
   circle --> point;
+  circle --> point_fn;
   circle --> line;
   circle --> circle_fn;
 

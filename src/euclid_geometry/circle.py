@@ -6,9 +6,14 @@ from .aux import is_zero
 from .point import Point, PointPosition
 from .line import Line
 
+from .point_fn import (
+    _midpoint
+)
+
 from .circle_fn import (
     CircleRelation,
     LineCircleRelation,
+    _position_lc,
     _antipode
 )
 
@@ -26,6 +31,7 @@ class Circle:
         self._ct = Line(self._c, self._t)
         self._opp = Point(_antipode(center, through))
         self._radius = self.ct.length
+        self._diameter = 2*self._radius
         self._south = self._c - Point(0, self._radius)
         self._north = self._c + Point(0, self._radius)
         self._east = self._c + Point(self._radius, 0)
@@ -49,6 +55,10 @@ class Circle:
     @property
     def radius(self) -> float:
         return self._radius
+
+    @property
+    def diameter(self) -> float:
+        return self._diameter
 
     @property
     def opp(self) -> Point:
@@ -95,60 +105,6 @@ class Circle:
     def get(self) -> tuple[Point, Point]:
         return self.pc, self.pt
 
-    @staticmethod
-    def through(c:Point, r:float, d:float=0)-> tuple[Point,Point]:
-        r"""[tkz-elements:13.2.2]
-            Constructs a circle based on:
-            * a center point,
-            * a radius (positive real),
-            * an optional angle (in radians) specifying the position of the point on the circumference.
-
-
-        Parameters
-        ----------
-        c
-            center
-        r
-            radius
-        d
-            direction in radian
-
-        Returns
-        -------
-
-        """
-        if d == 0:
-            pt = c + Point(r, 0)
-        else:
-            x = r*math.cos(d); y = r*math.sin(d)
-            pt = c + Point(x, y)
-        return c, pt
-
-    @staticmethod
-    def diameter(pa:Point, pb:Point, swap=False) -> tuple[Point,Point]:
-        r"""[tkz-elements:13.2.2]
-
-        Constructs a circle using two diametrically opposed points. The function returns:
-        * the midpoint of [AB] as the center,
-        * one of the two points as the through point.
-
-
-        Parameters
-        ----------
-        pa : Point
-            _description_
-        pb : Point
-            _description_
-        swap : bool
-            _description_
-
-        Returns
-        -------
-        tuple[Point,Point]
-            Tuple of (center, through)
-        """
-        return
-
 
     def is_tangent(self, l:Line)-> bool:
         r"""
@@ -165,13 +121,11 @@ class Circle:
         -------
 
         """
-        return position_lc(l, self) == LineCircleRelation.TANGENT
+        return _position_lc(l, self) == LineCircleRelation.TANGENT
 
     def is_secant(self, l:Line):
         r"""
         S. `is_tangent`
-
-        
 
         Parameters
         ----------
@@ -181,7 +135,7 @@ class Circle:
         -------
 
         """
-        return position_lc(l, self) == LineCircleRelation.SECANT
+        return _position_lc(l, self) == LineCircleRelation.SECANT
 
     def is_disjoint(self, l:Line)-> bool:
         r"""
@@ -195,7 +149,7 @@ class Circle:
         -------
 
         """
-        return position_lc(l, self) == LineCircleRelation.DISJOIN
+        return _position_lc(l, self) == LineCircleRelation.DISJOIN
 
 
     # ####################
@@ -448,6 +402,65 @@ class Circle:
         return None
 
 
+############################
+# Public API of this module
+############################
+def through(c:Point, r:float, d:float=0)-> tuple[Point,Point]:
+        r"""[tkz-elements:13.2.2]
+            Constructs a circle based on:
+            * a center point,
+            * a radius (positive real),
+            * an optional angle (in radians) specifying the position of the point on the circumference.
 
 
+        Parameters
+        ----------
+        c
+            center
+        r
+            radius
+        d
+            direction in radian
+
+        Returns
+        -------
+
+        """
+        if d == 0:
+            pt = c + Point(r, 0)
+        else:
+            x = r*math.cos(d); y = r*math.sin(d)
+            pt = c + Point(x, y)
+        return c, pt
+    
+def diameter(pa:Point, pb:Point, swap=False, theta:float|None=None) -> tuple[Point,Point]:
+    r"""[tkz-elements:13.2.2]
+
+    Constructs a circle using two diametrically opposed points. The function returns:
+    * the midpoint of [AB] as the center,
+    * one of the two points as the through point.
+
+
+    Parameters
+    ----------
+    pa : Point
+        _description_
+    pb : Point
+        _description_
+    swap : bool
+        _description_
+
+    Returns
+    -------
+    tuple[Point,Point]
+        Tuple of (center, through)
+    """
+    center = _midpoint(pa, pb)
+    if swap: return Point(center), pa
+    if theta is not None:
+        length = abs(pb - pa)
+        u = (pb - pa) / length
+        rotated = Point.polar( length/2, theta )
+        return Point(center), Point(center + rotated*u)
+    return Point(center), pb
 

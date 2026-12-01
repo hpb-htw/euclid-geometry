@@ -7,7 +7,7 @@ from .mathtools import is_linear_, barycenter
 from .point import Point, _homothety, _symmetry
 from .shape import (LineShape, LineLike)
 
-def _distance_l_p(l:LineShape|tuple[Point,Point], pt:Point) -> float:
+def _distance_l_p(l:LineLike, pt:Point) -> float:
     r"""calculates the distance from the projection of a point pt on line (a,b) 
     to the point itself.    
     """

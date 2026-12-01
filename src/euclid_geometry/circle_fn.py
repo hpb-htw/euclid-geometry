@@ -1,31 +1,29 @@
 import math
 from enum import Enum
 
-from .aux import EPSILON
+from .aux import EPSILON, is_zero
 from .mathtools import angle_normalize
 from .point import Point
-from .shape import CircleShape, CircleLike, LineLike
+from .shape import(
+    LineLike, 
+    CircleShape, CircleLike, 
+    CircleRelation, LineCircleRelation
+)
 
-from .line_fn import _projection_p_on_l
-
-class CircleRelation(Enum):
-    DISJOINT_EXT = "DISJOINT_EXT"
-    TANGENT_EXT = "TANGENT_EXT"
-    SECANT = "SECANT"
-    TANGENT_INT = "TANGENT_INT"
-    DISJOINT_INT = "DISJOINT_INT"
-    CONCENTRIC = "CONCENTRIC"
-    COINCIDENT ="COINCIDENT"
-
-class LineCircleRelation(Enum):
-    DISJOIN = "DISJOIN"
-    TANGENT = "TANGENT"
-    SECANT = "SECANT"
-
+from .line_fn import (_projection_p_on_l, _distance_l_p)
 
 ######################################
-####  Circle #########################
+#### Line <---> Circle ###############
 ######################################
+
+def _position_lc(line:LineLike, circle:CircleLike, eps:float=EPSILON) -> LineCircleRelation:    
+    c,t = circle
+    radius = abs(t - c)
+    d = _distance_l_p( line, c )
+    if d > radius + eps:         return LineCircleRelation.DISJOIN 
+    if is_zero(d - radius, eps): return LineCircleRelation.TANGENT
+    return LineCircleRelation.SECANT
+
 def _intersection_lc(line:LineLike, circle:CircleLike, eps:float=EPSILON) -> list[Point]:
     pa, pb = line
     c, p = circle
@@ -77,6 +75,11 @@ def _intersection_lc(line:LineLike, circle:CircleLike, eps:float=EPSILON) -> lis
     if a1 <= a2 : return [z1, z2]
     return [z2, z1]
 
+
+
+######################################
+#### Circle <---> Circle #############
+######################################
 def _intersection_cc(c1:CircleLike, c2:CircleLike, eps:float=EPSILON) -> list[Point]:
     ca, pa = c1
     cb, pb = c2

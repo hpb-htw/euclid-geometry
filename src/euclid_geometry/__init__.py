@@ -5,8 +5,10 @@ from .aux import DIGITS, EPSILON, TAU
 from .point import Point, PointPosition, PointError
 from .shape import (LineShape, LineRelation, PointLineRelation)
 from .line import Line, LineError
-from .circle import ( Circle) 
+from .circle import (Circle) 
 from .circle_fn import (LineCircleRelation, CircleRelation) # to be moved into .shape
+#    # scope the public functions related to circle to c
+from . import circle as c
 
 # Algebra
 from .vector import Vector
@@ -16,6 +18,7 @@ from .list_point import ListPoint
 from .apollonius import Apollonius
 
 from .intersection import (
+    intersection_ll,
     position_lc, intersection_lc
 )
 
@@ -26,12 +29,19 @@ from . import mathtools
 
 __all__ = [
     # Geometry core
+    #    Point
     "Point",  "PointPosition", "PointError",
-    "Line",   "LineRelation", "PointLineRelation", "LineError"
+    #    Line
+    "Line",   "LineRelation", "PointLineRelation", "LineError",
+    #    Circle
     "Circle", "LineCircleRelation",
+    "c.through", "c.diameter",
+
+    #     Apollonius
     "Apollonius",
 
     # intersection
+    "intersection_ll",
     "position_lc",
     "intersection_lc",
 

@@ -1,9 +1,15 @@
 import math
 import pytest
 
-from euclid_geometry import (Point, 
+from euclid_geometry import (
+    # Point
+    Point, 
+    # Line
     Line, 
-    Circle, LineCircleRelation, CircleRelation, position_lc, intersection_lc
+    # Circle
+    Circle, LineCircleRelation, CircleRelation, c,
+    position_lc, intersection_lc
+    # else
 )
 from manim_euclid import BlueprintImg, render_manim_scene, Blueprint
 
@@ -30,18 +36,15 @@ def test_constructor():
 
 def test_through():
     pA = Point(0, 0); pB = Point(2, 1)
-    pT = Circle.through(pA, math.sqrt(5), math.pi / 2)[1]
-    lAB = Line(pA, pB)
-    ca = Circle( *Circle.diameter(pA, pB) )
-    
-    cb = Circle(  *Line(pA, pT).diameter(swap=True) )
+    pT = c.through(pA, math.sqrt(5), math.pi / 2)[1]    
+    ca = Circle( *c.diameter(pA, pB) )
+    cb = Circle(  *c.diameter(pA, pB, swap=True) )
 
     axis = Blueprint.make_axis([-3, 3], [-3,3], length_scale=0.75)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_points([pA, pB] )
-            self.draw_circle( cT, animation=mn.Create)
+            self.draw_points([pA, pB] )            
             self.draw_points([pT], mn.FadeIn)
             self.draw_circle( ca, animation=mn.FadeIn)
             self.draw_circle( cb, animation=mn.FadeIn)
