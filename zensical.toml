@@ -41,7 +41,8 @@ nav = [
       {"Blueprint" = "3_manim-euclid/1_blueprint.md"},
   ]},
   {"Development" = [
-      {"Architectur" = "architecture.md"}
+      {"Architectur" = "architecture.md"},
+      {"Module Dependency" = "modules_dep.md"}
   ]},
 ]
 

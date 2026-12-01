@@ -40,8 +40,6 @@ class PointLineRelation(Enum):
     AFTER = "AFTER"
     BETWEEN = "BETWEEN"
 
-
-
 class CircleShape(NamedTuple):
     r"""Represents a type Circle with a center and a point through.
     The name Circle is reserved for the class Circle, which represents a geometric Circle.    
@@ -50,6 +48,10 @@ class CircleShape(NamedTuple):
     pt: Point
 
 type CircleLike = CircleShape|tuple[Point,Point]| PointSequence
+
+
+
+
 
 class TriangleShape(NamedTuple):
     r"""
