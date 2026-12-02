@@ -16,13 +16,15 @@ type PointLike = PointShape|complex|tuple[float,float]
 """A PointLike is an Object with `real` and `imag`, a complex, or a tuple of two `float`s
 """ 
 
+##############
 # Line related
+##############
 class LineShape(NamedTuple):
     r"""
     represents a type Line thought two points A and B
     """
     pa: Point
-    pa: Point
+    pb: Point
 type LineLike = LineShape | tuple[Point,Point] | PointSequence
 r"""A LineLike is an object with `pA:Point`, `pB:Point`, or a tuple/Sequence of two `Point`s
 """
@@ -40,8 +42,9 @@ class PointLineRelation(Enum):
     AFTER = "AFTER"
     BETWEEN = "BETWEEN"
 
-
+################
 # Circle related
+################
 class CircleShape(NamedTuple):
     r"""Represents a type Circle with a center and a point through.
     The name Circle is reserved for the class Circle, which represents a geometric Circle.    
@@ -67,7 +70,9 @@ class LineCircleRelation(Enum):
 
 
 
-
+##################
+# Triangle related
+##################
 class TriangleShape(NamedTuple):
     r"""
         represents a Triangle with 3 vertices A, B, C
@@ -79,6 +84,9 @@ class TriangleShape(NamedTuple):
 type TriangleLike = TriangleShape|tuple[Point,Point,Point]| PointSequence
 
 
+################
+# Square related
+################
 class SquareShape(NamedTuple):
     r"""
 

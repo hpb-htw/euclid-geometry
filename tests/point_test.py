@@ -1,6 +1,7 @@
 import math
 
-from euclid_geometry import Point, Circle, ListPoint, PointError, EPSILON
+from euclid_geometry import (Point, Circle, ListPoint, PointError, EPSILON, point)
+
 from manim_euclid import (
     BlueprintImg, Blueprint, render_manim_scene, 
     LabelPosition as LP, 
@@ -46,9 +47,9 @@ def test_properties():
 def test_polar():
     # --8<-- [start:PointPolar]
     distance = 2; angle = math.pi / 4
-    a = Point.polar(distance,  angle)
-    b = Point.polar(distance, -angle)
-    c = Point.polar(distance, 0)
+    a = point.polar(distance,  angle)
+    b = point.polar(distance, -angle)
+    c = point.polar(distance, 0)
     axis = Blueprint.make_axis([0, 2], [-1, 1])
 
     class Draw(BlueprintImg):
@@ -70,9 +71,9 @@ def test_polar():
 def test_polar_degree():
     # --8<-- [start:PointPolarDegree]
     distance = 2; angle = 30
-    a = Point.polar(distance,  angle)
-    b = Point.polar(distance, -angle)
-    c = Point.polar(distance, 0)
+    a = point.polar(distance,  angle)
+    b = point.polar(distance, -angle)
+    c = point.polar(distance, 0)
     axis = Blueprint.make_axis([0, 2], [-1, 1])
 
     class Draw(BlueprintImg):

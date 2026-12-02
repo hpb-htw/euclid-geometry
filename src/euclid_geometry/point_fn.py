@@ -12,5 +12,5 @@ def rotate90(o:PointLike, a:PointLike, ccw:bool=True) -> PointShape:
     return PointShape(ox + dy, oy -dx)
 
 
-def _midpoint(a:PointShape|complex, b:PointShape|complex) -> complex:    
+def _midpoint(a:complex, b:complex) -> complex:    
     return (a + b) / 2

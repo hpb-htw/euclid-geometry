@@ -1,14 +1,23 @@
+from typing import Callable
+from types import SimpleNamespace
 # auxiliary
 from .aux import DIGITS, EPSILON, TAU
+# Tools
+from . import mathtools
 
 # Geometry
-from .point import Point, PointPosition, PointError
-from .shape import (LineShape, LineRelation, PointLineRelation)
+from .point import Point, PointPosition, PointError, point
+
+
+from .shape import (
+    LineShape, LineRelation, PointLineRelation, 
+    CircleShape, LineCircleRelation, CircleRelation
+)
 from .line import Line, LineError
-from .circle import (Circle) 
-from .circle_fn import (LineCircleRelation, CircleRelation) # to be moved into .shape
-#    # scope the public functions related to circle to c
-from . import circle as c
+from .circle import Circle, circle
+
+
+
 
 # Algebra
 from .vector import Vector
@@ -24,18 +33,18 @@ from .intersection import (
 
 
 
-# Tools
-from . import mathtools
+
 
 __all__ = [
     # Geometry core
     #    Point
     "Point",  "PointPosition", "PointError",
+    "point",
     #    Line
     "Line",   "LineRelation", "PointLineRelation", "LineError",
     #    Circle
     "Circle", "LineCircleRelation",
-    "c.through", "c.diameter",
+    "circle",
 
     #     Apollonius
     "Apollonius",

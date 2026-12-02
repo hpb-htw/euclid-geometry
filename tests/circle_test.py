@@ -7,7 +7,7 @@ from euclid_geometry import (
     # Line
     Line, 
     # Circle
-    Circle, LineCircleRelation, CircleRelation, c,
+    Circle, LineCircleRelation, CircleRelation, circle,
     position_lc, intersection_lc
     # else
 )
@@ -18,40 +18,56 @@ import manim as mn
 # Construct a circle
 # ##################
 def test_constructor():
+    from manim_euclid import Blueprint, BlueprintImg, LabelPosition as LP
     from euclid_geometry import Point
-    center = Point(1, 3)
-    through = Point(1, 2)
-    circle = Circle(center, through)
-    axis = Blueprint.make_axis([0, 2], [1, 4])
+    a = Point(1, 1); b = Point(5, 4)
+    cAB = Circle(a, b)
+    ps = cAB.south; pw = cAB.west; pc = cAB.opp
+    r = cAB.radius
+    assert r == pytest.approx(5)
+    pr, pt = cAB.ct.ortho_from(b)
+    axis = Blueprint.make_axis([-4, 9], [-4, 9], length_scale=0.45)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_circle(circle.get(), animation=mn.Create)
-            self.draw_points([ circle.pc, circle.pt ], animation=mn.FadeIn)
-            # TODO: draw all attributes of circle            
-            pass
+            self.draw_labeled_points([
+                (a, "a", LP(dir=90)), (b, "b"), (ps, "s"), (pw, "w"), 
+                (cAB.opp, "opp", LP(dir=180+45))
+            ])
+            self.draw_circle((a, b))
+            self.draw_segments([
+                (a, b), (a, pc)
+            ])
+            self.draw_line((pr, pt))
+            self.wait()
 
     result = render_manim_scene(lambda: Draw(), "CircleConstructor")
-    assert result.exists()
+    assert result.is_file()
 
 def test_through():
     pA = Point(0, 0); pB = Point(2, 1)
-    pT = c.through(pA, math.sqrt(5), math.pi / 2)[1]    
-    ca = Circle( *c.diameter(pA, pB) )
-    cb = Circle(  *c.diameter(pA, pB, swap=True) )
+    cT = Circle( *circle.through(pA, math.sqrt(5), math.pi / 2) )
+    ca = Circle( *circle.diameter(pA, pB) )
+    pT = cT.pt
+    cb = Circle( *circle.diameter(pA, pT, swap=True) )
 
     axis = Blueprint.make_axis([-3, 3], [-3,3], length_scale=0.75)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            self.draw_points([pA, pB] )            
-            self.draw_points([pT], mn.FadeIn)
-            self.draw_circle( ca, animation=mn.FadeIn)
-            self.draw_circle( cb, animation=mn.FadeIn)
+            self.draw_circles([
+                cT, ca, cb
+            ])
             self.wait()
 
     result = render_manim_scene(lambda: Draw(), "CircleThrough")
     assert result.exists()
+
+# ----------------------------------------------
+# above this line are done!
+# todo: move through and diameter in a class point, use static method 
+#       to make a namespace. Do the same thing for point.polar and point.polar_deg
+
 
 # result is a bool
 # ################
@@ -169,11 +185,11 @@ def test_position(): # also test position_disk
     pM = Point(1, 0)
     pP = Point(2, 1)
     PCm = cOA.position(pM)
-    PDm = cOA.position_disk(pM)
+    
     PCn = cOA.position(pN)
-    PDn = cOA.position_disk(pN)
+    
     PCp = cOA.position(pP)
-    PDp = cOA.position_disk(pP)
+    
     #
     axis = Blueprint.make_axis([-2, 2], [-2, 2])
     class Draw(BlueprintImg):
@@ -181,13 +197,13 @@ def test_position(): # also test position_disk
             self.setup_axis(axis)
             self.draw_circle(cOA)
             self.draw_labeled_point(
-                (pM, f"{PCm} {PDm}")
+                (pM, f"{PCm}")
             )
             self.draw_labeled_point(
-                (pN, f"{PCn} {PDn}" )
+                (pN, f"{PCn}" )
             )
             self.draw_labeled_point(
-                (pP, f"{PCp} {PDp}")
+                (pP, f"{PCp}")
             )
             self.wait()
 
@@ -385,8 +401,8 @@ def test_internal_similitude():
     cBb = Circle(pB, pb)
     pI = cAa.internal_similitude(cBb)
     lTA1, lTA2 = cAa.tangent_from(pI)
-    pA1 = lTA1.pB
-    pA2 = lTA2.pB
+    pA1 = lTA1.pb
+    pA2 = lTA2.pb
 
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([-5, 6],[-2, 2])
@@ -416,8 +432,8 @@ def test_external_similitude():
     cBb = Circle(pB, pb)
     pI = cAa.external_similitude(cBb)
     lTA1, lTA2 = cAa.tangent_from(pI)
-    pA1 = lTA1.pB
-    pA2 = lTA2.pB
+    pA1 = lTA1.pb
+    pA2 = lTA2.pb
 
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([-3, 3],[-3, 3])

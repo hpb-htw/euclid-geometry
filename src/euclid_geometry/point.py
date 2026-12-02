@@ -70,63 +70,7 @@ class Point(complex):
         """
         return Matrix([[self.real],[self.imag]])  # ty: ignore[invalid-argument-type]
 
-    @classmethod
-    def polar(cls, r: float, an:float)-> "Point":
-        """A point can be created by given radius from origin and angle:
-
-        <video controls 
-            poster="../../zzz-media/images/PointPolar.png"
-            width="100%">
-            <source src="../zzz-media/videos/2160p30/PointPolar.mp4" type="video/mp4">
-        </video>
-
-        ```python
-        --8<-- "point_test.py:PointPolar"
-        ```
-
-        Parameters
-        ----------
-        r
-            Radius from the origin
-        an
-            angle in radian
-
-        Returns
-        -------
-        Point
-            a new point
-        """
-        return cls(cmath.rect(r, an))
-
-    @classmethod
-    def polar_deg(cls,r:float, an:float)-> "Point":
-        """A point can be created by given radius from origin and angle:
-
-        <video controls 
-            poster="../../zzz-media/images/PointPolarDegree.png"
-            width="100%">
-            <source src="../zzz-media/videos/2160p30/PointPolarDegree.mp4" type="video/mp4">
-        </video>
-
-        ```python
-        --8<-- "point_test.py:PointPolarDegree"
-        ```        
-
-        Parameters
-        ----------
-        r
-            Radius from origin
-        an
-            angle in degrees
-
-        Returns
-        -------
-        Point
-            a new point
-        """
-        return cls(cmath.rect(r, math.radians(an)))
-    pass
-
+    
     def get(self) -> tuple[float,float]:
         """returns the coordinates of the point:
 
@@ -611,6 +555,71 @@ class PointPosition(Enum):
     ON = "ON"
     IN = "IN"
     OUT = "OUT"
+
+
+##############
+# Public API
+##############
+class point:
+    """static class to make a namespace for functions
+    """
+    @staticmethod
+    def polar(r: float, an:float)-> "Point":
+        """A point can be created by given radius from origin and angle:
+
+        <video controls 
+            poster="../../zzz-media/images/PointPolar.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointPolar.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "point_test.py:PointPolar"
+        ```
+
+        Parameters
+        ----------
+        r
+            Radius from the origin
+        an
+            angle in radian
+
+        Returns
+        -------
+        Point
+            a new point
+        """
+        return Point(cmath.rect(r, an))
+
+    @staticmethod
+    def polar_deg(r:float, an:float)-> "Point":
+        """A point can be created by given radius from origin and angle:
+
+        <video controls 
+            poster="../../zzz-media/images/PointPolarDegree.png"
+            width="100%">
+            <source src="../zzz-media/videos/2160p30/PointPolarDegree.mp4" type="video/mp4">
+        </video>
+
+        ```python
+        --8<-- "point_test.py:PointPolarDegree"
+        ```        
+
+        Parameters
+        ----------
+        r
+            Radius from origin
+        an
+            angle in degrees
+
+        Returns
+        -------
+        Point
+            a new point
+        """
+        return Point(cmath.rect(r, math.radians(an)))
+    pass
+
 
 
 #########################################

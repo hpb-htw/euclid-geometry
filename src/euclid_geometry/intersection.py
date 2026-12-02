@@ -21,11 +21,12 @@ def intersection_ll(l1:LineLike, l2:LineLike, eps:float=EPSILON) -> Point|None:
     return _intersection_ll(l1, l2, eps)
         
 # Line <-> Circle
-def position_lc(line:LineShape, circle:CircleShape, eps:float=EPSILON) -> LineCircleRelation:
+def position_lc(line:LineLike, circle:CircleLike, eps:float=EPSILON) -> LineCircleRelation:
     r"""
     """
-    r = abs(circle.pc - circle.pt)
-    d = _distance_l_p(line, circle.pc)
+    pc,pt = circle
+    r = abs(pc - pt)
+    d = _distance_l_p(line, pc)    
     if d > r + eps:
         return LineCircleRelation.DISJOIN
     if is_zero(d - r, eps):

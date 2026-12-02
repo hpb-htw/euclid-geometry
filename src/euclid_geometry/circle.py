@@ -1,9 +1,10 @@
+from typing import Callable
 import math
 from enum import Enum
 
 from . import EPSILON, TAU
 from .aux import is_zero
-from .point import Point, PointPosition
+from .point import Point, PointPosition, PointSequence, point
 from .line import Line
 
 from .point_fn import (
@@ -100,6 +101,31 @@ class Circle:
 
     def __len__(self) -> int:
         return 2
+
+    def affine(self, f:Callable[[Point],Point], 
+                    name:str, 
+                    similar:bool, 
+                    degenerate:bool) -> PointSequence:
+        """This method is for now just a dummy implement.
+        It returns a copy of this circle.
+
+        Parameters
+        ----------
+        f : _type_
+            _description_
+        name : str
+            _description_
+        similar : bool
+            _description_
+        degenerate : bool
+            _description_
+
+        Returns
+        -------
+        PointSequence
+            _description_
+        """
+        return Circle(self.pc, self.pt)
     # </PointSequence Interface>
     
     def get(self) -> tuple[Point, Point]:
@@ -405,12 +431,18 @@ class Circle:
 ############################
 # Public API of this module
 ############################
-def through(c:Point, r:float, d:float=0)-> tuple[Point,Point]:
+class circle:
+    """class with only static method to make a namespace for functions
+    """
+    
+    @staticmethod
+    def through(c:Point, r:float, d:float=0)-> tuple[Point,Point]:
         r"""[tkz-elements:13.2.2]
-            Constructs a circle based on:
-            * a center point,
-            * a radius (positive real),
-            * an optional angle (in radians) specifying the position of the point on the circumference.
+        Constructs a circle based on:
+
+        * a center point,
+        * a radius (positive real),
+        * an optional angle (in radians) specifying the position of the point on the circumference.
 
 
         Parameters
@@ -432,35 +464,36 @@ def through(c:Point, r:float, d:float=0)-> tuple[Point,Point]:
             x = r*math.cos(d); y = r*math.sin(d)
             pt = c + Point(x, y)
         return c, pt
-    
-def diameter(pa:Point, pb:Point, swap=False, theta:float|None=None) -> tuple[Point,Point]:
-    r"""[tkz-elements:13.2.2]
+        
+    @staticmethod
+    def diameter(pa:Point, pb:Point, swap=False, theta:float|None=None) -> tuple[Point,Point]:
+        r"""[tkz-elements:13.2.2]
+        Constructs a circle using two diametrically opposed points. The function returns:
 
-    Constructs a circle using two diametrically opposed points. The function returns:
-    * the midpoint of [AB] as the center,
-    * one of the two points as the through point.
+        * the midpoint of [AB] as the center,
+        * one of the two points as the through point.
 
 
-    Parameters
-    ----------
-    pa : Point
-        _description_
-    pb : Point
-        _description_
-    swap : bool
-        _description_
+        Parameters
+        ----------
+        pa : Point
+            _description_
+        pb : Point
+            _description_
+        swap : bool
+            _description_
 
-    Returns
-    -------
-    tuple[Point,Point]
-        Tuple of (center, through)
-    """
-    center = _midpoint(pa, pb)
-    if swap: return Point(center), pa
-    if theta is not None:
-        length = abs(pb - pa)
-        u = (pb - pa) / length
-        rotated = Point.polar( length/2, theta )
-        return Point(center), Point(center + rotated*u)
-    return Point(center), pb
+        Returns
+        -------
+        tuple[Point,Point]
+            Tuple of (center, through)
+        """
+        center = _midpoint(pa, pb)
+        if swap: return Point(center), pa
+        if theta is not None:
+            length = abs(pb - pa)
+            u = (pb - pa) / length
+            rotated = polar( length/2, theta )
+            return Point(center), Point(center + rotated*u)
+        return Point(center), pb
 
