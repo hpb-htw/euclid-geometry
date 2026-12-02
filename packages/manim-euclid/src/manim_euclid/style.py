@@ -1,4 +1,4 @@
-from manim_euclid.color_brewer import LiveColor
+#from .color_brewer import LiveColor, ColorData
 from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
@@ -7,19 +7,22 @@ from typing import Any, Final, Self, get_type_hints, Iterator, Mapping, Generato
 
 import manim as mm
 from manim import ArrowTriangleFilledTip, ManimColor
+from manim.utils.color import ParsableManimColor
 
 from . import color_brewer as cb
 
-# Private, don't use this variable directly in your code!
-COLOR_MAP = cb.ColorScheme(cb.OBJECTS, cb.ColorBrewer.GINGER)
+# Private, don't use these variable directly in your code!
+COLOR_MAP = cb.ColorScheme(cb.OBJECTS, cb.ColorBrewer().GINGER.color_objects)
+COLOR_DECO_MAP = cb.ColorScheme(cb.DECORATIONS, cb.ColorBrewer().GINGER.color_deco)
 
-def use_color_scheme(colorPallet):
-    r"""Change the default colors of each geometry type. 
+def use_color_scheme( colorPallet: cb.ColorData ):
+    r"""Change the default colors of each geometry and decoration type. 
     The change has only effect on objects create after the call of this function.
     """
-    COLOR_MAP.use(colorPallet)
+    COLOR_MAP.use( colorPallet.color_objects )
+    COLOR_DECO_MAP.use( colorPallet.color_deco )
 
-use_color_scheme(cb.ColorBrewer.ANNA)
+use_color_scheme(cb.ColorBrewer().ANNA)
 
 
 class _FromDict:
@@ -45,7 +48,7 @@ class _FromDict:
         """Recursive copy as plain dicts, optionally skipping top-level fields."""
         d = {k: v for k, v in asdict(self).items() if k not in exclude}
         for key,value in d.items():
-            if isinstance(value, LiveColor):
+            if isinstance(value, cb.LiveColor):
                 d[key] = value.value # 
         return d
         
@@ -53,7 +56,8 @@ class _FromDict:
 
 @dataclass()
 class SceneStyle(_FromDict):
-    background_color: str = "#F5F5F5"
+    background_color: ParsableManimColor = COLOR_DECO_MAP.bg
+    emphasis_color: ParsableManimColor = COLOR_DECO_MAP.emph
 
 
 @dataclass()

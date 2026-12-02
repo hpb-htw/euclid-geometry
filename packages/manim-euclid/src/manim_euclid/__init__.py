@@ -3,8 +3,25 @@ from .blueprint_img import BlueprintImg, render_manim_scene, render_manim_image
 
 # from .blueprint import Blueprint
 from .style import (STYLE, styling, merge, use_color_scheme,
-                    AxisStyle, BackgroundLineStyle, LineStyle, DotStyle,
-                    VectorStyle, LabelStyle, SceneStyle, Style
+                    Style,
+                    # A...
+                    AxisStyle, 
+                    # B...
+                    BackgroundLineStyle,
+                    # C...
+                    CircleStyle, CompassArrowStyle, CompassStyle,
+                    # D...
+                    DotStyle, 
+                    # G...
+                    GridStyle,
+                    # L...
+                    LabelStyle, LineStyle, 
+                    # P...
+                    PolygonStyle,
+                    # S...
+                    SceneStyle,
+                    # V...
+                    VectorStyle,
                     )
 from .color_brewer import(ColorBrewer)
 
@@ -15,8 +32,16 @@ __all__ = [
     # Styling
     "STYLE", "ColorBrewer",
     "use_color_scheme", "styling", "merge",
-    "AxisStyle", "BackgroundLineStyle", "LineStyle", "VectorStyle",
-    "DotStyle", "LabelStyle", "SceneStyle", "Style",
+    "Style",
+    "AxisStyle", 
+    "BackgroundLineStyle", 
+    "CircleStyle", "CompassArrowStyle", "CompassStyle"
+    "DotStyle",
+    "GridStyle",
+    "LabelStyle", "LineStyle",
+    "PolygonStyle",
+    "SceneStyle",
+    "VectorStyle"
 ]
 
 

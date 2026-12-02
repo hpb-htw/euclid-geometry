@@ -1,33 +1,63 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from manim import ManimColor
 
+# private class
+@dataclass(init=False)
+class ColorData:
+    color_objects: list[str]
+    color_deco: list[str]
+    def __init__(self, color_objects, color_deco):
+        self.color_objects = color_objects
+        self.color_deco = color_deco
 
 @dataclass
-class ColorBrewer():
+class ColorBrewer:
     """Collection of [Color Brewer 2](https://colorbrewer2.org/#type=qualitative&scheme=Set3&n=8) Color Schemata.
-    They are named: `GINGER`, `ANNA`, `SANDRA`, `NICOLE`, `EMILY`, `YULIA`, `KATHIE`, `DANA`.
+    They are named as `GINGER`, `ANNA`, `SANDRA`, `NICOLE`, `EMILY`, `YULIA`, `KATHIE`, `DANA`.
     The default schema is `ANNA`.
 
     To use them, one can call 
 
     ```python
-    use_color_scheme(ColorBrewer.SANDRA)
+    use_color_scheme(ColorBrewer().SANDRA)
     ```
     See also [`use_color_scheme`][manim_euclid.use_color_scheme]
-
-
     """
-    GINGER = ['#7fc97f','#beaed4','#fdc086','#ffff99','#386cb0','#f0027f','#bf5b17','#666666']
-    ANNA = ['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#666666']
-    SANDRA = ['#a6cee3','#1f78b4','#b2df8a','#33a02c','#fb9a99','#e31a1c','#fdbf6f','#ff7f00']
-    NICOLE = ['#fbb4ae','#b3cde3','#ccebc5','#decbe4','#fed9a6','#ffffcc','#e5d8bd','#fddaec']
-    EMILY = ['#b3e2cd','#fdcdac','#cbd5e8','#f4cae4','#e6f5c9','#fff2ae','#f1e2cc','#cccccc']
-    YULIA = ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#ffff33','#a65628','#f781bf']
-    KATHIE = ['#66c2a5','#fc8d62','#8da0cb','#e78ac3','#a6d854','#ffd92f','#e5c494','#b3b3b3']
-    DANA = ['#8dd3c7','#ffffb3','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5']
+    GINGER: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#7fc97f','#beaed4','#fdc086','#ffff99','#386cb0','#f0027f','#bf5b17','#555555'],
+        color_deco = ["#888888", "#ee0000"]
+    ))    
+    ANNA: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#666666'],
+        color_deco = ["#F5F5F5", "#ee0000"]
+    ))
+    SANDRA: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#a6cee3','#1f78b4','#b2df8a','#33a02c','#fb9a99','#e31a1c','#fdbf6f','#ff7f00'],
+        color_deco = ["#F0F0F0", "#ee0000"]
+    ))
+    NICOLE: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#fbb4ae','#b3cde3','#ccebc5','#decbe4','#fed9a6','#ffffcc','#e5d8bd','#fddaec'],
+        color_deco = ["#777777", "#ee0000"]
+    ))
+    EMILY: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#b3e2cd','#fdcdac','#cbd5e8','#f4cae4','#e6f5c9','#fff2ae','#f1e2cc','#cccccc'],
+        color_deco = ["#777777", "#ee0000"]
+    ))
+    YULIA: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#ffff33','#a65628','#f781bf'],
+        color_deco = ["#F5F5F5", "#ee0000"]
+    ))
+    KATHIE: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#66c2a5','#fc8d62','#8da0cb','#e78ac3','#a6d854','#ffd92f','#e5c494','#b3b3b3'],
+        color_deco = ["#F5F5F5", "#ee0000"]
+    ))
+    DANA: ColorData = field(default_factory = lambda: ColorData(
+        color_objects= ['#8dd3c7','#ffffb3','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5'],
+        color_deco = ["#777777", "#ee0000"]
+    ))
 
 OBJECTS = ['line', 'circle', 'vector', 'polygon', 'ellipse', 'parable', 'hyperbole', 'compass']
-
+DECORATIONS = ['bg', 'emph']
 
 class LiveColor:
     """Behaves like the current color string of one object, even after the palette changes."""
@@ -59,32 +89,21 @@ class LiveColor:
     def __format__(self, spec):
         return format(self.value, spec)
 
-    #def __getattr__(self, attr):
-    #    return getattr(self.value, attr)
-
 
 class ColorScheme:
-    def __init__(self, names, palette):
+    def __init__(self, names:list[str], palette:list[str]):
         self._values = {}
         self._live = {n: LiveColor(self, n) for n in names}
         self.use(palette)
 
-    def use(self, palette):
+    def use(self, palette:list[str]):
         if len(palette) < len(self._live):
             raise ValueError(f"Palette needs at least {len(self._live)} colors, got {len(palette)}")
         self._values = dict(zip(self._live, palette))
 
-    def __getattr__(self, name):
+    def __getattr__(self, name:str):
         try:
             return self.__dict__['_live'][name]
         except KeyError:
             raise AttributeError(name) from None
 
-"""
-MN_COLORS = ColorScheme(OBJECTS, ColorBrewer.GINGER)
-
-
-def use_color(colorPallet):
-    for name, color in zip(OBJECTS, colorPallet):
-        setattr(MN_COLORS, name, ManimColor(color))           
-"""

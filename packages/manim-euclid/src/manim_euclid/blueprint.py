@@ -248,12 +248,12 @@ class Blueprint:
         
 
 
-    def map_vector(self,v_ab:tuple[complex,complex], **vector_kwargs)-> Line:
+    def map_vector(self,v_ab:tuple[complex,complex]|TShape, **vector_kwargs)-> Line:
         r"""
 
         Parameters
         ----------
-        v_ab
+        v_ab : tuple[complex, complex] | TShape
             define a vector: (tail, head)
         vector_kwargs
             look-and-feel of a vector
@@ -261,12 +261,16 @@ class Blueprint:
         -------
 
         """        
+        if isinstance(v_ab, tuple):
+            pa, pb=v_ab
+        else:
+            pa,pb = v_ab.get()
         _style = merge(STYLE.vector, vector_kwargs)
         tip = _style.tip()
         vector_style = _style.to_dict(exclude=('tip', 'tip_length', 'tip_width'))
         
-        a = Dot(self.complex_plane.n2p(v_ab[0]))
-        b = Dot(self.complex_plane.n2p(v_ab[1]))
+        a = Dot( self.complex_plane.n2p(pa) ) 
+        b = Dot( self.complex_plane.n2p(pb) )
         ab = Arrow(a.get_center(), b.get_center(), **vector_style)
         ab.pop_tips()
         ab.add_tip(tip)
@@ -341,17 +345,18 @@ class Blueprint:
         v = t - c
         r = np.linalg.norm(v)
         theta = angle_of_vector(v)
-        style_compass = merge(STYLE.compass, compass_style).to_dict()
+        style_compass = merge(STYLE.compass, compass_style)
         # 
         c_dot = self.map_point(center, **center_style)
         t_dot = self.map_point(through, **through_style)
-        return ( Arc(
+        arc = Arc(
             radius=r, 
             start_angle=theta - d1*DEGREES,
             angle=(d1 + d2)*DEGREES, 
             arc_center=c, 
-            **style_compass
-        ), c_dot, t_dot )
+            **style_compass.to_dict()
+        )        
+        return arc, c_dot, t_dot 
 
 
 

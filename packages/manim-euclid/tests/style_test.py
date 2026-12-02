@@ -23,9 +23,9 @@ def test_merge():
 
 def test_use_color():
     c = COLOR_MAP.line
-    use_color_scheme(ColorBrewer.GINGER)    
+    use_color_scheme(ColorBrewer().GINGER)    
     d = str(c) # resolve value
-    assert d == ColorBrewer.GINGER[0]
-    use_color_scheme(ColorBrewer.ANNA)    
+    assert d == ColorBrewer().GINGER.color_objects[0]
+    use_color_scheme(ColorBrewer().ANNA)    
     e = str(c)
-    assert e == ColorBrewer.ANNA[0]
+    assert e == ColorBrewer().ANNA.color_objects[0]

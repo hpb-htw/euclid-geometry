@@ -445,7 +445,7 @@ class BlueprintImg(Scene):
             group = VGroup(*lines)
             self.play( animation(group) )
 
-    def draw_segment(self, ab:tuple[complex, complex], 
+    def draw_segment(self, ab:tuple[complex, complex] | TShape, 
                 animation:type[Animation]|None=None, **kwargs)-> Line:
         r"""
 
@@ -723,7 +723,7 @@ class BlueprintImg(Scene):
         arrow_style : dict, optional
             if the argument is empty, `STYLE.compass_arrow` is used for look and feel of arrow
         """
-        arc, center, _ = self.bp.map_compass(circle, d, 
+        arc, center, through = self.bp.map_compass(circle, d, 
                 compass_style, center_style
         )
         if animation_time > 0:
@@ -732,11 +732,10 @@ class BlueprintImg(Scene):
             )
         else:
             self.add(arc)
+        
 
     def _draw_arc_with_arrow(self, arc, C, arrow_style, run_time=3):
         center = C.get_center()
-        
-
         style = merge(STYLE.compass_arrow, arrow_style)
         arrow_kwargs = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
 
