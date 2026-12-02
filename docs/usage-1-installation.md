@@ -8,7 +8,7 @@ source .venv/bin/activate
 pip install euclid-geometry manim-euclid
 ```
 
-This may work properly on a MacOS
+This may work properly on a MacOS.
 
 ## Windows
 

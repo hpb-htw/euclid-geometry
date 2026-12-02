@@ -23,10 +23,10 @@ class Point(complex):
     A point can be created by a pair of coordinate, or a complex number:
 
     <video controls 
-            poster="../../zzz-media/images/PointConstructor.png"
-            width="100%">
-            <source src="../zzz-media/videos/2160p30/PointConstructor.mp4" type="video/mp4">
-        </video>
+        poster="../../zzz-media/images/PointConstructor.png"
+        width="100%">
+        <source src="../zzz-media/videos/2160p30/PointConstructor.mp4" type="video/mp4">
+    </video>
 
     ```python
     --8<-- "point_test.py:PointConstructor"
@@ -500,7 +500,7 @@ class Point(complex):
         r"""Cross product / determinant: `a ^ b`
 
         \[
-        a \text{^}{} b = \begin{vmatrix} a_x & a_y \\ b_x & b_y \end{vmatrix}
+        a \text{\textasciicircum} b = \begin{vmatrix} a_x & a_y \\ b_x & b_y \end{vmatrix}
         \]
 
         ```python

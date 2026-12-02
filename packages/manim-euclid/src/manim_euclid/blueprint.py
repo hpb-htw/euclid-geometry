@@ -280,6 +280,18 @@ class Blueprint:
         return polygon
 
     def map_circle(self, circle:tuple[complex, complex]|TShape, **circle_kwarg)-> Circle:
+        """_summary_
+
+        Parameters
+        ----------
+        circle : tuple[complex, complex] | TShape
+            a tuple of center and though points or an object whose `get()` method return that tuple.
+
+        Returns
+        -------
+        Circle
+            _description_
+        """
         if isinstance(circle, tuple):
             center, through = circle
         else:
@@ -296,8 +308,25 @@ class Blueprint:
                           compass_style:dict={}, 
                           center_style:dict={},
                           through_style:dict={}) -> tuple[Arc,Dot, Dot]:
-        r"""
-        return a tuple of Arc, center:Dot, through:Dot
+        """_summary_
+
+        Parameters
+        ----------
+        circle : tuple[complex, complex] | TShape
+            _description_
+        d : float | tuple[float,float]
+            _description_
+        compass_style : dict, optional
+            _description_, by default {}
+        center_style : dict, optional
+            _description_, by default {}
+        through_style : dict, optional
+            _description_, by default {}
+
+        Returns
+        -------
+        tuple[Arc,Dot, Dot]
+            Arc, center point, through point
         """
         if isinstance(circle, tuple):
             center, through = circle
