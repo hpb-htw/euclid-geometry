@@ -1,7 +1,25 @@
+:root,
+[data-md-color-scheme="default"] {
+  --md-code-hl-comment-color: #8d6e00;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-code-hl-comment-color: #ffd54f;
+}
+
+
 .highlight .gp {
   user-select: none;
 }
 
 .highlight .go {
   user-select: none;
+}
+
+.highlight .c,
+.highlight .c1,
+.highlight .cm,
+.highlight .cs,
+.highlight .ch {
+  font-style: italic;  
 }

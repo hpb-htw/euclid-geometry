@@ -18,6 +18,7 @@ import manim as mn
 # Construct a circle
 # ##################
 def test_constructor():
+    # --8<-- [start:CircleConstructor]
     from manim_euclid import Blueprint, BlueprintImg, LabelPosition as LP
     from euclid_geometry import Point
     a = Point(1, 1); b = Point(5, 4)
@@ -31,9 +32,24 @@ def test_constructor():
         def construct(self):
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (a, "a", LP(dir=90)), (b, "b"), (ps, "s"), (pw, "w"), 
-                (cAB.opp, "opp", LP(dir=180+45))
-            ])
+                (cAB.pc,       r"\texttt{.pc}",     LP(dir=90)), 
+                (cAB.pt,       r"\texttt{.pt}"), 
+                (cAB.north,    r"\texttt{.north}",  LP(dir=90)), 
+                (cAB.south,    r"\texttt{.south}",  LP(dir=-90)), 
+                (cAB.west,     r"\texttt{.west}",   LP(dir=180,r=0.75)), 
+                (cAB.east,     r"\texttt{.east}",   LP(dir=0,r=0.75)), 
+                (cAB.opp,      r"\texttt{cAB.opp}", LP(dir=180+45, r=0.75))
+            ]);
+            d_center = self.bp.map_point(cAB.pc)
+            self.add_tex_label(
+                d_center, f"r = {cAB.radius}", position=LP(dir=0, r=0.75)
+            )
+            self.add_tex_label(
+                d_center, f"a = {cAB.area:.2f}",   position=LP(dir=-90, r=1)
+            )
+            self.add_tex_label(
+                d_center, f"p = {cAB.perimeter:.2f}",   position=LP(dir=90+45, r=5/2)
+            )
             self.draw_circle((a, b))
             self.draw_segments([
                 (a, b), (a, pc)
@@ -43,6 +59,8 @@ def test_constructor():
 
     result = render_manim_scene(lambda: Draw(), "CircleConstructor")
     assert result.is_file()
+    # --8<-- [end:CircleConstructor]
+
 
 def test_through():
     pA = Point(0, 0); pB = Point(2, 1)

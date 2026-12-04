@@ -22,6 +22,8 @@ class Circle:
     def __init__(self, center:Point, through:Point):
         r"""Create a circle given by its center and a point in which it runs through.
 
+        ![CircleConstructor](../zzz-media/images/CircleConstructor.png)
+
         Parameters
         ----------
         center
@@ -38,55 +40,72 @@ class Circle:
         self._east = self._c + Point(self._radius, 0)
         self._west = self._c - Point(self._radius, 0)
         self._perimeter = TAU * self._radius
-        self._area = 0.5*TAU*self._radius*self._radius
+        self._area = math.pi*self._radius*self._radius
 
 
     @property
     def type(self):
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return "circle"
 
     @property
     def pc(self) -> Point:
+        """Center of the circle. 
+        S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._c
 
     @property
     def pt(self) -> Point:
+        """Point, through which runs the circle.
+        S. [Constructor][euclid_geometry.Circle.__init__]
+        """
         return self._t
 
     @property
     def radius(self) -> float:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._radius
 
     @property
     def diameter(self) -> float:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._diameter
 
     @property
     def opp(self) -> Point:
+        """The opposite point of the pt. 
+        S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._opp
 
     @property
     def ct(self) -> Line:
+        """the line which runs though center anf through point,
+        S. [Constructor][euclid_geometry.Circle.__init__]"""
         return  self._ct
 
     @property
     def perimeter(self) -> float:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._perimeter
 
     @property
     def area(self) -> float:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._area
 
     @property
     def north(self) -> Point:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._north
 
     @property
     def south(self) -> Point:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._south
 
     @property
     def east(self) -> Point:
+        """S. [Constructor][euclid_geometry.Circle.__init__]"""
         return self._east
 
     @property
@@ -129,6 +148,13 @@ class Circle:
     # </PointSequence Interface>
     
     def get(self) -> tuple[Point, Point]:
+        """returns the tuple(center, through-point) of this circle
+
+        Returns
+        -------
+        tuple[Point, Point]
+            pc and pt
+        """
         return self.pc, self.pt
 
 

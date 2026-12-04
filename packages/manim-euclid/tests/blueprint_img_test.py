@@ -31,7 +31,8 @@ def test_add_label():
     class AddLabel(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            d = self.draw_point(p)
+            self.draw_point(p)
+            d = self.bp.map_point(p)
             style = STYLE.label
             mnLabel = MathTex("P", **style.to_dict())
             parts = 5
@@ -39,7 +40,7 @@ def test_add_label():
             for i in range(0, parts):
                 # label moves around point
                 an = i * an_unit
-                l = self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
+                self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
             self.wait()
     result = render_manim_scene(lambda: AddLabel(), "BlueprintImgAddLabel")
     assert result.is_file()
@@ -56,7 +57,8 @@ def test_add_tex_label():
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            d = self.draw_point(p)
+            self.draw_point(p)
+            d = self.bp.map_point(p)
             self.add_tex_label(d, r"\alpha", position=LP(0.5, 45), **{"fill_color": RED})
             self.add_tex_label(d, f"2 + 3i", position=LP(1  ,180), animation=Create)
     result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTexLabel")
@@ -74,7 +76,8 @@ def test_add_text_label():
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
-            d = self.draw_point(p)
+            self.draw_point(p)
+            d = self.bp.map_point(p)
             self.add_text_label(d, r"Pkt mit Beschriftung: $\alpha$",
                                 position=LP(0.5, 90), **{"fill_color": RED})
             self.add_text_label(d, r"Koordinaten: $2 + 3i$",
@@ -84,7 +87,49 @@ def test_add_text_label():
     assert result.is_file()
     # --8<-- [end:BlueprintImgAddTextLabel]
 
-
+def test_draw_label():
+    # --8<-- [start:BlueprintImgDrawLabel]
+    from manim_euclid import (BlueprintImg, Blueprint, STYLE,
+                              render_manim_scene,
+                              LabelPosition as LP)
+    pt = 1 + 2j
+    # scale down the grid size to test position
+    axis = Blueprint.make_axis([-3, 3], [-3, 3], length_scale=.65)
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_point(pt, **{"fill_color":STYLE.scene.emphasis_color})
+            self.draw_label(pt, r"$\scriptscriptstyle{(t:r)}$", 
+                                position=LP(dir=180, r=0.5))
+            self.draw_label(pt, f"$\\scriptscriptstyle{{ {pt} }}$", 
+                                position=LP(dir=-90, r=0.5))
+            # test direct draw
+            parts = 10; R = 1; PHI = 1.618034; PI_2 = 2 /math.pi
+            an_unit = 360/parts
+            radius =  lambda theta :  R * (PHI**(PI_2*theta))
+            for i in range(parts):
+                t = i*an_unit
+                r = radius(t*DEGREES)
+                l = f"$\\scriptscriptstyle{{ ({t:g}:{r:.2f}) }}$"                
+                label_position = LP(dir=t, r=r)
+                # .draw_label use `bp.compute_dot_coordinate`
+                #             to calculate the coordinate of the label.
+                label_coordinate = self.bp.compute_dot_coordinate(pt, label_position)                
+                # position of the label without x-shift, to debug
+                self.draw_point(label_coordinate)
+                
+                # place the label at the position as calculated above, 
+                # but with some extra x-shift
+                if t < 180: x_shift = .85
+                else: x_shift = -1
+                shifted_position = LP(dir=t, r=r, x_shift=x_shift)
+                # draw the label at the position with x-shift
+                self.draw_label(pt, l, position=shifted_position)
+                
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawLabel")
+    assert result.is_file()
+    # --8<-- [end:BlueprintImgDrawLabel]
 
 
 def test_draw_points():

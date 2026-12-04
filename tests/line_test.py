@@ -55,12 +55,13 @@ def test_distance():
             self.draw_labeled_points([
                 (pa, "A", LP(dir=90)), (pb, "B",LP(dir=90)), (pc, "C")
             ])
-            dh = self.draw_labeled_point((ph, "H", LP(r=0.5,dir=80)))
+            self.draw_labeled_point((ph, "H", LP(r=0.5,dir=80)))
             self.draw_lines([
                 lab, (pc, ph)
             ])
-            self.add_tex_label(dh[0], f"CH = {d}", LP(r=2,dir=90))
-            self.add_tex_label(dh[0], f"AB = {lab.length}", LP(r=1,dir=-90))
+            d = self.bp.map_point(ph)
+            self.add_tex_label(d, f"CH = {d}", LP(r=2,dir=90))
+            self.add_tex_label(d, f"AB = {lab.length}", LP(r=1,dir=-90))
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineDistance")
     assert result.exists()
@@ -141,7 +142,8 @@ def test_position_segment():
             self.draw_labeled_points(
                 [(pA, "A"), (pB, "B"), (pC, "C"), (pE, "E")]
             )
-            dD = self.draw_point(pD)
+            self.draw_point(pD)
+            dD = self.bp.map_point(pD)
             labelD = mn.MathTex(r"D \in (AB)", **STYLE.label.to_dict())
             labelD.align_to(dD, mn.RIGHT*1.5 + mn.DOWN)
             labelD2 = mn.MathTex(r"D \not\in [AB]", **STYLE.label.to_dict())

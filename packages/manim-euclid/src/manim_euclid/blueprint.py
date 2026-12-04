@@ -23,25 +23,32 @@ class LabelPosition(NamedTuple):
         Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
     a: np.ndarray
         anchor of the label (not use now)
-        one of
-            LEFT
-            RIGHT
-            UP
-            DOWN
-            UL   # Up-left
-            UR   # Up-right
-            DL   # Down-left
-            DR   # Down-right
-            ORIGIN
+        one of:
+
+        * LEFT
+        * RIGHT
+        * UP
+        * DOWN
+        * UL   # Up-left
+        * UR   # Up-right
+        * DL   # Down-left
+        * DR   # Down-right
+        * ORIGIN
+    x_shift: 
+        shift horizontal **after** apply `(r,dir)`
+    y_shift: 
+        shift vertical **after** apply `(r,dir)`
     """
     r: float = 0.3
     dir:float=45
     a: np.ndarray=ORIGIN 
+    x_shift:float=0
+    y_shift:float=0
 
 
 class Blueprint:
     r"""
-    generates [`MObject`][manim.MObject] in conjunction with a [`ComplexPlane`][manim.ComplexPlane].
+    generates [`MObject`][manim.mobject.mobject.Mobject] in conjunction with a [`ComplexPlane`][manim.mobject.graphing.coordinate_systems.ComplexPlane].
 
     For most common use cases one can extend the ready-to-run class
     [`BlueprintImg`][manim_euclid.BlueprintImg] as followings:
@@ -80,7 +87,8 @@ class Blueprint:
 
         Returns
         -------
-
+        Dot:
+            the mapped Manim Dot of the point p
         """
         style = STYLE.dot
         dot_config = merge(style, kwargs).to_dict()
@@ -100,12 +108,16 @@ class Blueprint:
 
         Returns
         -------
-
+        list[Dot]:
+            the corresponding Manim Dots from arguments points
         """
         dots = [self.map_point(d, **kwargs) for d in points]
         return dots
 
-    def map_text_label(self, d:Dot, l:str, pos:LabelPosition, **kwargs)-> Tex:
+    def map_text_label(self, d:Dot, 
+                             l:str, 
+                             pos:LabelPosition, 
+                             **kwargs) -> Tex:
         r"""
         converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
         The label is placed next to the Dot and is ready to be used in a Scene.
@@ -121,7 +133,8 @@ class Blueprint:
 
         Returns
         -------
-
+        Tex:
+            The label of the dot
         """
         style = STYLE.label
         label_config = merge(style, kwargs).to_dict()
@@ -135,6 +148,59 @@ class Blueprint:
         p = Dot( d.get_center() + offset )
         label.next_to(p, buff=0.0, aligned_edge=pos.a)
         return label
+
+    def map_str_label(self, p:complex,
+                            l:str,
+                            pos:LabelPosition = LabelPosition(),
+                            **label_kwargs) -> Tex :
+        """Map a coordinate and a text to a Label.
+        The coordinate of the label is relative to the complex plane.
+        The text of label is interpreted as valid TeX string.
+
+        Parameters
+        ----------
+        p : complex
+            where to place label
+        l : str
+            content of label, is used automatically as TeX-String.
+        pos : LabelPosition, 
+            Postion relative to `p`; 
+            `pos.r` is relative to axis-coordinate (in context of the complex_plane)
+        label_kwargs: dict
+            L&F-configuration for label
+        Returns
+        -------
+        Tex
+            ready-to-render Tex-label
+        """
+        style = STYLE.label
+        label_config = merge(style, label_kwargs).to_dict()
+        label = Tex(l, **label_config)        
+        label_position = self.compute_dot_coordinate(p, pos)
+        label.move_to(self.complex_plane.n2p(label_position))
+        return label
+
+    def compute_dot_coordinate(self, pt:complex, pos:LabelPosition) -> complex:
+        """Compute coordinate from a complex number and a given position relative to the 
+        complex number. This method takes care of length scalar of the complex plane.
+
+        Parameters
+        ----------
+        pt : complex
+            _description_
+        pos : LabelPosition
+            _description_
+
+        Returns
+        -------
+        np.ndarray
+            _description_
+        """
+        angle = pos.dir * DEGREES
+        direction = pos.r * (math.cos(angle) + math.sin(angle)*1j)
+        shift = pos.x_shift + pos.y_shift*1j  
+        direction = direction + shift
+        return pt + direction
 
     def map_tex_label(self, d:Dot, l:str, pos:LabelPosition|None, **kwargs)-> MathTex:
         r"""
@@ -154,7 +220,8 @@ class Blueprint:
 
         Returns
         -------
-
+        MathTex:
+            the label of the dot
         """
         style = STYLE.label
         label_config = merge(style, kwargs).to_dict()
@@ -163,9 +230,7 @@ class Blueprint:
         x_dir = np.cos(np.deg2rad(pos.dir))
         y_dir = np.sin(np.deg2rad(pos.dir))
         offset = pos.r * np.array([x_dir, y_dir, 0])
-        label.move_to( d.get_center() + offset )
-        #p = Dot(d.get_center() + offset)
-        #label.next_to(p, buff=0.0, aligned_edge=pos.a)
+        label.move_to( d.get_center() + offset )        
         return label
 
     def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
@@ -181,7 +246,8 @@ class Blueprint:
 
         Returns
         -------
-
+        tuple[Dot,MathTex]
+            the Manim Dot and its MathTex label
         """
         dot_kwargs = dot_kwargs or {}
         label_kwargs = label_kwargs or {}
@@ -210,7 +276,7 @@ class Blueprint:
 
         Returns
         -------
-
+            the line which runs through a pair of point (a, b)
         """
         if isinstance(p_ab, tuple):
             pa, pb = p_ab
@@ -251,7 +317,7 @@ class Blueprint:
             look-and-feel of a vector
         Returns
         -------
-
+            Line runs through a pair of points (tail, head)
         """        
         if isinstance(v_ab, tuple):
             pa, pb=v_ab
@@ -422,6 +488,10 @@ def integer_grid(plane, extend=.5, extend_x=None, extend_y=None,
     extend:   how far the lines stick out beyond the range (plane units)
     extend_x: extension of the horizontal lines (defaults to extend)
     extend_y: extension of the vertical lines (defaults to extend)
+
+    Returns
+    -------
+    grid of vertical and horizontal lines at integer positions
     """
     extend_x = extend if extend_x is None else extend_x
     extend_y = extend if extend_y is None else extend_y
