@@ -6,8 +6,8 @@ build:
     python: "3.14"
 
   jobs:
-    post_create_environment:
-      - python -m pip install uv
+    #post_create_environment:
+    #  - python -m pip install uv
 
     #install:
     #  - UV_PROJECT_ENVIRONMENT=$READTHEDOCS_VIRTUALENV_PATH uv sync --all-packages --all-groups --all-extras

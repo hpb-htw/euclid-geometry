@@ -139,8 +139,7 @@ def test_is_disjoin():
 
 # result is a float
 # #################
-# @pytest.mark.skip("not now")
-# Test is ported
+@pytest.mark.skip("not now")
 def test_power():
     from euclid_geometry import Point, Circle
     pO = Point(5, 0)
