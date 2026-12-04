@@ -7,9 +7,7 @@ build:
   tools:
     python: "3.14"
 
-  jobs:
-    pre_create_environment:
-      - sudo apt install libpango1.0-dev
+  jobs:    
     #post_create_environment:
     #  - python -m pip install uv
 
