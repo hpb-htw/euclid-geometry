@@ -9,10 +9,11 @@ build:
     post_create_environment:
       - python -m pip install uv
 
-    install:
-      - UV_PROJECT_ENVIRONMENT=$READTHEDOCS_VIRTUALENV_PATH uv sync --all-packages --all-groups --all-extras
+    #install:
+    #  - UV_PROJECT_ENVIRONMENT=$READTHEDOCS_VIRTUALENV_PATH uv sync --all-packages --all-groups --all-extras
 
     pre_build:
+      - uv --all-packages --all-groups --all-extras
       - uv run --env-file .env pytest -x
 
     build:
@@ -23,3 +24,9 @@ build:
       - mkdir -p $READTHEDOCS_OUTPUT/html/
       - cp --recursive site/* $READTHEDOCS_OUTPUT/html/
 
+python:
+  install:
+    - method: uv
+      command: sync
+      extras: all
+      groups: all
