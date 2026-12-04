@@ -91,7 +91,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintDrawPoint.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintDrawPoint.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintDrawPoint.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -124,7 +124,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawPoints.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawPoints.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawPoints.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -158,7 +158,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -198,7 +198,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgAddLabel.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgAddLabel.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgAddLabel.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -239,7 +239,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgAddTexLabel.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgAddTexLabel.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgAddTexLabel.mp4" type="video/mp4">
         </video>
         
         ```python
@@ -273,7 +273,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgAddTextLabel.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgAddTextLabel.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgAddTextLabel.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -309,7 +309,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
         </video>
         
         ```python
@@ -355,7 +355,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLine.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLine.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLine.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -367,7 +367,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLineKNotRelative.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLineKNotRelative.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLineKNotRelative.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -414,7 +414,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLines.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLines.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLines.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -452,7 +452,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawSegment.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawSegment.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawSegment.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -483,7 +483,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawSegments.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawSegments.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawSegments.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -515,7 +515,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawVector.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawVector.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawVector.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -546,7 +546,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLabeledVector.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawLabeledVector.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLabeledVector.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -596,7 +596,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawPolygon.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawPolygon.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawPolygon.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -627,7 +627,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawCircle.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawCircle.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawCircle.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -661,7 +661,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawCircles.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawCircles.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawCircles.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -699,7 +699,7 @@ class BlueprintImg(Scene):
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawCompass.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/BlueprintImgDrawCompass.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawCompass.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -793,9 +793,9 @@ class BlueprintImg(Scene):
 def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.INFO)-> Path:
     r"""Rendern a Manim-Scene to video.
     
-    <!-- ![BlueprintTestGeneralUsage](../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4) -->
+    <!-- ![BlueprintTestGeneralUsage](../zzz-media/videos/BlueprintTestGeneralUsage.mp4) -->
     <video controls width="100%">
-        <source src="../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4" type="video/mp4">
+        <source src="../zzz-media/videos/BlueprintTestGeneralUsage.mp4" type="video/mp4">
     </video>
 
     ```python

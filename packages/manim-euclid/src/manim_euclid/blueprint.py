@@ -59,7 +59,7 @@ class Blueprint:
 
     The result is shown below:
 
-    [Video: BlueprintTestGeneralUsage](../zzz-media/videos/2160p30/BlueprintTestGeneralUsage.mp4)
+    [Video: BlueprintTestGeneralUsage](../zzz-media/videos/BlueprintTestGeneralUsage.mp4)
 
     ![BlueprintTestGeneralUsage](../zzz-media/images/BlueprintTestGeneralUsage.png)
 

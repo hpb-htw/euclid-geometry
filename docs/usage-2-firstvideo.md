@@ -5,7 +5,7 @@
 <video controls 
     poster="../zzz-media/images/DivideSegment.png"
     width="100%">
-    <source src="./zzz-media/videos/2160p30/DivideSegment.mp4" type="video/mp4">
+    <source src="./zzz-media/videos/DivideSegment.mp4" type="video/mp4">
 </video>
 
 

@@ -25,7 +25,7 @@ class Point(complex):
     <video controls 
         poster="../../zzz-media/images/PointConstructor.png"
         width="100%">
-        <source src="../zzz-media/videos/2160p30/PointConstructor.mp4" type="video/mp4">
+        <source src="../zzz-media/videos/PointConstructor.mp4" type="video/mp4">
     </video>
 
     ```python
@@ -96,7 +96,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointNorth.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointNorth.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointNorth.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -239,7 +239,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointOrthogonal.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointOrthogonal.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointOrthogonal.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -278,7 +278,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointAtEasy.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointAtEasy.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointAtEasy.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -291,7 +291,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointAt.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointAt.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointAt.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -318,7 +318,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointShiftOrthogonalEasy.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointShiftOrthogonalEasy.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointShiftOrthogonalEasy.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -338,7 +338,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointShiftCollinearTo.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointShiftCollinearTo.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointShiftCollinearTo.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -371,7 +371,7 @@ class Point(complex):
         <video controls 
             poster="../../zzz-media/images/PointRotation.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointRotation.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointRotation.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -570,7 +570,7 @@ class point:
         <video controls 
             poster="../../zzz-media/images/PointPolar.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointPolar.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointPolar.mp4" type="video/mp4">
         </video>
 
         ```python
@@ -598,7 +598,7 @@ class point:
         <video controls 
             poster="../../zzz-media/images/PointPolarDegree.png"
             width="100%">
-            <source src="../zzz-media/videos/2160p30/PointPolarDegree.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/PointPolarDegree.mp4" type="video/mp4">
         </video>
 
         ```python
