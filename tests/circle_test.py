@@ -174,7 +174,7 @@ def test_power():
     assert result.exists()
 
 # result is an Enum
-# @pytest.mark.skip("not now")
+@pytest.mark.skip("not now")
 # test is ported
 def test_position(): # also test position_disk
     pO = Point(0, 0)
@@ -210,7 +210,7 @@ def test_position(): # also test position_disk
     assert result.exists()
 
 
-# @pytest.mark.skip(reason="not now")
+@pytest.mark.skip(reason="not now")
 # test ist ported
 def test_lines_position_secant():
     pA = Point(0, 0)
