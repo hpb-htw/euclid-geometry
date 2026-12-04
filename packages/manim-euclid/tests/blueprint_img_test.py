@@ -178,7 +178,7 @@ def test_draw_labeled_points():
     n = 3
     an_unit = 360/(n+1)
     points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1) ]
-    reverted_points = [ (i-n + i*1j, f"I_{i}")            for i in range(n+1) ]
+    reverted_points = [ (i-n + i*1j, f"I_{i}")          for i in range(n+1) ]
     axis = Blueprint.make_axis([-n,0], [0, n])
     class Draw(BlueprintImg):
         def construct(self) -> None:

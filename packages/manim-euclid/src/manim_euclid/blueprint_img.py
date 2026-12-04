@@ -202,9 +202,9 @@ class BlueprintImg(Scene):
         r"""
 
         <video controls 
-            poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
+            poster="../../zzz-media/images/BlueprintImgDrawLabeledPoints.png"
             width="100%">
-            <source src="../zzz-media/videos/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
+            <source src="../zzz-media/videos/BlueprintImgDrawLabeledPoints.mp4" type="video/mp4">
         </video>
         
         ```python

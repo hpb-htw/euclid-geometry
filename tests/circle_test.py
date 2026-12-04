@@ -41,14 +41,17 @@ def test_constructor():
                 (cAB.opp,      r"\texttt{cAB.opp}", LP(dir=180+45, r=0.75))
             ]);
             d_center = self.bp.map_point(cAB.pc)
-            self.add_tex_label(
-                d_center, f"r = {cAB.radius}", position=LP(dir=0, r=0.75)
+            self.draw_label(
+                cAB.pc, f"$r = {cAB.radius}$",
+                position=LP(dir=0, r=2)
             )
-            self.add_tex_label(
-                d_center, f"a = {cAB.area:.2f}",   position=LP(dir=-90, r=1)
+            self.draw_label(
+                cAB.pc, f"$a = {cAB.area:.2f}$",
+                position=LP(dir=-90, r=4)
             )
-            self.add_tex_label(
-                d_center, f"p = {cAB.perimeter:.2f}",   position=LP(dir=90+45, r=5/2)
+            self.draw_label(
+                cAB.pc, f"$p = {cAB.perimeter:.2f}$",
+                position=LP(dir=90+45, r=5, x_shift=-2, y_shift=1)
             )
             self.draw_circle((a, b))
             self.draw_segments([

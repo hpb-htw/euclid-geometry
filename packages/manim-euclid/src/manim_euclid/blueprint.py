@@ -234,7 +234,8 @@ class Blueprint:
         return label
 
     def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
-                           dot_kwargs:dict={}, label_kwargs:dict={})-> tuple[Dot,MathTex]:
+                                dot_kwargs:dict={}, 
+                                label_kwargs:dict={}) -> tuple[Dot,MathTex]:
         r"""
         converts a tuple of complex, str, LabelPosition to a pair of Dot and Tex.
 
