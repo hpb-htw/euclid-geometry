@@ -103,21 +103,21 @@ class PolygonStyle(_FromDict):
 @dataclass()
 class CircleStyle(_FromDict):
     r"""Style for Circle"""
-    fill_color: mm.ManimColor = COLOR_MAP.circle
-    stroke_color: mm.ManimColor = COLOR_MAP.circle
+    fill_color: mm.ParsableManimColor = COLOR_MAP.circle
+    stroke_color: mm.ParsableManimColor = COLOR_MAP.circle
     stroke_width: float = 3
 
 @dataclass()
 class CompassStyle(_FromDict):
     r"""Style for Compass"""
-    fill_color: mm.ManimColor = COLOR_MAP.compass
-    stroke_color: mm.ManimColor = COLOR_MAP.compass
+    fill_color: mm.ParsableManimColor = COLOR_MAP.compass
+    stroke_color: mm.ParsableManimColor = COLOR_MAP.compass
     stroke_width: float = 2
 
 @dataclass
 class CompassArrowStyle(_FromDict):    
-    fill_color: mm.ManimColor = COLOR_MAP.compass
-    stroke_color:mm.ManimColor=COLOR_MAP.compass
+    fill_color: mm.ParsableManimColor = COLOR_MAP.compass
+    stroke_color:mm.ParsableManimColor=COLOR_MAP.compass
     stroke_width: float = 2
 
     tip_length:float=0.4
@@ -134,9 +134,9 @@ class CompassArrowStyle(_FromDict):
 @dataclass()
 class LabelStyle(_FromDict):
     font_size: int = 36
-    color: mm.ManimColor = mm.BLACK
-    fill_color: mm.ManimColor = mm.BLACK
-    stroke_color: mm.ManimColor = mm.BLACK
+    color: mm.ParsableManimColor = mm.BLACK
+    fill_color: mm.ParsableManimColor = mm.BLACK
+    stroke_color: mm.ParsableManimColor = mm.BLACK
     stroke_width: float = 0
     opacity: float = 1
 

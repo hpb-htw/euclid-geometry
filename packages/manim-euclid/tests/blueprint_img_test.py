@@ -34,9 +34,9 @@ def test_add_label():
             d = self.draw_point(p)
             style = STYLE.label
             mnLabel = MathTex("P", **style.to_dict())
-            partes = 5
-            an_unit = 360 / partes
-            for i in range(0, partes):
+            parts = 5
+            an_unit = 360 / parts
+            for i in range(0, parts):
                 # label moves around point
                 an = i * an_unit
                 l = self.add_label(d, mnLabel, position=LP(0.5, an), animation=FadeIn)
@@ -353,12 +353,12 @@ def test_draw_compass():
             self.setup_axis(axis)
             self.draw_points([c, d], FadeIn)            
             self.draw_compass( (c,t), (5,5),   
-                animation_time=2, 
+                animation_time=1, 
                 arrow_style=compass_arrow_style
             )
             self.draw_compass( 
                 (d,t), (10,10), 
-                animation_time=2
+                animation_time=1
             )
             self.draw_point(t, FadeIn)            
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCompass")
@@ -380,14 +380,13 @@ def test_draw_compass():
 #################################################################
 # test standalone function
 def test_render_manim_scene():
-    # --8<-- [start:BlueprintTestGeneralUsage]
+    # --8<-- [start:BlueprintImgTestRenderManimScene]
     from manim_euclid import render_manim_scene, STYLE, Style, styling
     from manim import Square, Transform
     class SquareToCircle(BlueprintImg):
-        def construct(self):
-            self.camera.background_color = STYLE.scene.background_color
+        def construct(self):            
             circle = Circle().scale(0.5)
-            circle.set_fill(PINK, opacity=0.5)
+            circle.set_fill(STYLE.circle.fill_color, opacity=0.5)
 
             square = Square().scale(0.5)
             square.rotate(PI / 4)
@@ -395,22 +394,22 @@ def test_render_manim_scene():
             self.play(Create(square))
             self.play(Transform(square, circle))
     customized_style = Style()
-    customized_style.scene.background_color = "#7bffff"
+    customized_style.scene.background_color = "#7bffff" # Cyan
+    customized_style.circle.fill_color = "#fff45e" # Yellow
     with styling(customized_style):
-        result = render_manim_scene(lambda : SquareToCircle(), "BlueprintTestGeneralUsage")
+        result = render_manim_scene(lambda : SquareToCircle(), "BlueprintImgTestRenderManimScene")
     assert result.is_file()
-    # --8<-- [end:BlueprintTestGeneralUsage]
+    # --8<-- [end:BlueprintImgTestRenderManimScene]
 
 
 def test_render_manim_image():
     # --8<-- [start:BlueprintImgRenderManimImage]
     from manim_euclid import render_manim_image, STYLE, Style, styling
-    from manim import Square, Transform
+    from manim import Square, Transform, config
     class SquareToCircle(BlueprintImg):
-        def construct(self):
-            self.camera.background_color = STYLE.scene.background_color
+        def construct(self):            
             circle = Circle().scale(0.5)
-            circle.set_fill(PINK, opacity=0.5)
+            circle.set_fill(STYLE.circle.fill_color, opacity=0.5)
 
             square = Square().scale(0.5)
             square.rotate(PI / 4)
@@ -418,8 +417,10 @@ def test_render_manim_image():
             self.play(Create(square))
             self.play(Transform(square, circle))
     customized_style = Style()
-    customized_style.scene.background_color = "#7bffff"
+    customized_style.scene.background_color = "#7bffff" # Cyan
+    customized_style.circle.fill_color = "#fff45e" # Yellow
     with styling(customized_style):
+        config.background_color = STYLE.scene.background_color
         result = render_manim_image(lambda : SquareToCircle(), "BlueprintImgRenderManimImage")
     assert result.is_file()
     # --8<-- [end:BlueprintImgRenderManimImage]

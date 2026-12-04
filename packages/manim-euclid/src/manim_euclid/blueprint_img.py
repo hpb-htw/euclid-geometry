@@ -654,7 +654,7 @@ class BlueprintImg(Scene):
         return c
 
 
-    def draw_circles(self, circles:list[tuple[complex, complex]|TShape],
+    def draw_circles(self, circles:Sequence[tuple[complex, complex]|TShape],
                      animation:type[Animation]|None=None, **kwargs)-> list[Circle]:
         r"""
 
@@ -735,7 +735,7 @@ class BlueprintImg(Scene):
         
 
     def _draw_arc_with_arrow(self, arc, C, arrow_style, run_time=3):
-        center = C.get_center()
+        center = arc.arc_center #C.get_center()
         style = merge(STYLE.compass_arrow, arrow_style)
         arrow_kwargs = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
 
@@ -793,13 +793,14 @@ class BlueprintImg(Scene):
 def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.INFO)-> Path:
     r"""Rendern a Manim-Scene to video.
     
-    <!-- ![BlueprintTestGeneralUsage](../zzz-media/videos/BlueprintTestGeneralUsage.mp4) -->
-    <video controls width="100%">
-        <source src="../zzz-media/videos/BlueprintTestGeneralUsage.mp4" type="video/mp4">
+    
+    <video poster="../../zzz-media/images/BlueprintImgTestRenderManimScene.png"
+        controls width="100%">
+        <source src="../zzz-media/videos/BlueprintImgTestRenderManimScene.mp4" type="video/mp4">
     </video>
 
     ```python
-    --8<-- "blueprint_test.py:BlueprintTestGeneralUsage"
+    --8<-- "blueprint_img_test.py:BlueprintImgTestRenderManimScene"
     ```
 
     Parameters

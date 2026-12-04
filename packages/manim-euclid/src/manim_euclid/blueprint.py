@@ -358,6 +358,18 @@ class Blueprint:
         )        
         return arc, c_dot, t_dot 
 
+    def map_compass_arrow(self, tail:complex, head:complex, **arrow_style):
+        style = merge(STYLE.compass_arrow, **arrow_style)
+        arrow_kwarg = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
+        arrow = Arrow(
+            self.complex_plane.n2p(tail),
+            self.complex_plane.n2p(head),
+            buff=0,
+            **arrow_kwarg
+        )
+        arrow.pop_tips();
+        arrow.add_tip(style.tip())
+        return arrow
 
 
     @staticmethod
