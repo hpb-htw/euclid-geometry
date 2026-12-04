@@ -1,5 +1,7 @@
 # Euclid Geometry
 
+**Draft**
+
 This package implements a 2D geometry engine designed to make it easier to
 construct classical Euclidean figures.
 The constructions can be rendered with [PyCairo](https://pycairo.readthedocs.io/en/latest/)
