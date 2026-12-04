@@ -109,8 +109,7 @@ def test_draw_label():
             radius =  lambda theta :  R * (PHI**(PI_2*theta))
             for i in range(parts):
                 t = i*an_unit
-                r = radius(t*DEGREES)
-                l = f"$\\scriptscriptstyle{{ ({t:g}:{r:.2f}) }}$"                
+                r = radius(t*DEGREES)                
                 label_position = LP(dir=t, r=r)
                 # .draw_label use `bp.compute_dot_coordinate`
                 #             to calculate the coordinate of the label.
@@ -124,6 +123,7 @@ def test_draw_label():
                 else: x_shift = -1
                 shifted_position = LP(dir=t, r=r, x_shift=x_shift)
                 # draw the label at the position with x-shift
+                l = f"$\\scriptscriptstyle{{ ({t:g}:{r:.2f}) }}$"                
                 self.draw_label(pt, l, position=shifted_position)
                 
             self.wait()
@@ -399,13 +399,15 @@ def test_draw_compass():
             self.draw_points([c, d], FadeIn)            
             self.draw_compass( (c,t), (5,5),   
                 animation_time=0.5, 
-                draw_arrow_at_position=0.25, # draw the compass arrow at 1/4 the trace (after animation)
+                # draw the compass arrow at 1/4 the trace (after animation)
+                draw_arrow_at_position=0.25, 
                 arrow_style=compass_arrow_style
             )
             self.draw_compass( 
                 (d,t), (10,10), 
                 animation_time=0.5,
-                draw_arrow_at_position=1, # draw the compass arrow at the end of the trace (after animation)
+                # draw the compass arrow at the end of the trace (after animation)
+                draw_arrow_at_position=1, 
             )
             self.draw_point(t, FadeIn)            
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCompass")

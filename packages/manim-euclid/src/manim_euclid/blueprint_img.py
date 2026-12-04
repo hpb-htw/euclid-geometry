@@ -54,7 +54,7 @@ class BlueprintImg(Scene):
     """
 
 
-    def setup_axis(self, axis:tuple[ComplexPlane, VGroup], add_coordinates=False, add_grid=True):
+    def setup_axis(self, axis:tuple[ComplexPlane, VGroup], add_coordinates:bool=False, add_grid:bool=True):
         r"""
 
         the axis can be obtained by [`Blueprint.make_axis`][manim_euclid.Blueprint.make_axis]
@@ -83,7 +83,8 @@ class BlueprintImg(Scene):
 
 
     def draw_point(self, p:complex, 
-                animation:type[Animation]|None=None, **kwargs) :
+                         animation:type[Animation]|None=None, 
+                         **kwargs) :
         r"""
         Draws a point on the complex plane of this scene.
 
@@ -117,7 +118,8 @@ class BlueprintImg(Scene):
         return self
 
     def draw_points(self, p:list[complex], 
-            animation:type[Animation]|None=None, **kwargs) :
+                          animation:type[Animation]|None=None, 
+                          **kwargs) :
         r"""
         Draws a list of Points on the complex plane at the same time.
 
@@ -151,8 +153,8 @@ class BlueprintImg(Scene):
         return self
 
     def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str],
-                           animation:type[Animation]|None=None,
-                           dot_kwargs:dict={}, label_kwargs:dict={}):
+                                 animation:type[Animation]|None=None,
+                                 dot_kwargs:dict={}, label_kwargs:dict={}):
         r"""
 
         <video controls 
@@ -167,7 +169,14 @@ class BlueprintImg(Scene):
 
         Parameters
         ----------
-        point
+        point:
+            * Point to be drawn
+            * Its label
+            * Position of its label, `None` per default
+        animation:
+            Manim Animation if any
+        dot_kwargs:
+            L&F for drawn dots
 
         Returns
         -------
@@ -185,6 +194,49 @@ class BlueprintImg(Scene):
         else:
             all = VGroup(dot, label)
             self.play(animation(all))
+        return self
+
+    def draw_labeled_points(self,
+            points_with_label:Sequence[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
+            animation:type[Animation]|None=None, **dot_config_kwargs):
+        r"""
+
+        <video controls 
+            poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
+            width="100%">
+            <source src="../zzz-media/videos/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
+        </video>
+        
+        ```python
+        --8<-- "blueprint_img_test.py:BlueprintImgDrawLabeledPoints"
+        ```
+
+        Parameters
+        ----------
+        points_with_label
+        animation
+        dot_config_kwargs:
+            L&F of drawn points
+
+        Returns
+        -------
+        self
+        """
+        labeled_dots = []
+        for point in points_with_label:
+            p = point[0]
+            l = point[1]
+            lp = point[2] if len(point) == 3 else None
+            dot,label = self.bp.map_labeled_point( (p, l, lp), dot_kwargs=dot_config_kwargs)
+            dot.z_index = Z_INDEX_DOT
+            label.z_index = Z_INDEX_LABEL
+            labeled_dot = VGroup(dot,label)
+            labeled_dots.append( labeled_dot )
+            if animation is None:
+                self.add( labeled_dot )
+        if animation:
+            all_dots = VGroup( *labeled_dots )
+            self.play( animation(all_dots) )
         return self
 
 
@@ -285,7 +337,7 @@ class BlueprintImg(Scene):
         dot
         text
         position
-            `position.r` is used as absolute value (calculated *without* axis's)*length_scale*!
+            `position.r` is used as **absolute** value (calculated *without* taking care of axis's length scale)!
         animation
         kwargs
 
@@ -329,8 +381,9 @@ class BlueprintImg(Scene):
         animation : type[Animation] | None, optional
             Manim Animation, if any
         
-        Return
-        ------
+        Returns
+        -------
+        self:
             this object itself
         """
         mn_label = self.bp.map_str_label(pt, label, pos=position, **label_kwargs)
@@ -343,48 +396,7 @@ class BlueprintImg(Scene):
         return self
 
 
-    def draw_labeled_points(self,
-            points_with_label:Sequence[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
-            animation:type[Animation]|None=None, **dot_config_kwargs):
-        r"""
-
-        <video controls 
-            poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
-            width="100%">
-            <source src="../zzz-media/videos/BlueprintImgDrawLabeledPoint.mp4" type="video/mp4">
-        </video>
-        
-        ```python
-        --8<-- "blueprint_img_test.py:BlueprintImgDrawLabeledPoints"
-        ```
-
-        Parameters
-        ----------
-        points_with_label
-        animation
-        dot_config_kwargs
-
-        Returns
-        -------
-        self
-        """
-        labeled_dots = []
-        for point in points_with_label:
-            p = point[0]
-            l = point[1]
-            lp = point[2] if len(point) == 3 else None
-            dot,label = self.bp.map_labeled_point( (p, l, lp), dot_kwargs=dot_config_kwargs)
-            dot.z_index = Z_INDEX_DOT
-            label.z_index = Z_INDEX_LABEL
-            labeled_dot = VGroup(dot,label)
-            labeled_dots.append( labeled_dot )
-            if animation is None:
-                self.add( labeled_dot )
-        if animation:
-            all_dots = VGroup( *labeled_dots )
-            self.play( animation(all_dots) )
-        return self
-
+    
 
     def draw_line(self, ab:tuple[complex,complex]|TShape,
                   k:tuple[float,float|None]|float=(0.2,None),
@@ -422,7 +434,7 @@ class BlueprintImg(Scene):
         ab
             drawn line
         k
-            add k*length to each endpoints of the line
+            add `k*length` to each endpoints of the line
         k_is_relative
             * if True add an amount of `k_{0,1}` to each endpoints of the line
             * if False add an amount of `k_{0,1}*length(ab)` to each endpoints of the line
@@ -465,13 +477,10 @@ class BlueprintImg(Scene):
 
         Parameters
         ----------
-        ab : list[tuple[complex,complex] | TShape]
-            _description_
-        k : tuple[float,float | None] | float, optional
-            _description_, by default (0.2,None)
-        animation : type[Animation] | None, optional
-            _description_, by default None
-        
+        ab  
+        k
+        animation
+
         Returns
         -------
         self
@@ -555,7 +564,8 @@ class BlueprintImg(Scene):
         return self
 
     def draw_vector(self, v_ab:tuple[complex,complex], 
-            animation:type[Animation]|None=None, **kwargs):
+                          animation:type[Animation]|None=None, 
+                          **kwargs):
         r"""
 
         <video controls 
@@ -571,6 +581,9 @@ class BlueprintImg(Scene):
         Parameters
         ----------
         v_ab
+        animation
+        kwargs
+            L&F of vector
 
         Returns
         -------
@@ -583,10 +596,13 @@ class BlueprintImg(Scene):
             self.play(animation(ab))
         return self
 
-    def draw_labeled_vector(self, v_ab:tuple[complex,complex], l:str,
-                             proportion:float=0.5, position:LabelPosition=LabelPosition(),
-                            animation:type[Animation]|None=None,
-                            vector_style:dict={}, label_style:dict={}):
+    def draw_labeled_vector(self, v_ab:tuple[complex,complex], 
+                                  l:str,
+                                  proportion:float=0.5, 
+                                  position:LabelPosition=LabelPosition(),
+                                  animation:type[Animation]|None=None,
+                                  vector_style:dict={}, 
+                                  label_style:dict={}):
         r"""
 
         <video controls 
@@ -636,7 +652,8 @@ class BlueprintImg(Scene):
 
 
     def draw_polygon(self, points:list[complex], 
-                animation:type[Animation]|None=None, **kwargs):
+                           animation:type[Animation]|None=None, 
+                           **kwargs):
         r"""
 
         <video controls 
@@ -653,7 +670,8 @@ class BlueprintImg(Scene):
         Parameters
         ----------
         points
-        kwargs
+        animation
+        **kwargs
 
         Returns
         -------
@@ -667,7 +685,8 @@ class BlueprintImg(Scene):
         return self
 
     def draw_circle(self, circle:tuple[complex, complex]|TShape,
-                    animation:type[Animation]|None=None, **kwargs):
+                          animation:type[Animation]|None=None, 
+                          **kwargs):
         r"""
 
         <video controls 
@@ -686,7 +705,7 @@ class BlueprintImg(Scene):
             tupel (center, through) of two complex numbers
         animation
             how to animate the circle (None = no animation, just add to scene)
-        kwargs
+        **kwargs
             look-and-feel of the circle
 
         Returns
@@ -702,7 +721,8 @@ class BlueprintImg(Scene):
 
 
     def draw_circles(self, circles:Sequence[tuple[complex, complex]|TShape],
-                     animation:type[Animation]|None=None, **kwargs) :
+                           animation:type[Animation]|None=None, 
+                           **kwargs) :
         r"""
 
         <video controls 
@@ -739,7 +759,7 @@ class BlueprintImg(Scene):
                         draw_arrow_at_position:float=-1,
                         animation_time:float=0, 
                         compass_style:dict={},                    
-                        arrow_style:dict={}):
+                        arrow_style:dict={}) :
         r"""Draw a compass trace with center point and though a point.
 
         <video controls 
@@ -771,6 +791,10 @@ class BlueprintImg(Scene):
             if the argument is empty, `STYLE.compass` is used for look-and-feel
         arrow_style : dict, optional
             if the argument is empty, `STYLE.compass_arrow` is used for look and feel of arrow
+        
+        Returns
+        -------
+        self
         """
         arc, arrow_maker = self.bp.map_compass(circle, d, 
                 compass_style, arrow_style
@@ -783,21 +807,10 @@ class BlueprintImg(Scene):
             self.add(arc)
         if 0 <= draw_arrow_at_position <=1:
             self.add( arrow_maker(draw_arrow_at_position) )
-        return arc, arrow_maker
+        return self
         
 
-    def _draw_arc_with_arrow(self, arc, make_arrow, run_time=3):
-        """
-        center = arc.arc_center #C.get_center()
-        style = merge(STYLE.compass_arrow, arrow_style)
-        arrow_kwargs = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
-
-        def make_arrow(a):
-            arrow = Arrow(center, arc.point_from_proportion(a), buff=0, **arrow_kwargs)
-            arrow.pop_tips()
-            arrow.add_tip(style.tip())
-            return arrow
-        """
+    def _draw_arc_with_arrow(self, arc, make_arrow, run_time=3):        
         partial = arc.copy()
         arrow = make_arrow(0)
         group = VGroup(partial, arrow)

@@ -115,7 +115,8 @@ class CompassStyle(_FromDict):
     stroke_width: float = 2
 
 @dataclass
-class CompassArrowStyle(_FromDict):    
+class CompassArrowStyle(_FromDict):
+    r"""Style for Compass Arrow"""   
     fill_color: mm.ParsableManimColor = COLOR_MAP.compass
     stroke_color:mm.ParsableManimColor=COLOR_MAP.compass
     stroke_width: float = 2
