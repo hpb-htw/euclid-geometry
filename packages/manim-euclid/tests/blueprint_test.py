@@ -5,18 +5,19 @@ from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE, B
 
 def test_general_usage():
     # --8<-- [start:BlueprintTestGeneralUsage]
-    from manim_euclid import Blueprint, Style, styling, render_manim_image, STYLE
+    from manim_euclid import (
+        Blueprint, Style, styling, STYLE,
+        render_manim_image, render_manim_scene
+    )
     import manim as mn
     style = Style()
-    # Do some customizing ...
+    # Do some customizing:
+    style.scene.background_color = "#ffc7f2" # Pink+violet
     class Draw(mn.Scene):
         def __init__(self):
             super().__init__()
             self.axis = Blueprint.make_axis([-1, 1], [0, 4])
             self.bp = Blueprint(self.axis)
-
-        def setup_background(self):
-            self.camera.background_color = STYLE.scene.background_color
 
         def initial_grid(self):
             self.play(mn.Create(self.bp.grid), run_time=3)
@@ -27,15 +28,17 @@ def test_general_usage():
             b = self.bp.map_point(-1 + 4j)
             self.play( mn.Create(a), mn.Create(b) )
 
-        def construct(self) -> None:
-            self.setup_background()
+        def construct(self) -> None:            
             self.initial_grid()
             self.draw()
             self.wait()
 
-    with styling(style):
-        img = render_manim_scene(lambda : Draw(), "BlueprintTestGeneralUsage")
-        assert img.exists()
+    with styling(style): # now STYLE is set to style in this context
+        mn.config.background_color = STYLE.scene.background_color
+        img = render_manim_scene(lambda : Draw(), "BlueprintTestGeneralUsage")        
+        assert img.is_file()
+        img = render_manim_image(lambda : Draw(), "BlueprintTestGeneralUsage")
+        assert img.is_file()
     pass
     # --8<-- [end:BlueprintTestGeneralUsage]
 

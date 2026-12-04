@@ -347,18 +347,20 @@ def test_draw_compass():
     compass_arrow_style = {
         'stroke_color': RED_B,
         'fill_color': BLUE_B
-    } # Bug: fill_color does not affect tip
+    }
     class Draw(BlueprintImg):
         def construct(self) -> None:
             self.setup_axis(axis)
             self.draw_points([c, d], FadeIn)            
             self.draw_compass( (c,t), (5,5),   
-                animation_time=1, 
+                animation_time=0.5, 
+                draw_arrow_at_position=0.25, # draw the compass arrow at 1/4 the trace (after animation)
                 arrow_style=compass_arrow_style
             )
             self.draw_compass( 
                 (d,t), (10,10), 
-                animation_time=1
+                animation_time=0.5,
+                draw_arrow_at_position=1, # draw the compass arrow at the end of the trace (after animation)
             )
             self.draw_point(t, FadeIn)            
     result = render_manim_scene(lambda: Draw(), "BlueprintImgDrawCompass")

@@ -687,13 +687,12 @@ class BlueprintImg(Scene):
         return c
 
     def draw_compass(self, 
-                    circle:tuple[complex,complex], 
-                    d:float|tuple[float,float],
-                    animation_time:float=0, 
-                    compass_style:dict={},
-                    center_style:dict={},
-                    arrow_style:dict={}
-                    ):
+                        circle:tuple[complex,complex], 
+                        d:float|tuple[float,float],
+                        draw_arrow_at_position:float=-1,
+                        animation_time:float=0, 
+                        compass_style:dict={},                    
+                        arrow_style:dict={}):
         r"""Draw a compass trace with center point and though a point.
 
         <video controls 
@@ -713,7 +712,12 @@ class BlueprintImg(Scene):
         d : float | tuple[float,float]
             delta angle in degree of compass trace before and after the though point.
             If it is a float, the value is used for both before and after angle.
-            If it is a tuple[float,float] the first value is used for before angle, the second for the after
+            If it is a tuple[float,float] the first value is used for before angle, 
+            the second for the angle after the though-point
+        draw_arrow_at_position: float
+            if 0 <= `draw_compass_arrow_at` <= 1 also draw the arrow of the compass from
+            center to the position in the compass trace. Zero == start-point of the trace, 
+            1 == end-point of the trace.
         animation_time : float, optional
             how long does the animation take, zero or negative means no animation
         compass_style : dict, optional
@@ -723,18 +727,22 @@ class BlueprintImg(Scene):
         arrow_style : dict, optional
             if the argument is empty, `STYLE.compass_arrow` is used for look and feel of arrow
         """
-        arc, center, through = self.bp.map_compass(circle, d, 
-                compass_style, center_style
+        arc, arrow_maker = self.bp.map_compass(circle, d, 
+                compass_style, arrow_style
         )
         if animation_time > 0:
-            self._draw_arc_with_arrow(arc, center, 
-                    arrow_style, run_time=animation_time
+            self._draw_arc_with_arrow(arc, 
+                    arrow_maker, run_time=animation_time
             )
         else:
             self.add(arc)
+        if 0 <= draw_arrow_at_position <=1:
+            self.add( arrow_maker(draw_arrow_at_position) )
+        return arc, arrow_maker
         
 
-    def _draw_arc_with_arrow(self, arc, C, arrow_style, run_time=3):
+    def _draw_arc_with_arrow(self, arc, make_arrow, run_time=3):
+        """
         center = arc.arc_center #C.get_center()
         style = merge(STYLE.compass_arrow, arrow_style)
         arrow_kwargs = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
@@ -744,7 +752,7 @@ class BlueprintImg(Scene):
             arrow.pop_tips()
             arrow.add_tip(style.tip())
             return arrow
-
+        """
         partial = arc.copy()
         arrow = make_arrow(0)
         group = VGroup(partial, arrow)

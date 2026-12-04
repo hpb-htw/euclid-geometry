@@ -1,6 +1,6 @@
 from markdown.test_tools import Kwargs
 import math
-from typing import NamedTuple, Protocol
+from typing import NamedTuple, Protocol, Callable
 
 import numpy as np
 from manim import *
@@ -49,10 +49,7 @@ class Blueprint:
     ```python
     --8<-- "blueprint_test.py:BlueprintTestGeneralUsage"
     ```
-
-    Instead of using [`render_manim_scene`][manim_euclid.render_manim_scene],
-    once can also call `manim` from CLI as usually:
-
+    
     ```bash
     uv run manim common-case.py DrawPoint
     ```
@@ -62,11 +59,6 @@ class Blueprint:
     [Video: BlueprintTestGeneralUsage](../zzz-media/videos/BlueprintTestGeneralUsage.mp4)
 
     ![BlueprintTestGeneralUsage](../zzz-media/images/BlueprintTestGeneralUsage.png)
-
-    
-
-   
-
     """
 
     def __init__(self, axis:tuple[ComplexPlane, VGroup]):
@@ -310,27 +302,25 @@ class Blueprint:
     def map_compass(self, circle:tuple[complex, complex]|TShape, 
                           d:float|tuple[float,float], 
                           compass_style:dict={}, 
-                          center_style:dict={},
-                          through_style:dict={}) -> tuple[Arc,Dot, Dot]:
-        """_summary_
+                          arrow_style:dict={}) -> tuple[Arc, Callable[[float],Arrow] ]:
+        """S. [`BlueprintImg.draw_compass`][manim_euclid.BlueprintImg.draw_compass]
 
         Parameters
         ----------
         circle : tuple[complex, complex] | TShape
-            _description_
+            center and through-point of the compass trace
         d : float | tuple[float,float]
-            _description_
+            the delta-angle before and after the vector (center, though)
         compass_style : dict, optional
-            _description_, by default {}
-        center_style : dict, optional
-            _description_, by default {}
-        through_style : dict, optional
-            _description_, by default {}
+            L&F style for compass trace
+        arrow_style : dict, optional
+            L&F style for compass arrow
 
         Returns
         -------
-        tuple[Arc,Dot, Dot]
-            Arc, center point, through point
+        tuple[Arc, Callable[[float],Arrow]]
+            * Arc → Trace-arc of the compass; 
+            * Callable → Function to make Compass arrow
         """
         if isinstance(circle, tuple):
             center, through = circle
@@ -340,36 +330,31 @@ class Blueprint:
             d1, d2 = d,d            
         elif isinstance(d, tuple):
             d1, d2 = d
-        c = self.complex_plane.n2p(center)
-        t = self.complex_plane.n2p(through)
-        v = t - c
-        r = np.linalg.norm(v)
-        theta = angle_of_vector(v)
-        style_compass = merge(STYLE.compass, compass_style)
-        # 
-        c_dot = self.map_point(center, **center_style)
-        t_dot = self.map_point(through, **through_style)
+        c = self.complex_plane.n2p(center)  # center coordinate of trace arc
+        t = self.complex_plane.n2p(through) # through-point of the trace arc
+        v = t - c                           # a vector from center to through-point
+        r = np.linalg.norm(v)               # radius of the trace arc
+        theta = angle_of_vector(v)          # the angle between (v, x-axis)
+        # make the trace arc
+        style_compass = merge(STYLE.compass, compass_style)        
         arc = Arc(
             radius=r, 
             start_angle=theta - d1*DEGREES,
             angle=(d1 + d2)*DEGREES, 
             arc_center=c, 
             **style_compass.to_dict()
-        )        
-        return arc, c_dot, t_dot 
-
-    def map_compass_arrow(self, tail:complex, head:complex, **arrow_style):
-        style = merge(STYLE.compass_arrow, **arrow_style)
-        arrow_kwarg = style.to_dict(exclude=("tip", "tip_length", "tip_width"))
-        arrow = Arrow(
-            self.complex_plane.n2p(tail),
-            self.complex_plane.n2p(head),
-            buff=0,
-            **arrow_kwarg
         )
-        arrow.pop_tips();
-        arrow.add_tip(style.tip())
-        return arrow
+        # create a function which can make the compass arrow
+        compass_arrow_style = merge(STYLE.compass_arrow, arrow_style)
+        arrow_kwargs = compass_arrow_style.to_dict(exclude=("tip", "tip_length", "tip_width"))
+        def make_arrow(a):
+            arrow = Arrow(c, arc.point_from_proportion(a), buff=0, **arrow_kwargs)
+            arrow.pop_tips()
+            arrow.add_tip(compass_arrow_style.tip())
+            return arrow
+        # finish
+        return arc, make_arrow
+    
 
 
     @staticmethod
