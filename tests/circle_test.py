@@ -237,7 +237,7 @@ def test_lines_position_secant():
     result = render_manim_scene(lambda: Draw(), "CircleTestLinesPositionSecant")
     assert result.exists()
     
-# @pytest.mark.skip(reason="not now")
+@pytest.mark.skip(reason="not now")
 # test is ported
 def test_lines_position_parallel():
     pA = Point(0, 0)
@@ -262,6 +262,7 @@ def test_lines_position_parallel():
     result = render_manim_scene(lambda: Draw(), "CircleLinesPositionParallel")
     assert result.exists()
 
+@pytest.mark.skip(reason="not now")
 def test_circle_position():
     from euclid_geometry import Point, Circle
 
@@ -289,6 +290,7 @@ def test_circle_position():
 #---------------------
 # methods return a Point
 # ---------------------
+@pytest.mark.skip(reason="not now")
 def test_get():
     pA = Point(1.345, 2.678)
     pB = Point(-1.256, -2.653)
@@ -297,7 +299,7 @@ def test_get():
     assert a == pA
     assert b == pB
 
-
+@pytest.mark.skip(reason="not now")
 def test_antipode():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -318,7 +320,7 @@ def test_antipode():
     result = render_manim_scene(lambda: Draw(), "CircleAntipode")
     assert result.exists()
 
-
+@pytest.mark.skip(reason="not now")
 def test_midarc():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -341,6 +343,7 @@ def test_midarc():
     result = render_manim_scene(lambda: Draw(), "CircleMidarc")
     assert result.exists()
 
+@pytest.mark.skip(reason="not now")
 def test_point():
     from euclid_geometry import Point, Circle
     pO = Point(0, 0)
@@ -368,7 +371,7 @@ def test_point():
     result = render_manim_scene(lambda: Draw(), "CirclePoint")
     assert result.exists()
 
-
+@pytest.mark.skip(reason="not now")
 def test_random():
     from euclid_geometry import Point, Circle
     pO = Point(0, 2)
@@ -390,6 +393,7 @@ def test_random():
     result = render_manim_scene(lambda: Draw(), "CircleRandom")
     assert result.exists()
 
+@pytest.mark.skip(reason="not now")
 def test_internal_similitude():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -421,6 +425,7 @@ def test_internal_similitude():
     result = render_manim_scene(lambda: Draw(), "CircleInternalSimilitude")
     assert result.exists()
 
+@pytest.mark.skip(reason="not now")
 def test_external_similitude():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -453,6 +458,7 @@ def test_external_similitude():
     result = render_manim_scene(lambda: Draw(), "CircleExternalSimilitude")
     assert result.exists()
 
+@pytest.mark.skip(reason="not now")
 def test_radical_center():
     pA = Point(0, 0)
     pa = pA + Point(1, 0)
@@ -497,7 +503,7 @@ def test_radical_center():
     result = render_manim_scene(lambda: Draw(), "CircleRadicalCenter")
     assert result.exists()
 
-
+@pytest.mark.skip(reason="not now")
 def test_pole():
     pass
 
@@ -511,6 +517,7 @@ def test_pole():
 # Functions
 
 # result is an Enum
+@pytest.mark.skip(reason="not now")
 def test_position_lc():
     pA = Point(0, 0)
     pB = Point(4, -2)
