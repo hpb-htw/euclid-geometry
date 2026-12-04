@@ -219,9 +219,6 @@ wheels = [
 name = "euclid-geometry"
 version = "0.1.0"
 source = { editable = "." }
-dependencies = [
-    { name = "mkdocstrings-python" },
-]
 
 [package.dev-dependencies]
 dev = [
@@ -234,7 +231,6 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mkdocstrings-python", specifier = ">=2.0.10" }]
 
 [package.metadata.requires-dev]
 dev = [
