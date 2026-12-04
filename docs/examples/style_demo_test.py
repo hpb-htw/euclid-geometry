@@ -1,3 +1,4 @@
+import pytest
 from dataclasses import fields
 
 from manim_euclid.color_brewer import ColorData
@@ -34,8 +35,12 @@ class ProxyStyleDemo(StyleObject):
         ).to_edge(mn.UP)
         self.add(label)
 
+@pytest.fixture
+def wrap_color():
+    yield None
+    use_color_scheme(cb().ANNA)
 
-def test_generate_all_schemata():
+def test_generate_all_schemata(wrap_color):
     color_schemata = cb()
     for f in fields( color_schemata ):
         name = f.name
@@ -43,4 +48,4 @@ def test_generate_all_schemata():
         if isinstance(schema, ColorData):
             use_color_scheme(schema)
             result = render_manim_scene(lambda: ProxyStyleDemo().set_color_name(name), f"ColorSchema_{name}")
-        
+
