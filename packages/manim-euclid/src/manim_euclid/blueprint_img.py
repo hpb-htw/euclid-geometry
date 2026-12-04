@@ -819,8 +819,8 @@ def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.INF
         Path to generated image
     """
     manim_config = {
-        "pixel_width": 3840,
-        "pixel_height": 2160,
+        "pixel_width": 1920,
+        "pixel_height": 1080,
         "frame_rate": 30,
         "write_to_movie" : True,
         "use_opengl_renderer": False,
@@ -867,8 +867,8 @@ def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.INF
         Path to generated image
     """
     manim_config = {
-        "pixel_width": 3840,
-        "pixel_height": 2160,
+        "pixel_width": 1920,
+        "pixel_height": 1080,
         "frame_rate": 30,
         "save_last_frame": True,
         "format": "png",
