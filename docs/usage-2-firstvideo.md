@@ -11,7 +11,7 @@
 
 
 ```python
---8<-- "docs/examples/divide-segment.py:DivideSegment"
+--8<-- "docs/examples/divide_segment.py:DivideSegment"
 ```
 
 ## Construct a mediator of a segment
