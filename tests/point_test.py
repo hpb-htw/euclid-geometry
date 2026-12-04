@@ -186,7 +186,7 @@ def test_orthogonal_near_origin():
 
 
 # work in progress
-def test_at():
+def test_at_easy():
     # --8<-- [start:PointAtEasy]
     pO = Point(0, 0); pA = Point(3, 2); pC = Point(0.25, 1); pB = pA.at(pC)
     axis = Blueprint.make_axis([-1, 3], [0, 3])
@@ -363,7 +363,7 @@ def test_slash():
     assert complex(pA/2) == pytest.approx(1 + 1.5j)
     # --8<-- [end:slash]
 
-def test_at():
+def test_at_sign():
     # --8<-- [start:at]
     pA = Point(-3, 2); pB = (2 + 3j)
     pC = pA @ pB
