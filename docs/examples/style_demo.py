@@ -40,3 +40,6 @@ class StyleObject(BlueprintImg):
 use_color_scheme(ColorBrewer().GINGER)
 
 # Run manim as usually
+# ....
+# set back to default
+use_color_scheme(ColorBrewer().ANNA)

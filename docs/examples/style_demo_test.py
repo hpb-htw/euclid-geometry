@@ -36,8 +36,9 @@ class ProxyStyleDemo(StyleObject):
         self.add(label)
 
 @pytest.fixture
-def wrap_color():
-    yield None
+def wrap_color():    
+    yield 123
+
     use_color_scheme(cb().ANNA)
 
 def test_generate_all_schemata(wrap_color):
