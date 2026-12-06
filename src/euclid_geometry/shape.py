@@ -30,6 +30,9 @@ r"""A LineLike is an object with `pa:Point`, `pa:Point`, or a tuple/Sequence of 
 """
 
 class LineRelation(Enum):
+    r"""
+    represents a relation of two lines
+    """
     IDENTICAL = "IDENTICAL"
     PARALLEL = "PARALLEL"
     INTERSECT = "INTERSECT"

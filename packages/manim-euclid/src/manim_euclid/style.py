@@ -140,6 +140,7 @@ class LabelStyle(_FromDict):
     stroke_color: mm.ParsableManimColor = mm.BLACK
     stroke_width: float = 0
     opacity: float = 1
+    
 
 """
 Note: valid keywords with default value for Tex-Label can be added later:

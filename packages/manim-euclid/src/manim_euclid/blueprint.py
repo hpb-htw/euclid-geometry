@@ -1,3 +1,5 @@
+from shutil import move
+from numpy.core.multiarray import ndarray
 from markdown.test_tools import Kwargs
 import math
 from typing import NamedTuple, Protocol, Callable
@@ -69,9 +71,21 @@ class Blueprint:
     """
 
     def __init__(self, axis:tuple[ComplexPlane, VGroup]):
+        """Create a Blueprint Instance.
+
+        Parameters
+        ----------
+        axis : tuple[ComplexPlane, VGroup]
+            * ComplexPlane: the complex plan
+            * VGroup a group of horizontal and vertical line on the complex plan. 
+            
+            ComplexPlane and VGroup are aligned to origin.
+        
+        """
         self.complex_plane = axis[0]
         self.grid = axis[1]
         self.ticks = VGroup(self.complex_plane.x_axis.ticks, self.complex_plane.y_axis.ticks)
+        
         pass
 
     def map_point(self, p:complex, **kwargs)-> Dot:
@@ -425,8 +439,11 @@ class Blueprint:
 
 
     @staticmethod
-    def make_axis(x_range, y_range, extend=0.5, extend_x=None, extend_y=None,
-                  length_scale=1) -> tuple[ComplexPlane, VGroup]:
+    def make_axis(x_range, y_range, 
+                  extend=0.5, extend_x=None, extend_y=None,
+                  length_scale=1,
+                  move_to:ndarray|None= None,
+                  to_edge:ndarray|None= None) -> tuple[ComplexPlane, VGroup]:
         """Usage:
 
 
@@ -445,7 +462,12 @@ class Blueprint:
             extend in y drection
         length_scale:
             scale length of x and y
-
+        move_to:
+            move the axis from the middle point to the given coordinate, anchor point is the middle point of the 
+            axis.
+        to_edge:
+            align the (imaginary) edge of the axis to the edge of the scene,
+            possible values are `TOP`, `DOWN`, `RIGHT`, `LEFT`
 
         Returns
         -------
@@ -468,6 +490,14 @@ class Blueprint:
         ys = [y * 1j for y in integer_range(y_range[0], y_range[1])][1:]
         complex_plane.add_coordinates(*xs, *ys)
         grid = integer_grid(complex_plane, extend, extend_x, extend_y)
+        # set position by move_to (Not work with ticks by scale)
+        if move_to is not None:
+            complex_plane.move_to(move_to)
+            grid.move_to(move_to)
+            #ticks.move_to(move_to)
+        elif to_edge is not None: # or by to_egde
+            complex_plane.to_edge(to_edge)
+            grid.to_edge(to_edge)            
         return (complex_plane, grid)
 
     pass

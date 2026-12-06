@@ -18,6 +18,22 @@ from .circle_fn import (
 
 # Line <-> Line
 def intersection_ll(l1:LineLike, l2:LineLike, eps:float=EPSILON) -> Point|None:
+    """calculates intersection points of two lines.
+
+    Parameters
+    ----------
+    l1 : LineLike
+        
+    l2 : LineLike
+        
+    eps : float, optional
+        
+
+    Returns
+    -------
+    Point|None
+        _description_
+    """
     return _intersection_ll(l1, l2, eps)
         
 # Line <-> Circle
@@ -34,7 +50,7 @@ def position_lc(line:LineLike, circle:CircleLike, eps:float=EPSILON) -> LineCirc
     return LineCircleRelation.SECANT
 
 def intersection_lc(line:LineLike, circle:CircleLike, eps:float=EPSILON) -> list[Point]:
-    """calculate the intersection-points of a line and a circle
+    """calculates the intersection-points of a line and a circle
 
     Parameters
     ----------

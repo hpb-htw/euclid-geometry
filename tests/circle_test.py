@@ -84,11 +84,6 @@ def test_through():
     result = render_manim_scene(lambda: Draw(), "CircleThrough")
     assert result.exists()
 
-# ----------------------------------------------
-# above this line are done!
-# todo: move through and diameter in a class point, use static method 
-#       to make a namespace. Do the same thing for point.polar and point.polar_deg
-
 
 # result is a bool
 # ################
@@ -114,6 +109,8 @@ def test_is_tangent():
     result = render_manim_scene(lambda: Draw(), "CircleIsTangent")
     assert result.exists()
 
+
+
 def test_is_secant():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0); pB = Point(0,2)
@@ -135,6 +132,8 @@ def test_is_secant():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleIsSecant")
     assert result.exists()
+
+
 
 def test_is_disjoin():
     from euclid_geometry import Point, Circle
@@ -158,9 +157,11 @@ def test_is_disjoin():
     result = render_manim_scene(lambda: Draw(), "CircleIsDisjoin")
     assert result.exists()
 
+
+
 # result is a float
 # #################
-# work in process
+# Done
 def test_power():
     from euclid_geometry import Point, Circle
     pO = Point(5, 0)
@@ -200,6 +201,7 @@ def test_power():
     result = render_manim_scene(lambda: Draw(), "CirclePower")
     assert result.exists()
 
+
 # result is an Enum
 def test_position(): 
     pO = Point(0, 0)
@@ -235,8 +237,10 @@ def test_position():
     assert result.exists()
 
 
-@pytest.mark.skip(reason="not now")
-# test ist ported
+# ----------------------------------------------
+# above this line are done!
+
+# Work in process
 def test_lines_position_secant():
     pA = Point(0, 0)
     pB = Point(3, -2)
@@ -263,7 +267,6 @@ def test_lines_position_secant():
     assert result.exists()
     
 @pytest.mark.skip(reason="not now")
-# test is ported
 def test_lines_position_parallel():
     pA = Point(0, 0)
     pB = Point(4, 0)

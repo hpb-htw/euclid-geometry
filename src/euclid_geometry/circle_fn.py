@@ -156,3 +156,6 @@ def _tangent_points_from( circle:CircleLike, pt:Point ):
     center, t = circle
     o = point.midpoint(center, pt)
     return _intersection_cc( (o, center), circle )
+
+
+    

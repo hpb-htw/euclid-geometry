@@ -2,8 +2,7 @@ from typing import Callable
 import math
 from enum import Enum
 
-from . import EPSILON, TAU
-from .aux import is_zero, ShapeError
+from .aux import EPSILON, TAU, is_zero, ShapeError
 from .point import Point, PointPosition, PointSequence, point
 from .line import Line
 
@@ -251,7 +250,7 @@ class Circle:
 
     def lines_position(self, 
             l1:Line, l2:Line, 
-            parallel:bool=False) -> tuple[int, int, int, int]:
+            parallel:bool=False) -> tuple[int, ...]:
         r"""
         [tkz-elements:13.3.8]
         This method determines the relative position of a circle with respect to two lines. 
@@ -283,15 +282,22 @@ class Circle:
             * The classification is purely geometric and does not compute intersection points.
             * The tolerance tkz.epsilon is used to handle numerical approximations in tangency detection.
         """
-        return None
+        a, b = l1.get()
+        c, d = l2.get()
+        o, r = (self.pc, self.radius)
+        if parallel or l1.is_parallel(l2):
+            return lines_parallel_circle()
+        return lines_secant_circle()
 
-    # TODO: move to intersection as a function
-    def circle_position(self, other:"Circle", epsilon:float=EPSILON)-> "CircleRelation":
+    
+    def relation(self, other:"Circle", epsilon:float=EPSILON)-> "CircleRelation":
         r"""
         classifies relation of this circle to other circle
         """
         return None
 
+    # TODO: remove this alias
+    circle_position = relation
 
 
     
