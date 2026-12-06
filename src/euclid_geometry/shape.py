@@ -26,7 +26,7 @@ class LineShape(NamedTuple):
     pa: Point
     pb: Point
 type LineLike = LineShape | tuple[Point,Point] | PointSequence
-r"""A LineLike is an object with `pA:Point`, `pB:Point`, or a tuple/Sequence of two `Point`s
+r"""A LineLike is an object with `pa:Point`, `pa:Point`, or a tuple/Sequence of two `Point`s
 """
 
 class LineRelation(Enum):

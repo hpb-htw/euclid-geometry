@@ -2,10 +2,14 @@ import cmath
 import math
 from enum import Enum
 from numbers import Number
-from typing import Any, Protocol, Sequence, Callable, runtime_checkable, overload
+from typing import (Any, Protocol, Callable,
+    Sequence, 
+    runtime_checkable, overload
+)
 
-from .aux import DIGITS, EPSILON, is_zero
+from .aux import DIGITS, EPSILON, is_zero, ShapeError
 from .matrix import Matrix
+
 
 @runtime_checkable
 class PointSequence(Protocol):
@@ -210,7 +214,7 @@ class Point(complex):
         """
         d = self.modulus
         if d < EPSILON:
-            raise PointError(Point.normalize, f"null vector (point too close to the origin)")
+            raise ShapeError(Point.normalize, f"null vector (point too close to the origin)")
         return Point(self.real/d, self.imag/d)
 
     def normalize_from(self, p:"Point")-> "Point":
@@ -219,7 +223,7 @@ class Point(complex):
         u = self - p
         d = u.modulus
         if d < EPSILON:
-            raise PointError(Point.normalize_from, f"the two points are identical")
+            raise ShapeError(Point.normalize_from, f"the two points are identical")
         return Point(u.real/d, u.imag/d) + p
         
 
@@ -266,7 +270,7 @@ class Point(complex):
         if d is None:
             return Point(-self.imag, self.real)
         if self.modulus < EPSILON:
-            raise PointError(Point.orthogonal, "null vector, the direction is undefined")
+            raise ShapeError(Point.orthogonal, "null vector, the direction is undefined")
         s = d/self.modulus
         return Point(-self.imag * s, self.real * s)
 
@@ -393,9 +397,9 @@ class Point(complex):
             same type as type of object
         """
         if isinstance(object, Point):
-            return _rotate_point(self, an, object)
+            return Point(_rotate_point(self, an, object))
         else:
-            return [_rotate_point(self, an, p) for p in object]
+            return [Point(_rotate_point(self, an, p)) for p in object]
             
 
 
@@ -529,15 +533,6 @@ class Point(complex):
         return hash( (self.real, self.imag) )
 
 
-class PointError(ValueError):
-    def __init__(self, method, message, *args):
-        super().__init__(message, *args)
-        self.method = method
-
-    def __str__(self):
-        name = getattr(self.method, "__qualname__", str(self.method))
-        return f"{name}: {super().__str__()}"
-
 class PointPosition(Enum):
     r"""
     [tkz-elements:38.5.] Geometric objects provide a unified 
@@ -618,18 +613,21 @@ class point:
             a new point
         """
         return Point(cmath.rect(r, math.radians(an)))
+    
+    def midpoint(a:complex, b:complex) -> Point:
+        return Point((a + b)/2)
     pass
 
 
 
 #########################################
 # private helper-functions
-
-def _rotate_point(center:Point, a:float, pt:Point)-> Point:
+def _rotate_point(center:complex, a:float, pt:complex)-> complex:
     r"""rotate a point pt around a point center about a in Radiant.
     """
-    r = Point(math.cos(a), math.sin(a))
-    return r * (pt - center) + center
+    r = complex(math.cos(a), math.sin(a))
+    return r * (pt - center) + center 
+
 
 def _translation(u:complex, p:complex) -> Point:
     r"""

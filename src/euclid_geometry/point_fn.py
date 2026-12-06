@@ -1,3 +1,4 @@
+import math
 from .shape import PointLike, PointShape
 
 def rotate90(o:PointLike, a:PointLike, ccw:bool=True) -> PointShape:
@@ -12,5 +13,6 @@ def rotate90(o:PointLike, a:PointLike, ccw:bool=True) -> PointShape:
     return PointShape(ox + dy, oy -dx)
 
 
-def _midpoint(a:complex, b:complex) -> complex:    
-    return (a + b) / 2
+
+
+   

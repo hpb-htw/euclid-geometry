@@ -100,9 +100,9 @@ def test_draw_label():
             self.setup_axis(axis)
             self.draw_point(pt, **{"fill_color":STYLE.scene.emphasis_color})
             self.draw_label(pt, r"$\scriptscriptstyle{(t:r)}$", 
-                                position=LP(dir=180, r=0.5))
+                                position=LP(d=180, r=0.5))
             self.draw_label(pt, f"$\\scriptscriptstyle{{ {pt} }}$", 
-                                position=LP(dir=-90, r=0.5))
+                                position=LP(d=-90, r=0.5))
             # test direct draw
             parts = 10; R = 1; PHI = 1.618034; PI_2 = 2 /math.pi
             an_unit = 360/parts
@@ -110,7 +110,7 @@ def test_draw_label():
             for i in range(parts):
                 t = i*an_unit
                 r = radius(t*DEGREES)                
-                label_position = LP(dir=t, r=r)
+                label_position = LP(d=t, r=r)
                 # .draw_label use `bp.compute_dot_coordinate`
                 #             to calculate the coordinate of the label.
                 label_coordinate = self.bp.compute_dot_coordinate(pt, label_position)                
@@ -121,7 +121,7 @@ def test_draw_label():
                 # but with some extra x-shift
                 if t < 180: x_shift = .85
                 else: x_shift = -1
-                shifted_position = LP(dir=t, r=r, x_shift=x_shift)
+                shifted_position = LP(d=t, r=r, x_shift=x_shift)
                 # draw the label at the position with x-shift
                 l = f"$\\scriptscriptstyle{{ ({t:g}:{r:.2f}) }}$"                
                 self.draw_label(pt, l, position=shifted_position)
@@ -164,7 +164,7 @@ def test_draw_labeled_point():
             anchor = lambda i: anchors[i]
             for i in range(len(anchors)) :
                 self.draw_labeled_point(
-                    (point, text, LP(3, dir=direction(i), a=anchor(i) ) ),
+                    (point, text, LP(3, d=direction(i), a=anchor(i) ) ),
                     animation=Create
                 )
             self.wait()
@@ -177,7 +177,7 @@ def test_draw_labeled_points():
     # --8<-- [start:BlueprintImgDrawLabeledPoints]
     n = 3
     an_unit = 360/(n+1)
-    points = [ (-i + i*1j, f"P_{i}", LP(dir=an_unit*i)) for i in range(n+1) ]
+    points = [ (-i + i*1j, f"P_{i}", LP(d=an_unit*i)) for i in range(n+1) ]
     reverted_points = [ (i-n + i*1j, f"I_{i}")          for i in range(n+1) ]
     axis = Blueprint.make_axis([-n,0], [0, n])
     class Draw(BlueprintImg):

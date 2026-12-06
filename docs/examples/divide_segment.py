@@ -35,7 +35,7 @@ class DivideSegment(BlueprintImg):
     def construct(self) -> None:
         self.setup_axis(axis, add_coordinates=False,add_grid=False)
         self.draw_labeled_points([
-            (a, "A", LP(dir=90)), (b, "B", LP(dir=70))
+            (a, "A", LP(d=90)), (b, "B", LP(d=70))
         ])
         self.draw_line(lAB)
         self.draw_line(lAC, k=(0,0.2), animation=mn.Create)

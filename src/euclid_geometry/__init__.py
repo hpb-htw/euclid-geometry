@@ -1,19 +1,19 @@
 from typing import Callable
 from types import SimpleNamespace
 # auxiliary
-from .aux import DIGITS, EPSILON, TAU
+from .aux import DIGITS, EPSILON, TAU, ShapeError
 # Tools
 from . import mathtools
 
 # Geometry
-from .point import Point, PointPosition, PointError, point
+from .point import Point, PointPosition, point
 
 
 from .shape import (
     LineShape, LineRelation, PointLineRelation, 
     CircleShape, LineCircleRelation, CircleRelation
 )
-from .line import Line, LineError
+from .line import Line
 from .circle import Circle, circle
 
 
@@ -38,10 +38,10 @@ from .intersection import (
 __all__ = [
     # Geometry core
     #    Point
-    "Point",  "PointPosition", "PointError",
+    "Point",  "PointPosition", 
     "point",
     #    Line
-    "Line",   "LineRelation", "PointLineRelation", "LineError",
+    "Line",   "LineRelation", "PointLineRelation", 
     #    Circle
     "Circle", "LineCircleRelation",
     "circle",
@@ -60,7 +60,7 @@ __all__ = [
     # Tools
     "mathtools",
     # auxiliary
-    "DIGITS", "EPSILON", "TAU"
+    "DIGITS", "EPSILON", "TAU", "ShapeError"
 ]
 
 """

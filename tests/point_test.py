@@ -1,6 +1,6 @@
 import math
 
-from euclid_geometry import (Point, Circle, ListPoint, PointError, EPSILON, point)
+from euclid_geometry import (Point, Circle, ListPoint, ShapeError, EPSILON, point)
 
 from manim_euclid import (
     BlueprintImg, Blueprint, render_manim_scene, 
@@ -121,7 +121,7 @@ def test_identity():
 
 def test_normalize_zero_point():
     # --8<-- [start:NormalZeroPoint]
-    with pytest.raises(PointError) as e:
+    with pytest.raises(ShapeError) as e:
         pA = Point(0,0)
         pA.normalize()
     assert "null vector" in str(e)
@@ -129,7 +129,7 @@ def test_normalize_zero_point():
 
 def test_normalize_from():
     # --8<-- [start:NormalIdenticalPoints]
-    with pytest.raises(PointError) as e:
+    with pytest.raises(ShapeError) as e:
         pA = Point(1, 2); pB = Point(1+1e-33, 2+1e-33)
         pA.normalize_from(pB)
     assert "the two points are identical" in str(e)
@@ -148,8 +148,8 @@ def test_normalize():
             self.draw_line( (pA,pB), animation=mn.Create )
             self.draw_line( (pB, pC), animation=mn.FadeIn )
             self.draw_segment( (pA, pB), stroke_color=mn.RED_E )
-            points = [(pA, "A", LP(dir=90)), (pB, "B", LP(dir=90)), (pC, "C", LP()),
-                      (pN, "N", LP(dir=90)), (pU, "U", LP())]
+            points = [(pA, "A", LP(d=90)), (pB, "B", LP(d=90)), (pC, "C", LP()),
+                      (pN, "N", LP(d=90)), (pU, "U", LP())]
             self.draw_labeled_points(points, animation=mn.FadeIn)
             return
             
@@ -179,7 +179,7 @@ def test_orthogonal():
 def test_orthogonal_near_origin():
     # --8<-- [start:PointOrthogonalNullVector]
     origin = Point(1e-15, 1e-15)
-    with pytest.raises(PointError) as ex:
+    with pytest.raises(ShapeError) as ex:
         origin.orthogonal(1)
     assert "null vector" in str(ex)
     # --8<-- [end:PointOrthogonalNullVector]

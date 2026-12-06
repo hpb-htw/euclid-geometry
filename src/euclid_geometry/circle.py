@@ -3,19 +3,17 @@ import math
 from enum import Enum
 
 from . import EPSILON, TAU
-from .aux import is_zero
+from .aux import is_zero, ShapeError
 from .point import Point, PointPosition, PointSequence, point
 from .line import Line
 
-from .point_fn import (
-    _midpoint
-)
+
 
 from .circle_fn import (
     CircleRelation,
     LineCircleRelation,
     _position_lc,
-    _antipode
+    _antipode, _intersection_cc, _tangent_points_from
 )
 
 class Circle:
@@ -215,22 +213,21 @@ class Circle:
             power(P) = OP^2 - r^2
         \]
 
-        
-
         Parameters
         ----------
         pt
 
         Returns
         -------
-
+        float
         """
-        return None
+        d = abs(self._c - pt)
+        return d**2 - self.radius**2
 
     # ################
     # result is an Enum
     # ################
-    def position(self, pt:Point)-> PointPosition:
+    def position(self, pt:Point, eps:float=EPSILON)-> PointPosition:
         r"""
         classifies the position of a point relative to this circle.
         
@@ -240,12 +237,17 @@ class Circle:
 
         Returns
         -------
-
+        PointPosition:
+            * `ON`: Point on the circle
+            * `IN`: Point inside the disk bounded by circle but not on circle
+            * `OUT`: Point outside the disk bounded by circle but not on circle
         """
-        return None
-
-    
-    
+        d = abs(pt - self._c)
+        if is_zero(d - self._radius):
+            return PointPosition.ON
+        elif d < self._radius :
+            return PointPosition.IN
+        return PointPosition.OUT
 
     def lines_position(self, 
             l1:Line, l2:Line, 
@@ -283,7 +285,7 @@ class Circle:
         """
         return None
 
-
+    # TODO: move to intersection as a function
     def circle_position(self, other:"Circle", epsilon:float=EPSILON)-> "CircleRelation":
         r"""
         classifies relation of this circle to other circle
@@ -327,7 +329,9 @@ class Circle:
         """
         return
 
-    def point(self, ration:float, pt:Point|None=None)-> "Point":
+    def point(self, ration:float, 
+                    pt:Point|None=None,
+                    eps:float=EPSILON)-> Point:
         r"""
 
         Parameters
@@ -339,7 +343,12 @@ class Circle:
         -------
 
         """
-        return
+        phi = TAU*ration
+        A = pt or self.pt
+        if self.position(A, eps) != PointPosition.ON:
+            raise ShapeError(Circle.point, f"Point pt = {pt} s not on the circle")
+        return self._c.rotation(phi, A)
+
 
     def inversion(self, obj) -> "Point":
         r"""_summary_
@@ -414,8 +423,9 @@ class Circle:
 
     # method return a sequence of points
     # ##################################
+    # TODO: move to intersection.py
     def intersect(self, other:"Circle") -> tuple[Point, ...]:
-        return
+        return None
 
     pass
 
@@ -427,8 +437,25 @@ class Circle:
     def tangent_at(self, pt:Point) -> Line:
         return None
 
-    def tangent_from(self, pt:Point) -> tuple[Line,...]:
-        return None
+    def tangent_from(self, pt:Point) -> tuple[Line, Line]:
+        r"""computes the two tangents from a point external to this circle.
+
+        Parameters
+        ----------
+        pt : Point
+            _description_
+
+        Returns
+        -------
+        tuple[Line, Line]
+            * a pair of lines            
+        """
+        if self.position(pt) == PointPosition.OUT:
+            t = _tangent_points_from(self, pt)
+            return Line(pt, t[0]), Line(pt, t[1])
+        else:
+            raise ShapeError(Circle.tangent_from, "The point is not outside of the circle disk")
+        
 
     def tangent_parallel(self, l:Line) -> Line:
         return None
@@ -514,12 +541,15 @@ class circle:
         tuple[Point,Point]
             Tuple of (center, through)
         """
-        center = _midpoint(pa, pb)
-        if swap: return Point(center), pa
+        center = point.midpoint(pa, pb)
+        if swap: return center, pa
         if theta is not None:
             length = abs(pb - pa)
             u = (pb - pa) / length
-            rotated = polar( length/2, theta )
-            return Point(center), Point(center + rotated*u)
-        return Point(center), pb
+            rotated = point.polar( length/2, theta )
+            return center, center + rotated*u 
+        return center, pb
+
+
+
 

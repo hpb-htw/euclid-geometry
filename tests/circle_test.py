@@ -8,7 +8,7 @@ from euclid_geometry import (
     Line, 
     # Circle
     Circle, LineCircleRelation, CircleRelation, circle,
-    position_lc, intersection_lc
+    position_lc, intersection_lc, PointPosition
     # else
 )
 from manim_euclid import BlueprintImg, render_manim_scene, Blueprint
@@ -32,26 +32,26 @@ def test_constructor():
         def construct(self):
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (cAB.pc,       r"\texttt{.pc}",     LP(dir=90)), 
+                (cAB.pc,       r"\texttt{.pc}",     LP(d=90)), 
                 (cAB.pt,       r"\texttt{.pt}"), 
-                (cAB.north,    r"\texttt{.north}",  LP(dir=90)), 
-                (cAB.south,    r"\texttt{.south}",  LP(dir=-90)), 
-                (cAB.west,     r"\texttt{.west}",   LP(dir=180,r=0.75)), 
-                (cAB.east,     r"\texttt{.east}",   LP(dir=0,r=0.75)), 
-                (cAB.opp,      r"\texttt{cAB.opp}", LP(dir=180+45, r=0.75))
+                (cAB.north,    r"\texttt{.north}",  LP(d=90)), 
+                (cAB.south,    r"\texttt{.south}",  LP(d=-90)), 
+                (cAB.west,     r"\texttt{.west}",   LP(d=180,r=0.75)), 
+                (cAB.east,     r"\texttt{.east}",   LP(d=0,r=0.75)), 
+                (cAB.opp,      r"\texttt{cAB.opp}", LP(d=180+45, r=0.75))
             ]);
             d_center = self.bp.map_point(cAB.pc)
             self.draw_label(
                 cAB.pc, f"$r = {cAB.radius}$",
-                position=LP(dir=0, r=2)
+                position=LP(d=0, r=2)
             )
             self.draw_label(
                 cAB.pc, f"$a = {cAB.area:.2f}$",
-                position=LP(dir=-90, r=4)
+                position=LP(d=-90, r=4)
             )
             self.draw_label(
                 cAB.pc, f"$p = {cAB.perimeter:.2f}$",
-                position=LP(dir=90+45, r=5, x_shift=-2, y_shift=1)
+                position=LP(d=90+45, r=5, x_shift=-2, y_shift=1)
             )
             self.draw_circle((a, b))
             self.draw_segments([
@@ -160,7 +160,7 @@ def test_is_disjoin():
 
 # result is a float
 # #################
-@pytest.mark.skip("not now")
+# work in process
 def test_power():
     from euclid_geometry import Point, Circle
     pO = Point(5, 0)
@@ -169,20 +169,26 @@ def test_power():
     cOR = Circle(pO, pR)
     pQ = cOR.point(0.15)
     lAQ = Line(pA, pQ)
-    _, pP = cOR.line_intersect(lAQ)
+    _, pP = intersection_lc(lAQ, cOR)    
     lT = cOR.tangent_from(pA)[0]
-    pT = lT.pB
+    pT = lT.pb
     # 
     label_a = cOR.power(pA)
     
-    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([-2, 2],[2, 2]) # anpassen
+    from manim_euclid import (
+        Blueprint, BlueprintImg, LabelPosition as LP,
+        render_manim_scene
+    )
+    axis = Blueprint.make_axis([0, 7],[-1, 1]) # anpassen
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (pA, f"A ({label_a:.3f})"), (pO, "O"),
-                (pP, "P"), (pQ, "Q"), (pT, "T") , 
+                (pA, f"A ({label_a:.3f})", LP(d=-90)), 
+                (pO, "O"),
+                (pP, "P", LP(d=0)), 
+                (pQ, "Q"), 
+                (pT, "T", LP(d=0)) , 
                 (pR, "R")
             ])
             self.draw_circle(cOR)
@@ -195,9 +201,7 @@ def test_power():
     assert result.exists()
 
 # result is an Enum
-@pytest.mark.skip("not now")
-# test is ported
-def test_position(): # also test position_disk
+def test_position(): 
     pO = Point(0, 0)
     pA = Point(1, 2)
     cOA = Circle(pO, pA)
@@ -205,11 +209,11 @@ def test_position(): # also test position_disk
     pM = Point(1, 0)
     pP = Point(2, 1)
     PCm = cOA.position(pM)
-    
+    assert PCm == PointPosition.IN
     PCn = cOA.position(pN)
-    
+    assert PCn == PointPosition.OUT
     PCp = cOA.position(pP)
-    
+    assert PCp == PointPosition.ON
     #
     axis = Blueprint.make_axis([-2, 2], [-2, 2])
     class Draw(BlueprintImg):

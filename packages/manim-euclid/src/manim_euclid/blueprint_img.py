@@ -12,7 +12,7 @@ from manim import *
 import numpy as np
 
 Z_INDEX_DOT = 10
-Z_INDEX_LABEL = Z_INDEX_DOT + 5
+Z_INDEX_LABEL = 15
 
 # environ variable to set if also write png 
 _WRITE_PNG = "MNE_WRITE_PNG"
@@ -228,12 +228,13 @@ class BlueprintImg(Scene):
             l = point[1]
             lp = point[2] if len(point) == 3 else None
             dot,label = self.bp.map_labeled_point( (p, l, lp), dot_kwargs=dot_config_kwargs)
-            dot.z_index = Z_INDEX_DOT
-            label.z_index = Z_INDEX_LABEL
+            dot.set_z_index(Z_INDEX_DOT, family=True)
+            label.set_z_index(Z_INDEX_LABEL, family=True)            
             labeled_dot = VGroup(dot,label)
             labeled_dots.append( labeled_dot )
             if animation is None:
-                self.add( labeled_dot )
+                self.add( dot )
+                self.add( label )                
         if animation:
             all_dots = VGroup( *labeled_dots )
             self.play( animation(all_dots) )
@@ -271,8 +272,8 @@ class BlueprintImg(Scene):
         -------
         the label
         """
-        x_dir = np.cos(np.deg2rad(position.dir))
-        y_dir = np.sin(np.deg2rad(position.dir))
+        x_dir = np.cos(np.deg2rad(position.d))
+        y_dir = np.sin(np.deg2rad(position.d))
         offset = position.r * np.array([x_dir, y_dir, 0])
         label.move_to(dot.get_center() + offset)
         label.z_index = Z_INDEX_LABEL
@@ -712,7 +713,7 @@ class BlueprintImg(Scene):
         -------
         self
         """
-        c = self.bp.map_circle(circle, **kwargs)
+        c = self.bp.map_circle(circle, **kwargs)        
         if animation is None:
             self.add( c )
         else:

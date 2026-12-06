@@ -27,8 +27,8 @@ def test_constructor():
             self.setup_axis(axis)
             self.draw_line((pa, pb))
             self.draw_labeled_points(
-                [(pa,"a", LP(dir=0)), (pb, "b", LP(dir=0)), (pM, r"\text{mid}", LP(dir=0)),
-                (pe, r"\text{east}", LP(dir=0)), (pw, r"\text{west}", LP(dir=0))
+                [(pa,"a", LP(d=0)), (pb, "b", LP(d=0)), (pM, r"\text{mid}", LP(d=0)),
+                (pe, r"\text{east}", LP(d=0)), (pw, r"\text{west}", LP(d=0))
                 ]
             )
             self.draw_labeled_points(
@@ -53,15 +53,15 @@ def test_distance():
         def construct(self):
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (pa, "A", LP(dir=90)), (pb, "B",LP(dir=90)), (pc, "C")
+                (pa, "A", LP(d=90)), (pb, "B",LP(d=90)), (pc, "C")
             ])
-            self.draw_labeled_point((ph, "H", LP(r=0.5,dir=80)))
+            self.draw_labeled_point((ph, "H", LP(r=0.5,d=80)))
             self.draw_lines([
                 lab, (pc, ph)
             ])
             d = self.bp.map_point(ph)
-            self.add_tex_label(d, f"CH = {d}", LP(r=2,dir=90))
-            self.add_tex_label(d, f"AB = {lab.length}", LP(r=1,dir=-90))
+            self.add_tex_label(d, f"CH = {d}", LP(r=2,d=90))
+            self.add_tex_label(d, f"AB = {lab.length}", LP(r=1,d=-90))
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineDistance")
     assert result.exists()
@@ -248,7 +248,7 @@ def test_is_equidistant():
         def construct(self):
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (pa, "A", LP(dir=-45)), (pb, "B"), (pc, "C", LP(dir=-45))
+                (pa, "A", LP(d=-45)), (pb, "B"), (pc, "C", LP(d=-45))
             ])
             self.draw_lines([
                 lAC, (pa, pb), (pc, pb)
@@ -280,7 +280,7 @@ def test_relation():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            _pp = LP(dir=-90)
+            _pp = LP(d=-90)
             self.draw_line(lAB.get())
             self.draw_line(lCD.get())
             self.draw_line(lEF.get())
@@ -309,7 +309,7 @@ def test_report():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            _pp = LP(dir=90)
+            _pp = LP(d=90)
             self.draw_line((pA, pB)); self.draw_line((pP, pN))
             self.draw_labeled_points([
                 (pA, "A", _pp), (pB, "B", _pp), (pM, "M", _pp), 
@@ -331,7 +331,7 @@ def test_barycenter():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            _pp = LP(dir=90)
+            _pp = LP(d=90)
             self.draw_line((pA, pB))
             self.draw_labeled_points( [
                 (pA, "A", _pp), (pB, "B", _pp), (pG, "G", _pp)
@@ -352,7 +352,7 @@ def test_point():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            _pp = LP(dir=160)
+            _pp = LP(d=160)
             self.draw_line((pA, pB), k=0.4)
             self.draw_labeled_points([
                 (pA, "A", _pp), (pB, "B", _pp), 
@@ -513,24 +513,24 @@ def test_r_orthogonal_at():
         def construct(self):
             self.setup_axis(axis)
             self.draw_labeled_points([
-                (pA, "A", LP(dir=90)), (pB, "B", LP(dir=90)), (pC, "C", LP(dir=0))
+                (pA, "A", LP(d=90)), (pB, "B", LP(d=90)), (pC, "C", LP(d=0))
             ])
             self.draw_line((pA, pB))
             emph = {"stroke_color":mn.RED}
             # ratio is 0.5 of the length of AB
             self.draw_segment((pC, pD), animation=mn.Create, **emph)
             self.draw_labeled_point(
-                (pD, r"\overline{CD} = 0.5 \overline{AB}", LP(r=0.5,dir=0,a=mn.DL))
+                (pD, r"\overline{CD} = 0.5 \overline{AB}", LP(r=0.5,d=0,a=mn.DL))
             )
             # ratio is default = 1 times length of AB
             self.draw_segment((pC, pE), animation=mn.Create, **emph)
             self.draw_labeled_point(
-                (pE, r"\overline{CE} = \overline{AB}", LP(r=0.5,dir=0,a=mn.DL))
+                (pE, r"\overline{CE} = \overline{AB}", LP(r=0.5,d=0,a=mn.DL))
             )
             # length is -3
             self.draw_segment((pC, pF), animation=mn.Create, **emph)
             self.draw_labeled_point(
-                (pF, r"\overline{CF} =3", LP(r=0.5,dir=0,a=mn.DL))
+                (pF, r"\overline{CF} =3", LP(r=0.5,d=0,a=mn.DL))
             )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineROrthogonalAt")
@@ -779,7 +779,7 @@ def test_school():
             self.setup_axis(axis)
             self.draw_polygon( [pA, pB, tABC.pC] )
             self.draw_labeled_points(
-                [(pA, "A", LP(r=0.5,dir=180)), (pB, "B"), (tABC.pC, "C")]
+                [(pA, "A", LP(r=0.5,d=180)), (pB, "B"), (tABC.pC, "C")]
             )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineSchool")
@@ -799,7 +799,7 @@ def test_half():
             self.setup_axis(axis)
             self.draw_polygon([pA, pB, tABC.pC])
             self.draw_labeled_points(
-                [(pA, "A", LP(dir=-90)), (pB, "B"), (tABC.pC, "C")]
+                [(pA, "A", LP(d=-90)), (pB, "B"), (tABC.pC, "C")]
             )
             self.wait()
     result = render_manim_scene(lambda: Draw(), "LineHalf")
@@ -824,7 +824,7 @@ def test_two_angles():
             self.setup_axis(axis)
             self.draw_polygon([pA, pC, pB, pD])
             self.draw_labeled_points([
-                (pA, "A", LP(dir=180,r=0.5)), (pB, "B", LP(dir=0)), 
+                (pA, "A", LP(d=180,r=0.5)), (pB, "B", LP(d=0)), 
                 (pC, "C"), (pD, "D")
             ])
             self.wait()
@@ -1115,7 +1115,7 @@ def test_affinity():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            _pp = LP(r=0.5,dir=-90,a=mn.ORIGIN)
+            _pp = LP(r=0.5,d=-90,a=mn.ORIGIN)
             self.draw_labeled_points([
                 (pa, "a",_pp), (pb, "b",_pp), (pc, "c"), (pd, "d"),
                 (pm, "m"), (pn, "n")
@@ -1145,12 +1145,12 @@ def test_translation():
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
-            _lp = LP(r=0.5,dir=0)
+            _lp = LP(r=0.5,d=0)
             self.draw_labeled_points([
                 (pA, "A", _lp), (pB, "B",  _lp), (pC, "C", _lp), (pD, "D", _lp)
             ])
             self.draw_line(lAB)
-            self.draw_labeled_vector( (pA,pB), r"\vec{u}", position=LP(r=0.5,dir=0) )
+            self.draw_labeled_vector( (pA,pB), r"\vec{u}", position=LP(r=0.5,d=0) )
             self.draw_vector( (pC,pE) )
             self.draw_labeled_point((pE, "E", _lp))
 

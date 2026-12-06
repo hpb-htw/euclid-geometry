@@ -3,7 +3,7 @@ from enum import Enum
 
 from .aux import EPSILON, is_zero
 from .mathtools import angle_normalize
-from .point import Point
+from .point import Point, point
 from .shape import(
     LineLike, 
     CircleShape, CircleLike, 
@@ -112,6 +112,7 @@ def _intersection_cc(c1:CircleLike, c2:CircleLike, eps:float=EPSILON) -> list[Po
         return [P]
 
     h2 = ra*ra - a*a
+    # relative tolerance on h2
     R2 = max(ra*ra, rb*rb, d2)
     if h2 < -eps * R2:
         # numerically negative -> no real solution
@@ -149,3 +150,9 @@ def _antipode(c:complex, pt:complex) -> complex:
 
 def _radius(c:Point, radius:float) -> CircleShape:
     return CircleShape(c, c + Point(radius, 0))
+
+
+def _tangent_points_from( circle:CircleLike, pt:Point ):
+    center, t = circle
+    o = point.midpoint(center, pt)
+    return _intersection_cc( (o, center), circle )

@@ -81,3 +81,14 @@ def signum(x):
 
 def is_zero(f:float, eps:float=EPSILON)-> bool:
     return abs(f) < eps
+
+
+class ShapeError(ValueError):
+    "represents error caused by an invalid geometrical constellation"
+    def __init__(self, method, message, *args):
+        super().__init__(message, *args)
+        self.method = method
+
+    def __str__(self):
+        name = getattr(self.method, "__qualname__", str(self.method))
+        return f"{name}: {super().__str__()}"

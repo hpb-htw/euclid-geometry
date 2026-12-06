@@ -14,6 +14,10 @@
 --8<-- "docs/examples/divide_segment.py:DivideSegment"
 ```
 
-## Construct a mediator of a segment
+## Construct the mediator of a segment
+
+(TODO)
+
+## Construct the tangents from a point outside of a circle
 
 (TODO)

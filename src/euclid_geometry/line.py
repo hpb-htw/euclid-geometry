@@ -1,3 +1,4 @@
+from euclid_geometry import ShapeError
 import math
 from enum import Enum
 from random import random
@@ -302,7 +303,7 @@ class Line:
         u = b - a
         uu = (u @ u) # dot product
         if uu <= epsilon*epsilon:
-            raise LineError(Line._abscissa, "the line is degenerate (its two points are identical)")
+            raise ShapeError(Line._abscissa, "the line is degenerate (its two points are identical)")
         return ((pt - a) @ u ) / uu
 
     def is_parallel(self, line2: "Line", eps:float=EPSILON) -> bool:
@@ -429,7 +430,7 @@ class Line:
 
         """
         if abs(self.length) < EPSILON:
-            raise LineError(Line.report, "the line is degenerate (its two points are identical)")
+            raise ShapeError(Line.report, "the line is degenerate (its two points are identical)")
         t = r / self.length
         result = barycenter( (self.pa, 1 - t), (self.pb, t) )
         if pt :
@@ -949,7 +950,7 @@ class Line:
 
         pt = _intersection_ll( (self.pa, pta), (self.pb, ptb) )        
         if pt is None:
-            raise LineError(Line.school, "the line is degenerate (its two points are (almost) identical)")
+            raise ShapeError(Line.school, "the line is degenerate (its two points are (almost) identical)")
         return TriangleShape(self.pa, self.pb, pt)
 
 
@@ -1000,7 +1001,7 @@ class Line:
         ptb = self.pb.rotation(beta, self.pa)
         pt = _intersection_ll( (self.pa, pta), (self.pb, ptb) )
         if pt is None:
-            raise LineError(self.two_angles, "Cannot construct a triangle")
+            raise ShapeError(self.two_angles, "Cannot construct a triangle")
         return TriangleShape(self.pa, self.pb, pt)
 
     def s_x_s(self, d1:float, d2:float, swap:bool=False)-> TriangleShape:
@@ -1094,7 +1095,7 @@ class Line:
         y:Point = _report( (pA,pB) , d)
         intersections = _intersection_lc( (pB, x), (pA, y) )
         if len(intersections) == 0:
-            raise LineError(Line._angle_side, "no solution for these data")
+            raise ShapeError(Line._angle_side, "no solution for these data")
         if len(intersections)  == 1: # unique solution
             return TriangleShape(pA, pB, intersections[0])
         (u, v) = intersections
@@ -1102,7 +1103,7 @@ class Line:
             (u, v) = (u, v)
         if swap :
             if (v - pB).modulus < EPSILON:
-                raise LineError(Line._angle_side, "the second solution is a degenerate triangle")
+                raise ShapeError(Line._angle_side, "the second solution is a degenerate triangle")
             return TriangleShape(pA, pB, v)
         return TriangleShape(pA, pB, u)
         
@@ -1325,16 +1326,6 @@ class Line:
         if (isinstance(obj,PointSequence)):
             return type(obj)(*points)
         return points
-
-class LineError(ValueError):
-    def __init__(self, method, message, *args):
-        super().__init__(message, *args)
-        self.method = method
-
-    def __str__(self):
-        name = getattr(self.method, "__qualname__", str(self.method))
-        return f"{name}: {super().__str__()}"
-
 
 
 # private functions

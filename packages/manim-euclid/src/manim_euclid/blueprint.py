@@ -40,7 +40,7 @@ class LabelPosition(NamedTuple):
         shift vertical **after** apply `(r,dir)`
     """
     r: float = 0.3
-    dir:float=45
+    d:float=45
     a: np.ndarray=ORIGIN 
     x_shift:float=0
     y_shift:float=0
@@ -141,8 +141,8 @@ class Blueprint:
         label = Tex(l, **label_config)
         pos = pos or LabelPosition()
 
-        x_dir = np.cos(np.deg2rad(pos.dir))
-        y_dir = np.sin(np.deg2rad(pos.dir))
+        x_dir = np.cos(np.deg2rad(pos.d))
+        y_dir = np.sin(np.deg2rad(pos.d))
         offset = pos.r * np.array([x_dir, y_dir, 0])
         # label.move_to( d.get_center() + offset )
         p = Dot( d.get_center() + offset )
@@ -196,7 +196,7 @@ class Blueprint:
         np.ndarray
             _description_
         """
-        angle = pos.dir * DEGREES
+        angle = pos.d * DEGREES
         direction = pos.r * (math.cos(angle) + math.sin(angle)*1j)
         shift = pos.x_shift + pos.y_shift*1j  
         direction = direction + shift
@@ -227,8 +227,8 @@ class Blueprint:
         label_config = merge(style, kwargs).to_dict()
         label = MathTex(l, **label_config)
         pos = pos or LabelPosition()
-        x_dir = np.cos(np.deg2rad(pos.dir))
-        y_dir = np.sin(np.deg2rad(pos.dir))
+        x_dir = np.cos(np.deg2rad(pos.d))
+        y_dir = np.sin(np.deg2rad(pos.d))
         offset = pos.r * np.array([x_dir, y_dir, 0])
         label.move_to( d.get_center() + offset )        
         return label
