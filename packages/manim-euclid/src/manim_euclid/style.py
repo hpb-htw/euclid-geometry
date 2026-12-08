@@ -211,6 +211,13 @@ class BackgroundLineStyle(_FromDict):
     stroke_color: mm.ManimColor = mm.BLACK
 
 @dataclass()
+class AlgorithmsDecorationLineStyle(_FromDict):
+    stroke_width: float=1
+    stroke_color: mm.ManimColor = mm.BLACK
+    
+
+
+@dataclass()
 class Style(_FromDict):
     """Class to collect style of different geometry objects.
 
@@ -218,29 +225,31 @@ class Style(_FromDict):
     
     """
     scene: SceneStyle = field(default_factory=SceneStyle)
-    """ [SceneStyle][manim_euclid] """
+    """[SceneStyle][manim_euclid] """
     dot: DotStyle = field(default_factory=DotStyle)
-    """ [DotStyle][manim_euclid.DotStyle] """
+    """[DotStyle][manim_euclid.DotStyle] """
     line: LineStyle = field(default_factory=LineStyle)
-    """ [LineStyle][manim_euclid.LineStyle] """
+    """[LineStyle][manim_euclid.LineStyle] """
     vector: VectorStyle = field(default_factory=VectorStyle)
-    """ [VectorStyle][manim_euclid.VectorStyle] """
+    """[VectorStyle][manim_euclid.VectorStyle] """
     polygon: PolygonStyle = field(default_factory=PolygonStyle)
-    """ [PolygonStyle][manim_euclid.PolygonStyle] """
+    """[PolygonStyle][manim_euclid.PolygonStyle] """
     circle: CircleStyle = field(default_factory=CircleStyle)
-    """ [CircleStyle][manim_euclid.CircleStyle] """
+    """[CircleStyle][manim_euclid.CircleStyle] """
     compass: CompassStyle = field(default_factory=CompassStyle)
-    """ [CompassStyle][manim_euclid.CompassStyle] """
+    """[CompassStyle][manim_euclid.CompassStyle] """
     compass_arrow: CompassArrowStyle = field(default_factory=CompassArrowStyle)
-    """ [CompassArrowStyle][manim_euclid.CompassArrowStyle] """
+    """[CompassArrowStyle][manim_euclid.CompassArrowStyle] """
     label: LabelStyle = field(default_factory=LabelStyle)
-    """ [LabelStyle][manim_euclid.LabelStyle] """
+    """[LabelStyle][manim_euclid.LabelStyle] """
     axis: AxisStyle = field(default_factory=AxisStyle)
-    """ [AxisStyle][manim_euclid.AxisStyle] """
+    """[AxisStyle][manim_euclid.AxisStyle] """
     grid: GridStyle = field(default_factory=GridStyle)
     """ [GridStyle][manim_euclid.GridStyle] """
     background_line_style: BackgroundLineStyle = field(default_factory=BackgroundLineStyle)
-    """ [BackgroundLineStyle][manim_euclid.BackgroundLineStyle] """
+    """[BackgroundLineStyle][manim_euclid.BackgroundLineStyle] """
+    algorithms_decorate: AlgorithmsDecorationLineStyle = field(default_factory=AlgorithmsDecorationLineStyle)
+    """[AlgorithmsDecorationLineStyle][manim_euclid.AlgorithmsDecorationLineStyle]"""
 
 
 _current: ContextVar[Style] = ContextVar("style", default=Style())

@@ -1,11 +1,15 @@
 from .blueprint import Blueprint, LabelPosition
 from .blueprint_img import BlueprintImg, render_manim_scene, render_manim_image
 
+from .instruction_board import (
+    InstructionBoard, ComposedInstruction, ConditionalInstruction
+)
+
 # from .blueprint import Blueprint
 from .style import (STYLE, styling, merge, use_color_scheme,
                     Style,
                     # A...
-                    AxisStyle, 
+                    AlgorithmsDecorationLineStyle, AxisStyle, 
                     # B...
                     BackgroundLineStyle,
                     # C...
@@ -29,10 +33,12 @@ __all__ = [
     "Blueprint", "LabelPosition",
     "BlueprintImg",   # replacement of BlueprintImage
     "render_manim_image", "render_manim_scene",
+    "InstructionBoard", "ComposedInstruction", "ConditionalInstruction"
     # Styling
     "STYLE", "ColorBrewer",
     "use_color_scheme", "styling", "merge",
     "Style",
+    "AlgorithmsDecorationLineStyle",
     "AxisStyle", 
     "BackgroundLineStyle", 
     "CircleStyle", "CompassArrowStyle", "CompassStyle"

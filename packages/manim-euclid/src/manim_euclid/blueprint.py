@@ -1,5 +1,5 @@
 from shutil import move
-from numpy.core.multiarray import ndarray
+from numpy.typing import NDArray
 from markdown.test_tools import Kwargs
 import math
 from typing import NamedTuple, Protocol, Callable
@@ -440,10 +440,10 @@ class Blueprint:
 
     @staticmethod
     def make_axis(x_range, y_range, 
-                  extend=0.5, extend_x=None, extend_y=None,
+                  extend_x=0.5, extend_y=None,
                   length_scale=1,
-                  move_to:ndarray|None= None,
-                  to_edge:ndarray|None= None) -> tuple[ComplexPlane, VGroup]:
+                  move_to:NDArray|None= None,
+                  to_edge:NDArray|None= None) -> tuple[ComplexPlane, VGroup]:
         """Usage:
 
 
@@ -454,12 +454,11 @@ class Blueprint:
             Range of x-Axis, [minimum, maximum]
         y_range:
             Range of y-Axis, [minimum, maximum]
-        extend:
-            extend in both x and y direction
+        
         extend_x:
             extend in x direction
         extend_y:
-            extend in y drection
+            extend in y direction, per default as same as extend_x
         length_scale:
             scale length of x and y
         move_to:
@@ -489,7 +488,7 @@ class Blueprint:
         xs = [x for x in integer_range(x_range[0], x_range[1])][1:]
         ys = [y * 1j for y in integer_range(y_range[0], y_range[1])][1:]
         complex_plane.add_coordinates(*xs, *ys)
-        grid = integer_grid(complex_plane, extend, extend_x, extend_y)
+        grid = integer_grid(complex_plane, extend_x, extend_y)
         # set position by move_to (Not work with ticks by scale)
         if move_to is not None:
             complex_plane.move_to(move_to)
@@ -512,20 +511,21 @@ def integer_range(a, b, include_start=True, include_end=True):
     return range(lo, hi + 1)
 
 
-def integer_grid(plane, extend=.5, extend_x=None, extend_y=None,
-                 include_start=True, include_end=True, **line_style):
+def integer_grid(plane, extend_x:float=0.5, 
+                        extend_y:float|None=None,
+                        include_start=True, 
+                        include_end=True, 
+                        **line_style):
     """Grid lines at the integers inside the plane's ranges.
-
-    extend:   how far the lines stick out beyond the range (plane units)
-    extend_x: extension of the horizontal lines (defaults to extend)
-    extend_y: extension of the vertical lines (defaults to extend)
+    
+    extend_x: extension of the horizontal lines
+    extend_y: extension of the vertical lines (defaults as same as extend_x)
 
     Returns
     -------
     grid of vertical and horizontal lines at integer positions
-    """
-    extend_x = extend if extend_x is None else extend_x
-    extend_y = extend if extend_y is None else extend_y
+    """    
+    extend_y = extend_x if extend_y is None else extend_y
 
     x0, x1 = plane.x_range[0], plane.x_range[1]
     y0, y1 = plane.y_range[0], plane.y_range[1]
