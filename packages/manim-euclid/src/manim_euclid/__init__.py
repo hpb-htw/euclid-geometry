@@ -2,7 +2,11 @@ from .blueprint import Blueprint, LabelPosition
 from .blueprint_img import BlueprintImg, render_manim_scene, render_manim_image
 
 from .instruction_board import (
-    InstructionBoard, ComposedInstruction, ConditionalInstruction
+    InstructionBoard,
+)
+
+from .composed_instruction import (
+    ComposedInstruction
 )
 
 # from .blueprint import Blueprint
@@ -31,9 +35,9 @@ from .color_brewer import(ColorBrewer)
 
 __all__ = [
     "Blueprint", "LabelPosition",
-    "BlueprintImg",   # replacement of BlueprintImage
+    "BlueprintImg", 
     "render_manim_image", "render_manim_scene",
-    "InstructionBoard", "ComposedInstruction", "ConditionalInstruction"
+    "InstructionBoard", "ComposedInstruction", 
     # Styling
     "STYLE", "ColorBrewer",
     "use_color_scheme", "styling", "merge",
