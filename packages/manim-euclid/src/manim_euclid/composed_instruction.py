@@ -162,8 +162,8 @@ class Procedure:
     def typeset_head(self):
         title = self._typeset_title()
         parameter = self._typeset_parameter()
-        self._scene.play(FadeIn(title))
-        self._scene.play(FadeIn(parameter))
+        #self._scene.play(FadeIn(title))
+        #self._scene.play(FadeIn(parameter))
         start = self.c_plane.n2p(1 - 0.5j)
         anchor = self.c_plane.n2p(1 - 1.5j)        
         line = self._typeset_extend_line(start, anchor)
@@ -220,7 +220,7 @@ class Procedure:
         """
         line_style = STYLE.algorithms_decorate.to_dict()
         line = Line(start_coordinate, end_coordinate, **line_style)
-        self._scene.play(Create(line, rate_func=linear))
+        #self._scene.play(Create(line, rate_func=linear))
         return line
     
     def debug_bottom_anchor_point(self, scene:Scene):

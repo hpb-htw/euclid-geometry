@@ -61,7 +61,11 @@ def test_misenk_procedure():
                 5, 
                 length_scale=0.65
             )
-            proc.typeset_head()
+            title, param, line = proc.typeset_head()
+            self.play(mn.Succession(
+                mn.FadeIn(title), mn.FadeIn(param),
+                mn.Create(line)
+            ))
             proc.debug_bottom_anchor_point(self)
 
             define_radius = InstructionBlock([
