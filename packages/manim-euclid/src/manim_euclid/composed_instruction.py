@@ -9,7 +9,7 @@ from manim import (Scene,
     ComplexPlane, VGroup, VMobject, 
     Tex, MathTex, TexTemplate, 
     LEFT, DL,
-    Create, FadeIn, linear
+    Animation, Create, FadeIn, linear, Succession
 )
 
 from .style import STYLE, merge
@@ -173,7 +173,7 @@ class Procedure:
         return title, parameter, line
 
     def typeset_instruction(self, instruction:Decoratable):
-        cmd_list,_=instruction.typeset(self._bottom_anchor_point, 
+        cmd_list = instruction.typeset(self._bottom_anchor_point, 
                             self._width - 1, 
                             self._length_scale)
         start_point = instruction.get_bottom_ext_point()
@@ -207,7 +207,8 @@ class Procedure:
 
     def _typeset_extend_line(self, start_coordinate:NDArray, 
                                    end_coordinate:NDArray) -> Line:
-        """typeset the vertical line at the left side of each instruction.
+        """typeset the vertical line at the left side of the last command 
+        of the instruction.
         The line should starts at the extension point and finish at the anchor point.
 
         Parameters
@@ -269,7 +270,7 @@ class InstructionBlock(Decoratable):
     def typeset(self, position:NDArray, 
                       width:float, 
                       length_scale:float=1
-                ) -> tuple[Sequence[tuple[MathTex,VMobject|None]],Any]:
+                ) -> Sequence[tuple[MathTex,VMobject|None]]:
         """typeset the instructions. 
         The top-left corner of the Block is placed on the given parameter position
 
@@ -294,23 +295,23 @@ class InstructionBlock(Decoratable):
             position,
             length_scale=length_scale)
         
-        instructions = []        
+        instructions:list[] = []        
         line_space = self.top_offset
         for idx, instruction in enumerate(self._inst):
-            mn_vgroup = VGroup()       
+            #mn_vgroup = VGroup()       
             cmd = self._to_mathtex(idx, instruction)            
             if not instruction.startswith('#'): # command
                 mark = self._mark_cmd(idx, line_space)
                 line_space = 1
-                mn_vgroup.add(mark, cmd)
+                #mn_vgroup.add(mark, cmd)
             else: # comment line
                 mark = None
                 line_space += 1
             instructions.append( (cmd,mark) )
         #print(idx, line_space)
         self._calculate_bottom_ptn(idx, line_space)        
-        #self._draw_instructions(instructions)
-        return instructions, self.c_plane
+        #animation = self._animate(instruction)
+        return instructions
 
     @override
     def get_anchor(self) -> NDArray:
@@ -349,6 +350,17 @@ class InstructionBlock(Decoratable):
             return self._bottom_ext_point
         except AttributeError:
             raise RuntimeError("Call typeset() before using get_bottom_ext_point()")
+
+    @staticmethod
+    def animate_instruction(instruction:Sequence[tuple[MathTex,VMobject|None]],
+                            cmd_animation:type[Animation],
+                            mark_animation:type[Animation]) -> Animation:
+        animations = []
+        for cmd, mark in instruction:
+            if mark is not None:
+                animations.append(mark_animation(mark))
+            animations.append(cmd_animation(cmd))
+        return Succession(*animations)
 
     def _calculate_bottom_ptn(self, last_idx, line_space):
         x = 0

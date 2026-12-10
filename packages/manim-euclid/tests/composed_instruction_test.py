@@ -74,8 +74,12 @@ def test_misenk_procedure():
                 r"#intersect at two distinct points.)"
             ], self)
             cmd_list, line = proc.typeset_instruction(define_radius)
-            self.play(mn.Succession(
-                mn.Create(line)
+            self.play(mn.Succession(                
+                InstructionBlock.animate_instruction(
+                    cmd_list, 
+                    mn.FadeIn, 
+                    mn.Create),
+                mn.Create(line),
             ))
             proc.debug_bottom_anchor_point(self)
 
