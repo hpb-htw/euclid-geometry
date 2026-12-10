@@ -173,13 +173,13 @@ class Procedure:
         return title, parameter, line
 
     def typeset_instruction(self, instruction:Decoratable):
-        instruction.typeset(self._bottom_anchor_point, 
+        cmd_list,_=instruction.typeset(self._bottom_anchor_point, 
                             self._width - 1, 
                             self._length_scale)
         new_anchor = instruction.get_bottom_anchor()
         line = self._typeset_extend_line(self._bottom_anchor_point, new_anchor)
         self._bottom_anchor_point = new_anchor
-        return line
+        return cmd_list, line
     
     def typeset_qed(self):
         qed = InstructionBlock([r"\qed"], self._scene)
@@ -295,18 +295,20 @@ class InstructionBlock(Decoratable):
         
         instructions = []        
         line_space = self.top_offset
-        for idx, instruction in enumerate(self._inst):            
+        for idx, instruction in enumerate(self._inst):
+            mn_vgroup = VGroup()       
             cmd = self._to_mathtex(idx, instruction)            
             if not instruction.startswith('#'): # command
                 mark = self._mark_cmd(idx, line_space)
                 line_space = 1
+                mn_vgroup.add(mark, cmd)
             else: # comment line
                 mark = None
                 line_space += 1
             instructions.append( (cmd,mark) )
         #print(idx, line_space)
         self._calculate_bottom_ptn(idx, line_space)        
-        self._draw_instructions(instructions)
+        #self._draw_instructions(instructions)
         return instructions, self.c_plane
 
     @override

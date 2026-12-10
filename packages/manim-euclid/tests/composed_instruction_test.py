@@ -73,7 +73,10 @@ def test_misenk_procedure():
                 r"#(to ensure that $k_1$ and $k_2$",
                 r"#intersect at two distinct points.)"
             ], self)
-            proc.typeset_instruction(define_radius)
+            cmd_list, line = proc.typeset_instruction(define_radius)
+            self.play(mn.Succession(
+                mn.Create(line)
+            ))
             proc.debug_bottom_anchor_point(self)
 
             draw_k1 = InstructionBlock([
