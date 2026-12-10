@@ -188,23 +188,6 @@ class Procedure:
                     self._length_scale)
         self._bottom_anchor_point = qed.get_bottom_anchor()
 
-    def append_instruction(self, instruction: Decoratable) -> Self:
-        self._body.append(instruction)
-        return self
-    
-    def typeset(self, position:NDArray, width:float, length_scale:float=1):
-        lines_of_code = [instruction.lines_of_code() for instruction in self._body]
-        self.lines_of_code = sum(lines_of_code) + 2 # title and parameter
-        self.c_plane = make_plain_axis(
-            [0, width], 
-            [-self.lines_of_code, 0], 
-            position,
-            length_scale=length_scale)
-        title = self._typeset_title()
-        parameter = self._typeset_parameter()
-        self._scene.play(FadeIn(title))
-        self._scene.play(FadeIn(parameter))
-        self._typeset_body(width - 1, length_scale=length_scale)
         
 
     def _typeset_title(self):
@@ -221,25 +204,20 @@ class Procedure:
         parameter.move_to(position, aligned_edge=LEFT)
         return parameter
 
-    def _typeset_body(self, width, length_scale):        
-        start = self.c_plane.n2p(1 - 0.5j)
-        anchor = self.c_plane.n2p(1 - 1.5j)
-        #debug_style = merge(STYLE.dot, {'fill_color': STYLE.scene.emphasis_color})
-        #dot = Dot(anchor, **debug_style.to_dict())
-        self._typeset_extend_line(start, anchor)        
-        if len(self._body) <= 1:
-            for i in self._body:
-                i.typeset(anchor, width, length_scale=length_scale)
-                anchor = i.get_bottom_anchor()
-        else:
-            for i in self._body[:-1]:
-                i.typeset(anchor, width, length_scale=length_scale)
-                new_anchor = i.get_bottom_anchor()
-                self._typeset_extend_line(anchor, new_anchor)
-                anchor = new_anchor
-            self._body[-1].typeset(anchor, width, length_scale=length_scale)
+    def _typeset_extend_line(self, start_coordinate:NDArray, 
+                                   end_coordinate:NDArray) -> Line:
+        """typeset the vertical line at the left side of each instruction.
 
-    def _typeset_extend_line(self, start_coordinate, end_coordinate):
+        Parameters
+        ----------
+        start_coordinate :
+        end_coordinate:
+
+        Returns
+        -------
+        Line:
+            the vertical line which marks start and end of an instruction
+        """
         line_style = STYLE.algorithms_decorate.to_dict()
         line = Line(start_coordinate, end_coordinate, **line_style)
         self._scene.play(Create(line, rate_func=linear))
