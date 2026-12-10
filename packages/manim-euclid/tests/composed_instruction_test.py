@@ -56,22 +56,41 @@ def test_misenk_procedure():
             proc = Procedure(
                 r"m := \procname{misenk}(A, B)",
                 r"\gegeben A, B",
-                self
+                self,
+                position,
+                5, 
+                length_scale=0.65
             )
-            body = InstructionBlock([
+            proc.typeset_head()
+
+            define_radius = InstructionBlock([
                 r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
                 r"#(to ensure that $k_1$ and $k_2$",
-                r"#intersect at two distinct points.)",
-                r"k_1 := \procname{kr}(A, r)",
-                r"k_2 := \procname{kr}(B, r)",
-                r"\{C, D\} := k_1 \cap k_2",
+                r"#intersect at two distinct points.)"
+            ], self)
+            proc.typeset_instruction(define_radius)
+
+            draw_k1 = InstructionBlock([
+                r"k_1 := \procname{kr}(A, r)"
+            ], self)
+            proc.typeset_instruction(draw_k1)
+            
+            draw_k2 = InstructionBlock([
+                r"k_2 := \procname{kr}(B, r)"             
+            ], self)
+            proc.typeset_instruction(draw_k2)
+
+            intersection_points = InstructionBlock([
+                r"\{C, D\} := k_1 \cap k_2"
+            ], self)
+            proc.typeset_instruction(intersection_points)
+
+            draw_mediator = InstructionBlock([
                 r"m := CD"
             ], self)
-            qed = InstructionBlock([r"\qed"], self)
-            proc.append_instruction(body).append_instruction(qed)
-            proc.typeset(position, 5, length_scale=0.65)
-            self.wait()
-
+            proc.typeset_instruction(draw_mediator)
+            
+            
     
     img = render_manim_scene(lambda: IBTest(), "IB_MisenkProcedure")
     assert img.is_file()

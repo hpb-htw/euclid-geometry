@@ -1,3 +1,4 @@
+from jinja2.ext import do
 from typing import Sequence, Any, override, Self
 from abc import ABC, abstractmethod
 
@@ -140,12 +141,46 @@ class Decoratable(ABC):
 class Procedure:
     def __init__(self, title:str, 
                        parameter: str,
-                       scene:Scene):
+                       scene:Scene,
+                       position:NDArray,
+                       width:float,
+                       length_scale:float=1):
         self._title = title
         self._parameter = parameter
         self._scene = scene
+        self._position = position
+        self._width = width
+        self._length_scale = length_scale
+        # derived attributes
         self._body:list[Decoratable] = []
-        self.c_plane: ComplexPlane
+        self.c_plane: ComplexPlane = make_plain_axis(
+            [0, width], 
+            [-1, 0], 
+            position,
+            length_scale=length_scale)
+
+    def typeset_head(self):
+        title = self._typeset_title()
+        parameter = self._typeset_parameter()
+        self._scene.play(FadeIn(title))
+        self._scene.play(FadeIn(parameter))
+        start = self.c_plane.n2p(1 - 0.5j)
+        anchor = self.c_plane.n2p(1 - 1.5j)        
+        line = self._typeset_extend_line(start, anchor)
+        self.start = start
+        self._bottom_anchor_point = anchor
+        self.debug_bottom_anchor_point(self._scene)
+        return title, parameter, line
+
+    def typeset_instruction(self, instruction:Decoratable):
+        instruction.typeset(self._bottom_anchor_point, 
+                            self._width - 1, 
+                            self._length_scale)
+        new_anchor = instruction.get_bottom_anchor()
+        self._typeset_extend_line(self._bottom_anchor_point, new_anchor)
+        self._bottom_anchor_point = new_anchor
+        self.debug_bottom_anchor_point(self._scene)
+        
 
     def append_instruction(self, instruction: Decoratable) -> Self:
         self._body.append(instruction)
@@ -202,7 +237,12 @@ class Procedure:
         line_style = STYLE.algorithms_decorate.to_dict()
         line = Line(start_coordinate, end_coordinate, **line_style)
         self._scene.play(Create(line, rate_func=linear))
-    pass
+        return line
+    
+    def debug_bottom_anchor_point(self, scene:Scene):
+        debug_style = merge(STYLE.dot, {'fill_color': STYLE.scene.emphasis_color})
+        dot = Dot(self._bottom_anchor_point, **debug_style.to_dict())
+        scene.add(dot)
 
 
 
