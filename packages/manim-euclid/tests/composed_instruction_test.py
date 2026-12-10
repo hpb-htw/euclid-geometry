@@ -62,6 +62,7 @@ def test_misenk_procedure():
                 length_scale=0.65
             )
             proc.typeset_head()
+            proc.debug_bottom_anchor_point(self)
 
             define_radius = InstructionBlock([
                 r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
@@ -69,28 +70,35 @@ def test_misenk_procedure():
                 r"#intersect at two distinct points.)"
             ], self)
             proc.typeset_instruction(define_radius)
+            proc.debug_bottom_anchor_point(self)
 
             draw_k1 = InstructionBlock([
                 r"k_1 := \procname{kr}(A, r)"
             ], self)
             proc.typeset_instruction(draw_k1)
+            proc.debug_bottom_anchor_point(self)
             
             draw_k2 = InstructionBlock([
                 r"k_2 := \procname{kr}(B, r)"             
             ], self)
             proc.typeset_instruction(draw_k2)
+            proc.debug_bottom_anchor_point(self)
 
             intersection_points = InstructionBlock([
                 r"\{C, D\} := k_1 \cap k_2"
             ], self)
             proc.typeset_instruction(intersection_points)
+            proc.debug_bottom_anchor_point(self)
 
             draw_mediator = InstructionBlock([
                 r"m := CD"
             ], self)
             proc.typeset_instruction(draw_mediator)
+            proc.debug_bottom_anchor_point(self)
             
-            
+            proc.typeset_qed()
+            proc.debug_bottom_anchor_point(self)
+
     
     img = render_manim_scene(lambda: IBTest(), "IB_MisenkProcedure")
     assert img.is_file()

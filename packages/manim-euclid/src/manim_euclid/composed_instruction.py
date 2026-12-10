@@ -179,8 +179,14 @@ class Procedure:
         new_anchor = instruction.get_bottom_anchor()
         self._typeset_extend_line(self._bottom_anchor_point, new_anchor)
         self._bottom_anchor_point = new_anchor
-        self.debug_bottom_anchor_point(self._scene)
-        
+        #self.debug_bottom_anchor_point(self._scene)
+    
+    def typeset_qed(self):
+        qed = InstructionBlock([r"\qed"], self._scene)
+        qed.typeset(self._bottom_anchor_point,
+                    self._width - 1,
+                    self._length_scale)
+        self._bottom_anchor_point = qed.get_bottom_anchor()
 
     def append_instruction(self, instruction: Decoratable) -> Self:
         self._body.append(instruction)
