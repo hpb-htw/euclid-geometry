@@ -177,9 +177,9 @@ class Procedure:
                             self._width - 1, 
                             self._length_scale)
         new_anchor = instruction.get_bottom_anchor()
-        self._typeset_extend_line(self._bottom_anchor_point, new_anchor)
+        line = self._typeset_extend_line(self._bottom_anchor_point, new_anchor)
         self._bottom_anchor_point = new_anchor
-        #self.debug_bottom_anchor_point(self._scene)
+        return line
     
     def typeset_qed(self):
         qed = InstructionBlock([r"\qed"], self._scene)
