@@ -106,6 +106,7 @@ def test_misenk_procedure():
             proc.typeset_qed()
             proc.debug_bottom_anchor_point(self)
 
+            self.wait()
     
     img = render_manim_scene(lambda: IBTest(), "IB_MisenkProcedure")
     assert img.is_file()

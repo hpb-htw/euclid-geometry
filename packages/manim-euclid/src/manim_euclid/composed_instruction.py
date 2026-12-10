@@ -176,8 +176,9 @@ class Procedure:
         cmd_list,_=instruction.typeset(self._bottom_anchor_point, 
                             self._width - 1, 
                             self._length_scale)
+        start_point = instruction.get_bottom_ext_point()
         new_anchor = instruction.get_bottom_anchor()
-        line = self._typeset_extend_line(self._bottom_anchor_point, new_anchor)
+        line = self._typeset_extend_line(start_point, new_anchor)
         self._bottom_anchor_point = new_anchor
         return cmd_list, line
     
@@ -207,6 +208,7 @@ class Procedure:
     def _typeset_extend_line(self, start_coordinate:NDArray, 
                                    end_coordinate:NDArray) -> Line:
         """typeset the vertical line at the left side of each instruction.
+        The line should starts at the extension point and finish at the anchor point.
 
         Parameters
         ----------
@@ -220,7 +222,6 @@ class Procedure:
         """
         line_style = STYLE.algorithms_decorate.to_dict()
         line = Line(start_coordinate, end_coordinate, **line_style)
-        #self._scene.play(Create(line, rate_func=linear))
         return line
     
     def debug_bottom_anchor_point(self, scene:Scene):
