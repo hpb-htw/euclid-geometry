@@ -1,10 +1,9 @@
-from manim_euclid.composed_instruction import Procedure
 from manim_euclid import (
-    Blueprint, InstructionBoard,  
+    Blueprint, 
     STYLE,
     render_manim_image, render_manim_scene, merge,
     BlueprintImg, 
-    InstructionBlock
+    Procedure, InstructionBlock
 )
 
 import manim as mn
