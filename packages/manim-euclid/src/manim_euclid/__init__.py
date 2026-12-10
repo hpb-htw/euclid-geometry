@@ -6,7 +6,7 @@ from .instruction_board import (
 )
 
 from .composed_instruction import (
-    ComposedInstruction
+    InstructionBlock
 )
 
 # from .blueprint import Blueprint
@@ -37,7 +37,7 @@ __all__ = [
     "Blueprint", "LabelPosition",
     "BlueprintImg", 
     "render_manim_image", "render_manim_scene",
-    "InstructionBoard", "ComposedInstruction", 
+    "InstructionBoard", "InstructionBlock", 
     # Styling
     "STYLE", "ColorBrewer",
     "use_color_scheme", "styling", "merge",

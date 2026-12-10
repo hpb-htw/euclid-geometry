@@ -206,7 +206,7 @@ class Procedure:
 
 
 
-class ComposedInstruction(Decoratable):
+class InstructionBlock(Decoratable):
     """represents a block of instructions. Each instruction is typeset on one single line.
     """
     def __init__(self, instructions:Sequence[str], scene:Scene):

@@ -859,7 +859,9 @@ class BlueprintImg(Scene):
         
 
 
-def render_manim_scene(scene_fn:Callable, output_file:str, log_level=logging.INFO)-> Path:
+def render_manim_scene(scene_fn:Callable, 
+                       output_file:str, 
+                       log_level=logging.INFO)-> Path:
     r"""Rendern a Manim-Scene to video.
     
     

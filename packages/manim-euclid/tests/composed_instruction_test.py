@@ -2,7 +2,9 @@ from manim_euclid.composed_instruction import Procedure
 from manim_euclid import (
     Blueprint, InstructionBoard,  
     STYLE,
-    render_manim_image, render_manim_scene, BlueprintImg, ComposedInstruction, merge
+    render_manim_image, render_manim_scene, merge,
+    BlueprintImg, 
+    InstructionBlock
 )
 
 import manim as mn
@@ -22,7 +24,7 @@ def test_misenk_block():
                 r"\qed"
             ]
             position = 5*mn.LEFT + 2*mn.UP
-            ci = ComposedInstruction(instructions, self)                        
+            ci = InstructionBlock(instructions, self)                        
             _,c_plane = ci.typeset(position, 5, length_scale=0.65)
             
             
@@ -57,7 +59,7 @@ def test_misenk_procedure():
                 r"\gegeben A, B",
                 self
             )
-            body = ComposedInstruction([
+            body = InstructionBlock([
                 r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
                 r"#(to ensure that $k_1$ and $k_2$",
                 r"#intersect at two distinct points.)",
@@ -66,7 +68,7 @@ def test_misenk_procedure():
                 r"\{C, D\} := k_1 \cap k_2",
                 r"m := CD"
             ], self)
-            qed = ComposedInstruction([r"\qed"], self)
+            qed = InstructionBlock([r"\qed"], self)
             proc.append_instruction(body).append_instruction(qed)
             proc.typeset(position, 5, length_scale=0.65)
             self.wait()
