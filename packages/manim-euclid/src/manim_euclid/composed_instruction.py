@@ -79,7 +79,8 @@ def move_complex_plane(plane:ComplexPlane, position:NDArray):
 
 class Decoratable(ABC):
     @abstractmethod
-    def typeset(self, position:NDArray, 
+    def typeset(self, position:NDArray,
+                      ext_point:NDArray,
                       width:float, 
                       length_scale:float=1
         ) -> Any:
@@ -160,28 +161,28 @@ class Procedure:
     def typeset_head(self):
         title = self._typeset_title()
         parameter = self._typeset_parameter()
-        #self._scene.play(FadeIn(title))
-        #self._scene.play(FadeIn(parameter))
         start = self.c_plane.n2p(1 - 0.5j)
-        anchor = self.c_plane.n2p(1 - 1.5j)        
-        line = self._typeset_extend_line(start, anchor)
+        anchor = self.c_plane.n2p(1 - 1.5j)
         self.start = start
         self._bottom_anchor_point = anchor
-        return title, parameter, line
+        self._bottom_ext_point = start
+        return title, parameter#, line
 
     def typeset_instruction(self, instruction:Decoratable):
         cmd_list = instruction.typeset(self._bottom_anchor_point, 
-                            self._width - 1, 
-                            self._length_scale)
+                                        self._bottom_ext_point,
+                                        self._width - 1, 
+                                        self._length_scale)
         start_point = instruction.get_bottom_ext_point()
         new_anchor = instruction.get_bottom_anchor()
-        line = self._typeset_extend_line(start_point, new_anchor)
+        self._bottom_ext_point = start_point
         self._bottom_anchor_point = new_anchor
-        return cmd_list, line
+        return cmd_list
     
     def typeset_qed(self) -> tuple[MathTex,VMobject]:
         qed = InstructionBlock([r"\qed"])
         cmd_list = qed.typeset(self._bottom_anchor_point,
+                    self._bottom_ext_point,
                     self._width - 1,
                     self._length_scale)
         self._bottom_anchor_point = qed.get_bottom_anchor()
@@ -235,7 +236,9 @@ class Procedure:
 
 
 class InstructionBlock(Decoratable):
-    """represents a block of instructions. Each instruction is typeset on one single line.
+    """represents a block of instructions. 
+    Each instruction is typeset on one single line.
+    BUG: the first line of the instructions must not be a comment!
     """
     def __init__(self, instructions:Sequence[str]):
         """Make a new ComposedInstruction
@@ -269,7 +272,8 @@ class InstructionBlock(Decoratable):
         return len(self._inst)
     
     @override
-    def typeset(self, position:NDArray, 
+    def typeset(self, position:NDArray,
+                      ext_point:NDArray,
                       width:float, 
                       length_scale:float=1
                 ) -> list[tuple[MathTex,VMobject|None]]:
@@ -297,22 +301,25 @@ class InstructionBlock(Decoratable):
             position,
             length_scale=length_scale)
         
-        instructions:list[tuple[MathTex,VMobject|None]] = []        
-        line_space = self.top_offset
-        for idx, instruction in enumerate(self._inst):
-            #mn_vgroup = VGroup()       
+        instructions:list[tuple[MathTex,VMobject|None]] = []
+        # the first
+        idx = 0
+        instruction = self._inst[idx]
+        cmd = self._to_mathtex(idx, instruction)
+        first_mark = self._mark_first_cmd(ext_point)
+        instructions.append( (cmd,first_mark) )
+        # the second one and so on
+        line_space = 1 #self.top_offset
+        for idx, instruction in enumerate(self._inst[1:], start=1):                   
             cmd = self._to_mathtex(idx, instruction)            
             if not instruction.startswith('#'): # command
                 mark = self._mark_cmd(idx, line_space)
                 line_space = 1
-                #mn_vgroup.add(mark, cmd)
             else: # comment line
                 mark = None
                 line_space += 1
             instructions.append( (cmd,mark) )
-        #print(idx, line_space)
         self._calculate_bottom_ptn(idx, line_space)        
-        #animation = self._animate(instruction)
         return instructions
 
     @override
@@ -404,6 +411,16 @@ class InstructionBlock(Decoratable):
         polyline.set_points_as_corners(points)
         return polyline
 
+    def _mark_first_cmd(self, ext_point:NDArray):
+        x = self.mark_length
+        y_end = self.top_offset
+        mid = self.c_plane.n2p( 0 - self.v_space*y_end*1j)
+        end = self.c_plane.n2p( x - self.v_space*y_end*1j)
+        points = [ext_point, mid, end]
+         # Create polyline
+        polyline = VMobject(**STYLE.algorithms_decorate.to_dict())
+        polyline.set_points_as_corners(points)
+        return polyline
     
 
 

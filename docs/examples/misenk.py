@@ -42,14 +42,14 @@ class ProcMisenk(BlueprintImg):
             length_scale=0.65
         )
         # title and parameters
-        title, param, ext_line = proc.typeset_head()
+        title, param = proc.typeset_head()
         self.play(mn.FadeIn(title),
                   mn.FadeIn(param) )
         self.draw_labeled_points([
             (pA, "A", LP(d=90)), (pB, "B", LP(d=90))
         ])
         self.draw_line(lAB)
-        self.play( mn.Create(ext_line) )
+        #self.play( mn.Create(ext_line) )
         
         # step by step drawing
         define_r_text = ([
@@ -82,10 +82,9 @@ class ProcMisenk(BlueprintImg):
         
         for (cmds, draw) in instruction_blocks:
             ib = InstructionBlock(cmds)
-            ins, extension = proc.typeset_instruction(ib)
+            ins = proc.typeset_instruction(ib)
             self.play(mn.Succession(
-                InstructionBlock.animate_instructions(ins),
-                mn.Create(extension, rate_func=mn.linear)
+                InstructionBlock.animate_instructions(ins)
             ))
             if draw is not None: draw()
 

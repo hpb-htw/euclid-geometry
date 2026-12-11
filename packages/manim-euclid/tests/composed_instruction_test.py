@@ -23,8 +23,9 @@ def test_misenk_block():
                 r"\qed"
             ]
             position = 5*mn.LEFT + 2*mn.UP
+            ext_point = position + (0 + 0.85*mn.UP)
             ci = InstructionBlock(instructions)                        
-            cmd_list = ci.typeset(position, 5, length_scale=0.65)
+            cmd_list = ci.typeset(position, ext_point, 5, length_scale=0.65)
             self.play(
                 InstructionBlock.animate_instructions(cmd_list)
             )
@@ -50,7 +51,7 @@ def test_misenk_procedure():
             title, param, line = proc.typeset_head()
             self.play(mn.Succession(
                 mn.FadeIn(title), mn.FadeIn(param),
-                mn.Create(line)
+                #mn.Create(line)
             ))
             instruction_blocks = [
                 [
@@ -76,7 +77,7 @@ def test_misenk_procedure():
                 ins, extension = proc.typeset_instruction(ib)
                 self.play(mn.Succession(
                     InstructionBlock.animate_instructions(ins),
-                    mn.Create(extension, rate_func=mn.linear)
+                    #mn.Create(extension, rate_func=mn.linear)
                 ))
 
             qed,mark = proc.typeset_qed()
