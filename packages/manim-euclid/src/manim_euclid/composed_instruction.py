@@ -141,13 +141,11 @@ class Decoratable(ABC):
 class Procedure:
     def __init__(self, title:str, 
                        parameter: str,
-                       scene:Scene,
                        position:NDArray,
                        width:float,
                        length_scale:float=1):
         self._title = title
         self._parameter = parameter
-        self._scene = scene
         self._position = position
         self._width = width
         self._length_scale = length_scale

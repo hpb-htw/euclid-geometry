@@ -43,7 +43,6 @@ def test_misenk_procedure():
             proc = Procedure(
                 r"m := \procname{misenk}(A, B)",
                 r"\gegeben A, B",
-                self,
                 position,
                 5, 
                 length_scale=0.65
