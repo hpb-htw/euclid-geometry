@@ -182,7 +182,7 @@ class Procedure:
         return cmd_list, line
     
     def typeset_qed(self) -> tuple[MathTex,VMobject]:
-        qed = InstructionBlock([r"\qed"], self._scene)
+        qed = InstructionBlock([r"\qed"])
         cmd_list = qed.typeset(self._bottom_anchor_point,
                     self._width - 1,
                     self._length_scale)
@@ -239,7 +239,7 @@ class Procedure:
 class InstructionBlock(Decoratable):
     """represents a block of instructions. Each instruction is typeset on one single line.
     """
-    def __init__(self, instructions:Sequence[str], scene:Scene):
+    def __init__(self, instructions:Sequence[str]):
         """Make a new ComposedInstruction
 
         Parameters
@@ -264,7 +264,7 @@ class InstructionBlock(Decoratable):
         # private state-variables
         self.c_plane:ComplexPlane
         self._bottom_ext_point:NDArray
-        self._scene:Scene = scene
+        #self._scene:Scene = scene
     
     @override
     def lines_of_code(self) -> int:
@@ -406,14 +406,7 @@ class InstructionBlock(Decoratable):
         polyline.set_points_as_corners(points)
         return polyline
 
-    # TODO: parametric the way to drawn instructions
-    def _draw_instructions(self, instructions:Sequence[tuple[MathTex,VMobject|None]]):
-        for (cmd, mark) in instructions:
-            if mark is not None:
-                self._scene.play( Create(mark, rate_func=linear) )
-            self._scene.play( FadeIn(cmd) )
-
-
+    
 
 
 

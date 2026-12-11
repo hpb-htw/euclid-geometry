@@ -86,7 +86,7 @@ def test_misenk_procedure():
                 ]
             ]
             for cmds in instruction_blocks:
-                ib = InstructionBlock(cmds, self)
+                ib = InstructionBlock(cmds)
                 ins, extension = proc.typeset_instruction(ib)
                 self.play(mn.Succession(
                     InstructionBlock.animate_instructions(ins),
