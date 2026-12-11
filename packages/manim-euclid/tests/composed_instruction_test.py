@@ -23,24 +23,11 @@ def test_misenk_block():
                 r"\qed"
             ]
             position = 5*mn.LEFT + 2*mn.UP
-            ci = InstructionBlock(instructions, self)                        
-            _,c_plane = ci.typeset(position, 5, length_scale=0.65)
-            
-            
-            # <debug>
-            style = merge(STYLE.dot, {'fill_color': STYLE.scene.emphasis_color})
-            self.add(mn.Dot(position, **style.to_dict()  ))
-            origin = c_plane.n2p(0)
-            self.add(mn.Dot(origin, **STYLE.dot.to_dict() ))
-            c_plane.add_coordinates()
-            self.add(c_plane) 
-            ext_coordinate = ci.get_bottom_ext_point()
-            ext_dot = mn.Dot( ext_coordinate, **STYLE.dot.to_dict() )
-            self.add(ext_dot)
-            anchor_coordinate = ci.get_bottom_anchor()
-            b_anchor_dot = mn.Dot(anchor_coordinate, **style.to_dict() )
-            self.add(b_anchor_dot)
-            # </debug>
+            ci = InstructionBlock(instructions)                        
+            cmd_list = ci.typeset(position, 5, length_scale=0.65)
+            self.play(
+                InstructionBlock.animate_instructions(cmd_list)
+            )
             self.wait()
             pass
     
