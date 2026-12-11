@@ -48,11 +48,10 @@ def test_misenk_procedure():
                 5, 
                 length_scale=0.65
             )
-            title, param, line = proc.typeset_head()
-            self.play(mn.Succession(
-                mn.FadeIn(title), mn.FadeIn(param),
-                #mn.Create(line)
-            ))
+            title, param = proc.typeset_head()
+            self.play(mn.FadeIn(title))
+            self.play( mn.FadeIn(param))
+
             instruction_blocks = [
                 [
                     r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
@@ -74,11 +73,10 @@ def test_misenk_procedure():
             ]
             for cmds in instruction_blocks:
                 ib = InstructionBlock(cmds)
-                ins, extension = proc.typeset_instruction(ib)
-                self.play(mn.Succession(
+                ins = proc.typeset_instruction(ib)
+                self.play(
                     InstructionBlock.animate_instructions(ins),
-                    #mn.Create(extension, rate_func=mn.linear)
-                ))
+                )
 
             qed,mark = proc.typeset_qed()
             self.play(mn.Create(mark,rate_func=mn.linear))
