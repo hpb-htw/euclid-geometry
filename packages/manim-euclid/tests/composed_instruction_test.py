@@ -66,49 +66,36 @@ def test_misenk_procedure():
                 mn.FadeIn(title), mn.FadeIn(param),
                 mn.Create(line)
             ))
-            proc.debug_bottom_anchor_point(self)
+            instruction_blocks = [
+                [
+                    r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
+                    r"#(to ensure that $k_1$ and $k_2$",
+                    r"#intersect at two distinct points.)"
+                ],
+                [
+                    r"k_1 := \procname{kr}(A, r)"
+                ],
+                [
+                    r"k_2 := \procname{kr}(B, r)"
+                ],
+                [
+                    r"\{C, D\} := k_1 \cap k_2"
+                ],
+                [
+                    r"m := CD"
+                ]
+            ]
+            for cmds in instruction_blocks:
+                ib = InstructionBlock(cmds, self)
+                ins, extension = proc.typeset_instruction(ib)
+                self.play(mn.Succession(
+                    InstructionBlock.animate_instructions(ins),
+                    mn.Create(extension, rate_func=mn.linear)
+                ))
 
-            define_radius = InstructionBlock([
-                r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
-                r"#(to ensure that $k_1$ and $k_2$",
-                r"#intersect at two distinct points.)"
-            ], self)
-            cmd_list, line = proc.typeset_instruction(define_radius)
-            self.play(mn.Succession(                
-                InstructionBlock.animate_instruction(
-                    cmd_list, 
-                    mn.FadeIn, 
-                    mn.Create),
-                mn.Create(line),
-            ))
-            proc.debug_bottom_anchor_point(self)
-
-            draw_k1 = InstructionBlock([
-                r"k_1 := \procname{kr}(A, r)"
-            ], self)
-            proc.typeset_instruction(draw_k1)
-            proc.debug_bottom_anchor_point(self)
-            
-            draw_k2 = InstructionBlock([
-                r"k_2 := \procname{kr}(B, r)"             
-            ], self)
-            proc.typeset_instruction(draw_k2)
-            proc.debug_bottom_anchor_point(self)
-
-            intersection_points = InstructionBlock([
-                r"\{C, D\} := k_1 \cap k_2"
-            ], self)
-            proc.typeset_instruction(intersection_points)
-            proc.debug_bottom_anchor_point(self)
-
-            draw_mediator = InstructionBlock([
-                r"m := CD"
-            ], self)
-            proc.typeset_instruction(draw_mediator)
-            proc.debug_bottom_anchor_point(self)
-            
-            proc.typeset_qed()
-            proc.debug_bottom_anchor_point(self)
+            qed,mark = proc.typeset_qed()
+            self.play(mn.Create(mark,rate_func=mn.linear))
+            self.play(mn.FadeIn(qed))
 
             self.wait()
     
