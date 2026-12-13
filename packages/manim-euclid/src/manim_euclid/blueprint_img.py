@@ -1,10 +1,9 @@
-import manim
 import os
 import logging
 from pathlib import Path
 from typing import Callable, Sequence
 
-from .style import STYLE, merge, _FromDict
+from .style import STYLE, merge
 from .blueprint import Blueprint, LabelPosition, TShape
 
 from manim import *
@@ -151,7 +150,7 @@ class BlueprintImg(Scene):
         if animation is None:
             self.add( *dots )
         else:
-            self.play( animation(VGroup(dots)) )
+            self.play( animation(VGroup(*dots)) )
         return self
 
     def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str],
@@ -189,8 +188,8 @@ class BlueprintImg(Scene):
         lp = point[2] if len(point) == 3 else LabelPosition()
 
         dot, label = self.bp.map_labeled_point((p, l, lp), dot_kwargs=dot_kwargs, label_kwargs=label_kwargs)
-        dot.z_index = Z_INDEX_DOT
-        label.z_index = Z_INDEX_LABEL
+        dot.set_z_index(Z_INDEX_DOT)
+        label.set_z_index(Z_INDEX_LABEL)
         if animation is None:
             self.add(dot, label)
         else:
@@ -278,7 +277,7 @@ class BlueprintImg(Scene):
         y_dir = np.sin(np.deg2rad(position.d))
         offset = position.r * np.array([x_dir, y_dir, 0])
         label.move_to(dot.get_center() + offset)
-        label.z_index = Z_INDEX_LABEL
+        label.set_z_index(Z_INDEX_LABEL)
         if animation is None:
             self.add(label)
         else:
@@ -350,7 +349,7 @@ class BlueprintImg(Scene):
             Manim Tex Object
         """
         label = self.bp.map_text_label(dot, text, position, **kwargs)
-        label.z_index = Z_INDEX_LABEL
+        label.set_z_index(Z_INDEX_LABEL)
         if animation is not None:
             self.play( animation(label) )
         else:
@@ -394,8 +393,7 @@ class BlueprintImg(Scene):
         if animation is not None:
             self.play( animation(mn_label) )
         else:
-            self.add(mn_label)
-        #return mn_label
+            self.add(mn_label)        
         return self
 
 
@@ -437,10 +435,10 @@ class BlueprintImg(Scene):
         ab
             drawn line
         k
-            add `k*length` to each endpoints of the line
+            extension at each endpoint, see `k_is_relative`.
         k_is_relative
-            * if True add an amount of `k_{0,1}` to each endpoints of the line
-            * if False add an amount of `k_{0,1}*length(ab)` to each endpoints of the line
+            if True an amount of `k_{0,1}*length(p_ab)` are added to each endpoints of p_ab
+            if False an amount of `k_{0,1}*norm(p_ab)` length units along `p_ab` are added to each endpoints of p_ab
         animation
             animation to draw the line. None = no animation
         kwargs
@@ -453,7 +451,7 @@ class BlueprintImg(Scene):
         _k = (0.2, None)
         if isinstance(k, float|int):
             _k = (k, k)
-        elif isinstance(k, tuple):            
+        elif isinstance(k, tuple):
             _k = k
         line = self.bp.map_line(ab, _k, k_is_relative, **kwargs)
         if animation is None:
@@ -463,7 +461,8 @@ class BlueprintImg(Scene):
         return self
 
     def draw_lines(self, ab:list[tuple[complex,complex]|TShape], 
-                   k:tuple[float,float|None]|float=(0.2,None),
+                   k:tuple[float|int,float|int|None]|float|int=(0.2,None),
+                   k_is_relative=True,
                    animation:type[Animation]|None=None,
                    **kwargs):
         r"""Draws a list of lines at the same time.
@@ -482,6 +481,7 @@ class BlueprintImg(Scene):
         ----------
         ab  
         k
+        k_is_relative
         animation
 
         Returns
@@ -489,19 +489,20 @@ class BlueprintImg(Scene):
         self
         """
         _k = (0.2, None)
-        if isinstance(k, float):
+        if isinstance(k, float|int):
             _k = (k, k)
         elif isinstance(k, tuple):
             if len(k) == 1:
-                _k = (k[0], k[k0])
+                _k = (k[0], k[0])
             else:
                 _k = k
-        lines = [ self.bp.map_line(l, _k, **kwargs) for l in ab ]
+        lines = [ self.bp.map_line(l, _k, k_is_relative, **kwargs) for l in ab ]
         if animation is None:
             self.add(*lines)
         else:
             group = VGroup(*lines)
             self.play( animation(group) )
+        return self
 
     def draw_segment(self, ab:tuple[complex, complex] | TShape, 
                 animation:type[Animation]|None=None, **kwargs):
@@ -534,7 +535,7 @@ class BlueprintImg(Scene):
             self.play(animation(line))
         return self
 
-    def draw_segments(self, abs:list[tuple[complex,complex]],
+    def draw_segments(self, abs:list[tuple[complex,complex]|TShape],
                       animation:type[Animation]|None=None, **kwargs):
         r"""
 
@@ -566,7 +567,7 @@ class BlueprintImg(Scene):
             self.play( animation(seg_obj) )
         return self
 
-    def draw_vector(self, v_ab:tuple[complex,complex], 
+    def draw_vector(self, v_ab:tuple[complex,complex]|TShape, 
                           animation:type[Animation]|None=None, 
                           **kwargs):
         r"""
@@ -599,7 +600,7 @@ class BlueprintImg(Scene):
             self.play(animation(ab))
         return self
 
-    def draw_labeled_vector(self, v_ab:tuple[complex,complex], 
+    def draw_labeled_vector(self, v_ab:tuple[complex,complex]|TShape, 
                                   l:str,
                                   proportion:float=0.5, 
                                   position:LabelPosition=LabelPosition(),
@@ -646,6 +647,7 @@ class BlueprintImg(Scene):
         label_anchor = ab.point_from_proportion(proportion)
         label_anchor = Dot(label_anchor)
         label = self.bp.map_tex_label(label_anchor, l, position, **label_style)
+        label.set_z_index(Z_INDEX_LABEL)
         if animation is None:
             self.add(ab, label)
         else:
@@ -757,13 +759,24 @@ class BlueprintImg(Scene):
         return self
 
     def draw_compass(self, 
-                        circle:tuple[complex,complex], 
+                        circle:tuple[complex,complex]|TShape, 
                         d:float|tuple[float,float],
                         draw_arrow_at_position:float=-1,
                         animation_time:float=0, 
                         compass_style:dict={},                    
                         arrow_style:dict={}) :
-        r"""Draw a compass trace with center point and though a point.
+        r"""Draw a compass trace with center point and through a point.
+        The arc is drawn at constant speed over `animation_time` seconds, after a short pause of 0.125 s.
+
+        To calculate `animation_time` for each arc, so that they are drawn with the same angular speed, use:
+
+        ```
+        animation_time = abs(d[0] + d[1]) / omega
+        # if d is a float:
+        animation_time = 2 * abs(d) / omega
+        ```
+
+        with `omega` is the angular speed in degrees per second.
 
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawCompass.png"
@@ -780,12 +793,13 @@ class BlueprintImg(Scene):
         circle : tuple[complex,complex]
             defines the center and through point of the compass arc
         d : float | tuple[float,float]
-            delta angle in degree of compass trace before and after the though point.
-            If it is a float, the value is used for both before and after angle.
-            If it is a tuple[float,float] the first value is used for before angle, 
-            the second for the angle after the though-point
+            Angles in degrees by which the trace extends before and after the
+            through point. A float is used for both.
+            Positive values draw counterclockwise, negative values draw clockwise.
+            In a tuple `(before, after)`, both values should have the same sign,
+            otherwise the arc may not pass through the through point.            
         draw_arrow_at_position: float
-            if 0 <= `draw_compass_arrow_at` <= 1 also draw the arrow of the compass from
+            if 0 <= `draw_arrow_at_position` <= 1 also draw the arrow of the compass from
             center to the position in the compass trace. Zero == start-point of the trace, 
             1 == end-point of the trace.
         animation_time : float, optional
@@ -813,7 +827,15 @@ class BlueprintImg(Scene):
         return self
         
 
-    def _draw_arc_with_arrow(self, arc, make_arrow, run_time=3):        
+    def _draw_arc_with_arrow(self, arc, make_arrow, run_time=3):
+        """the arc is drawn at constant speed over run_time seconds, after a short pause of 0.125 s.
+
+        Parameters
+        ----------
+        arc :            
+        make_arrow :
+        run_time :
+        """
         partial = arc.copy()
         arrow = make_arrow(0)
         group = VGroup(partial, arrow)
@@ -826,7 +848,8 @@ class BlueprintImg(Scene):
             UpdateFromAlphaFunc(
                 group,
                 update,
-                run_time=run_time/abs(arc.angle),
+                #run_time=run_time/abs(arc.angle),
+                run_time=run_time,
                 rate_func=linear,
                 introducer=False,  # added when the animation starts
                 remover=True,     # removed when it ends
@@ -880,7 +903,7 @@ def render_manim_scene(scene_fn:Callable,
         a function, which return a Manim Scene
 
     output_file:
-        path to the result image
+        path to the result file
 
     log_level:
         Log level for Manim
@@ -888,7 +911,7 @@ def render_manim_scene(scene_fn:Callable,
     Returns
     -------
     Path:
-        Path to generated image
+        Path to generated file
     """
     manim_config = {
         "pixel_width": 1920,
@@ -914,7 +937,7 @@ def render_manim_scene(scene_fn:Callable,
 def render_manim_image(scene_fn:Callable, output_file:str, log_level=logging.INFO)-> Path:
     r"""Rendern a Manim-Scene to image.
     This function can only apply Manim configuration in the scene,
-    which is newly created in `scence_fn`.
+    which is newly created in `scene_fn`.
 
     ```python
     --8<-- "blueprint_img_test.py:BlueprintImgRenderManimImage"

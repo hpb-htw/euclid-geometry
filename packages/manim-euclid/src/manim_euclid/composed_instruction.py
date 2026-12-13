@@ -1,5 +1,6 @@
-from jinja2.ext import do
 from typing import Sequence, Any, override, Self, Callable
+
+
 from abc import ABC, abstractmethod
 
 from numpy.typing import NDArray
@@ -21,6 +22,8 @@ ib_template.add_to_preamble(r"""
 \newcommand{\procname}[1]{\mathsf{#1}}
 \newcommand{\segment}[1]{\overline{#1}}
 \newcommand{\gegeben}{\text{geg.:~}}
+\newcommand{\falls}[1]{\text{falls~}{#1}:}
+\newcommand{\sonst}{\text{sonst:~}}
 \newcommand{\realSet}{\mathbb{R}}
 """)
 
@@ -150,6 +153,8 @@ class Procedure:
         self._position = position
         self._width = width
         self._length_scale = length_scale
+        self._bottom_anchor_point: NDArray | None = None
+        self._bottom_ext_point: NDArray | None = None
         # derived attributes
         self._body:list[Decoratable] = []
         self.c_plane: ComplexPlane = make_plain_axis(
@@ -168,27 +173,30 @@ class Procedure:
         self._bottom_ext_point = start
         return title, parameter#, line
 
+    def _next_points(self) -> tuple[NDArray, NDArray]:
+        """anchor and extension point for the next instruction"""
+        if self._bottom_anchor_point is None or self._bottom_ext_point is None:
+            raise RuntimeError(
+                f"Procedure {self._title!r}: call typeset_head() before "
+                "typeset_instruction() or typeset_qed()"
+            )
+        if self._body:
+            last = self._body[-1]
+            return last.get_bottom_anchor(), last.get_bottom_ext_point()
+        return self._bottom_anchor_point, self._bottom_ext_point
+
     def typeset_instruction(self, instruction:Decoratable):
-        cmd_list = instruction.typeset(self._bottom_anchor_point, 
-                                        self._bottom_ext_point,
-                                        self._width - 1, 
-                                        self._length_scale)
-        start_point = instruction.get_bottom_ext_point()
-        new_anchor = instruction.get_bottom_anchor()
-        self._bottom_ext_point = start_point
-        self._bottom_anchor_point = new_anchor
+        anchor, ext_point = self._next_points()
+        cmd_list = instruction.typeset(anchor, ext_point,
+                                       self._width - 1,
+                                       self._length_scale)
+        self._body.append(instruction)
         return cmd_list
-    
+
     def typeset_qed(self) -> tuple[MathTex,VMobject]:
-        qed = InstructionBlock([r"\qed"])
-        cmd_list = qed.typeset(self._bottom_anchor_point,
-                    self._bottom_ext_point,
-                    self._width - 1,
-                    self._length_scale)
-        self._bottom_anchor_point = qed.get_bottom_anchor()
-        result = cmd_list[0]
+        result = self.typeset_instruction(InstructionBlock([r"\qed"]))[0]
         if result[1] is not None:
-            return result  # ty: ignore[invalid-explicit-return]
+            return result  
         raise RuntimeError("Mark for qed must not be None")
         
 
@@ -230,8 +238,7 @@ class Procedure:
     
     def debug_bottom_anchor_point(self, scene:Scene):
         debug_style = merge(STYLE.dot, {'fill_color': STYLE.scene.emphasis_color})
-        dot = Dot(self._bottom_anchor_point, **debug_style.to_dict())
-        scene.add(dot)
+        scene.add(Dot(self._next_points()[0], **debug_style.to_dict()))
 
 
 
@@ -296,31 +303,21 @@ class InstructionBlock(Decoratable):
             * `[1]`: object to get debug easier
         """
         self.c_plane = make_plain_axis(
-            [0, width], 
-            [-len(self._inst), 0], 
-            position,
+            [0, width], [-len(self._inst), 0], position,
             length_scale=length_scale)
-        
-        instructions:list[tuple[MathTex,VMobject|None]] = []
-        # the first
-        idx = 0
-        instruction = self._inst[idx]
-        cmd = self._to_mathtex(idx, instruction)
-        first_mark = self._mark_first_cmd(ext_point)
-        instructions.append( (cmd,first_mark) )
-        # the second one and so on
-        line_space = 1 #self.top_offset
-        for idx, instruction in enumerate(self._inst[1:], start=1):                   
-            cmd = self._to_mathtex(idx, instruction)            
-            if not instruction.startswith('#'): # command
-                mark = self._mark_cmd(idx, line_space)
-                line_space = 1
-            else: # comment line
-                mark = None
-                line_space += 1
-            instructions.append( (cmd,mark) )
-        self._calculate_bottom_ptn(idx, line_space)        
-        return instructions
+
+        result: list[tuple[MathTex,VMobject|None]] = []
+        last_point = ext_point
+        for idx, text in enumerate(self._inst):
+            mark = None
+            if not text.startswith('#'):
+                mark, last_point = self._mark_cmd(idx, last_point)
+            result.append((self._to_mathtex(idx, text), mark))
+
+        self._bottom_ext_point = last_point
+        self._bottom_anchor_point = self.c_plane.n2p(
+            0 - len(self._inst)*self.v_space*1j)
+        return result
 
     @override
     def get_anchor(self) -> NDArray:
@@ -374,16 +371,6 @@ class InstructionBlock(Decoratable):
             animations.append(cmd_animation(cmd))
         return Succession(*animations)
 
-    def _calculate_bottom_ptn(self, last_idx, line_space):
-        x = 0
-        y_bottom = -(last_idx + 1 - line_space - self.top_offset)*self.v_space
-        self._bottom_ext_point = self.c_plane.n2p(x + y_bottom*1j)
-        #y_bottom_anchor = -(last_idx + 1 + self.top_offset)*self.v_space
-        y_bottom_anchor = -(last_idx + 1)*self.v_space
-        self._bottom_anchor_point = self.c_plane.n2p(x + y_bottom_anchor*1j)
-
-
-    
     def _to_mathtex(self, idx:int, text:str) -> MathTex:
         style = STYLE.label.to_dict()
         if text.startswith('#'):
@@ -395,36 +382,108 @@ class InstructionBlock(Decoratable):
         position = self.c_plane.n2p(x - self.v_space*y*1j)
         return obj.move_to(position, aligned_edge=LEFT)
 
-    def _mark_cmd(self, instr_index:int, line_space:float) -> VMobject:
-        x = self.mark_length
-        y_start = (instr_index - line_space) + self.top_offset 
-        y_end =    instr_index + self.top_offset
-        #print('    ', y_start, y_end)
-
-        start = self.c_plane.n2p( 0 - self.v_space*y_start*1j) 
-        mid = self.c_plane.n2p(   0 - self.v_space*y_end*1j) 
-        end = self.c_plane.n2p(   x - self.v_space*y_end*1j)
-        
-        points = [start, mid, end]
-         # Create polyline
-        polyline = VMobject(**STYLE.algorithms_decorate.to_dict())
-        polyline.set_points_as_corners(points)
-        return polyline
-
-    def _mark_first_cmd(self, ext_point:NDArray):
-        x = self.mark_length
-        y_end = self.top_offset
-        mid = self.c_plane.n2p( 0 - self.v_space*y_end*1j)
-        end = self.c_plane.n2p( x - self.v_space*y_end*1j)
-        points = [ext_point, mid, end]
-         # Create polyline
-        polyline = VMobject(**STYLE.algorithms_decorate.to_dict())
-        polyline.set_points_as_corners(points)
-        return polyline
-    
+    def _mark_cmd(self, idx:int, start:NDArray) -> tuple[VMobject, NDArray]:
+        """mark from start down to the line idx.
+        Returns the mark and its corner, where the next mark starts.
+        """
+        y = (idx + self.top_offset) * self.v_space
+        corner = self.c_plane.n2p(0 - y*1j)
+        end = self.c_plane.n2p(self.mark_length - y*1j)
+        mark = VMobject(**STYLE.algorithms_decorate.to_dict())
+        mark.set_points_as_corners([start, corner, end])
+        return mark, corner
 
 
+class DecoratorInstruction(Decoratable):
+    r"""A one-line decoration text with indented instructions below it.
 
+    Usage::
+
+        deco = DecoratorInstruction(r"\procname{for}~i = 1, \dots, n")
+        head = procedure.typeset_instruction(deco)   # places the head
+        body = deco.typeset_instruction(block)       # places a child below it
+    """
+    INDENT = 1  # Unit: complex plane unit
+
+    def __init__(self, text: str):
+        """
+        Parameters
+        ----------
+        text :
+            the decoration text (one single line)
+        """
+        self._text = text
+        self._head: InstructionBlock | None = None
+        self._head_items: list[tuple[MathTex, VMobject | None]] = []
+        self._body: list[Decoratable] = []
+        self._width: float
+        self._length_scale: float
+
+    @override
+    def typeset(self, position: NDArray,
+                      ext_point: NDArray,
+                      width: float,
+                      length_scale: float = 1
+                ) -> list[tuple[MathTex, VMobject | None]]:
+        """places this object and typesets its head. Called by the parent."""
+        self._width = width
+        self._length_scale = length_scale
+        self._body = []
+        self._head = InstructionBlock([self._text])
+        self._head_items = self._head.typeset(position, ext_point,
+                                              width, length_scale)
+        return self.typeset_head()
+
+    def typeset_head(self) -> list[tuple[MathTex, VMobject | None]]:
+        """the decoration text and its mark line"""
+        self._placed_head()
+        return self._head_items
+
+    def typeset_instruction(self, instruction: Decoratable) -> Any:
+        """typesets an instruction below the head (or below the previous one),
+        indented by INDENT.
+        """
+        head = self._placed_head()
+        if self._body:
+            position = self._body[-1].get_bottom_anchor()
+            ext_point = self._body[-1].get_bottom_ext_point()
+        else:
+            # just below the head text, one indent to the right
+            position = ext_point = head.c_plane.n2p(self.INDENT - 1j)
+        result = instruction.typeset(position, ext_point,
+                                     self._width - self.INDENT,
+                                     self._length_scale)
+        self._body.append(instruction)
+        return result
+
+    @override
+    def get_anchor(self) -> NDArray:
+        return self._placed_head().get_anchor()
+
+    @override
+    def get_bottom_anchor(self) -> NDArray:
+        """below the last child, but at the left margin of the head"""
+        head = self._placed_head()
+        if not self._body:
+            return head.c_plane.n2p(0 - 1j)
+        anchor = head.get_anchor().copy()
+        anchor[1] = self._body[-1].get_bottom_anchor()[1]
+        return anchor
+
+    @override
+    def get_bottom_ext_point(self) -> NDArray:
+        """the following sibling draws its mark from the head line"""
+        head = self._placed_head()
+        return head.c_plane.n2p(0 - head.top_offset * 1j)
+
+    @override
+    def lines_of_code(self) -> int:
+        return 1 + sum(child.lines_of_code() for child in self._body)
+
+    def _placed_head(self) -> InstructionBlock:
+        if self._head is None:
+            raise RuntimeError("Call typeset() first")
+        return self._head
 
 
 

@@ -1,3 +1,4 @@
+from manim_euclid.procedure_scene import ProcedureScene
 from manim_euclid import (
     Blueprint, BlueprintImg, LabelPosition as LP,
     InstructionBlock, Procedure, 
