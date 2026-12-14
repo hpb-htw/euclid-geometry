@@ -4,7 +4,7 @@ from .blueprint_img import (
     render_manim_scene, render_manim_image
 )
 
-
+from .blueprint_canvas import BlueprintCanvas
 
 
 from .composed_instruction import (
@@ -38,6 +38,7 @@ from .color_brewer import(ColorBrewer)
 __all__ = [
     "Blueprint", "LabelPosition",
     "BlueprintImg", 
+    "BlueprintCanvas",
     "render_manim_image", "render_manim_scene",
     "Procedure", "Decoratable","InstructionBlock", "DecoratorInstruction",
     # Styling

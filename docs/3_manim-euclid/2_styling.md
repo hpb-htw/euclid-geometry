@@ -129,6 +129,13 @@ For a detailed change of style, one can use the function [`manim_euclid.styling`
       heading_level: 2
 
 
+::: manim_euclid.AlgorithmsDecorationLineStyle
+    options:
+      show_root_heading: true
+      heading_level: 2
+
+
+
 ::: manim_euclid.merge
     options:
       show_root_heading: true

@@ -1110,7 +1110,7 @@ class Line:
 
     def  a_x_s(self, d:float, an:float, swap:bool=False)-> TriangleShape:
         r"""
-        counterpart of [`s_x_a`][~.s_x_a]       
+        counterpart of [`s_x_a`][euclid_geometry.Line.s_x_a]
 
         ![LineAXS](../zzz-media/images/LineAXS.png)
 

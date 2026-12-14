@@ -225,7 +225,7 @@ class Style(_FromDict):
     
     """
     scene: SceneStyle = field(default_factory=SceneStyle)
-    """[SceneStyle][manim_euclid] """
+    """[SceneStyle][manim_euclid.SceneStyle] """
     dot: DotStyle = field(default_factory=DotStyle)
     """[DotStyle][manim_euclid.DotStyle] """
     line: LineStyle = field(default_factory=LineStyle)

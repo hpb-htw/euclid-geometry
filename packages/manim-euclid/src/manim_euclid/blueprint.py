@@ -109,7 +109,7 @@ class Blueprint:
 
     def map_points(self, points:list[complex], **kwargs)-> list[Dot]:
         r"""
-        converts a list of complex numbers to [manim.Dot][manim.Dot] on the complex plane.
+        converts a list of complex numbers to [manim.Dot][manim.mobject.geometry.arc.Dot] on the complex plane.
         See [`BlueprintImg.draw_points`][manim_euclid.BlueprintImg.draw_points]
 
 
@@ -131,7 +131,7 @@ class Blueprint:
                              pos:LabelPosition, 
                              **kwargs) -> Tex:
         r"""
-        converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
+        converts a String with Text and Math formulars to a [`Tex`][manim.mobject.text.tex_mobject.Tex].
         The label is placed next to the Dot and is ready to be used in a Scene.
 
         S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
@@ -216,7 +216,7 @@ class Blueprint:
 
     def map_tex_label(self, d:Dot, l:str, pos:LabelPosition|None, **kwargs)-> MathTex:
         r"""
-        converts a String with Text and Math formulars to a [`Tex`][manim.Tex].
+        converts a String with Text and Math formulars to a [`Tex`][manim.mobject.text.tex_mobject.Tex].
         The label is placed next to the Dot and is ready to be used in a Scene.
 
         S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]

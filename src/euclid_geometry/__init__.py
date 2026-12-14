@@ -28,7 +28,8 @@ from .apollonius import Apollonius
 
 from .intersection import (
     intersection_ll,
-    position_lc, intersection_lc
+    position_lc, intersection_lc,
+    intersection_cc
 )
 
 
@@ -53,6 +54,8 @@ __all__ = [
     "intersection_ll",
     "position_lc",
     "intersection_lc",
+    "intersection_cc",
+
 
     # Algebra
     "Vector", "Matrix", "ListPoint",
