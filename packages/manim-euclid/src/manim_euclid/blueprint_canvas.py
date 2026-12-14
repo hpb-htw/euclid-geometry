@@ -1,10 +1,14 @@
-from typing import Callable, Self, Sequence
+from typing import Callable, Self, Sequence, TypeVar
 
 from manim import *
 
 from .blueprint import Blueprint, LabelPosition, TShape
-from .blueprint_img import Z_INDEX_DOT, Z_INDEX_LABEL, LabelT
 from .style import STYLE, merge
+
+Z_INDEX_DOT = 10
+Z_INDEX_LABEL = 15
+
+LabelT = TypeVar("LabelT", bound=Text | MathTex)
 
 LabeledPoint = tuple[complex, str] | tuple[complex, str, LabelPosition | None]
 Extension = float | tuple[float, float | None]
