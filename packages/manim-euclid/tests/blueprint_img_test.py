@@ -87,6 +87,28 @@ def test_add_text_label():
     assert result.is_file()
     # --8<-- [end:BlueprintImgAddTextLabel]
 
+def test_add_text_label_anchor():    
+    # --8<-- [start:BlueprintImgAddTextLabelAnchor]
+    from manim_euclid import (BlueprintImg, Blueprint, STYLE,
+                              render_manim_scene,
+                              LabelPosition as LP)
+    x_range = [0, 3]; y_range = [0, 3.5]
+    axis = Blueprint.make_axis(x_range, y_range, length_scale=0.5)
+    p = 2+3j
+    class Draw(BlueprintImg):
+        def construct(self) -> None:
+            self.setup_axis(axis)
+            self.draw_point(p)
+            d = self.bp.map_point(p)
+            self.add_text_label(d, r"Pkt mit Beschriftung: $\alpha$",
+                                position=LP(r= 1,d=90, a=RIGHT), **{"fill_color": RED})
+            self.add_text_label(d, r"Koordinaten: $2 + 3i$",
+                                position=LP(r= 2  ,d=180, a=DOWN), animation=Create)
+            self.wait()
+    result = render_manim_scene(lambda: Draw(), "BlueprintImgAddTextLabelAnchor")
+    assert result.is_file()
+    # --8<-- [end:BlueprintImgAddTextLabelAnchor]
+
 def test_draw_label():
     # --8<-- [start:BlueprintImgDrawLabel]
     from manim_euclid import (BlueprintImg, Blueprint, STYLE,
@@ -113,7 +135,7 @@ def test_draw_label():
                 label_position = LP(d=t, r=r)
                 # .draw_label use `bp.compute_dot_coordinate`
                 #             to calculate the coordinate of the label.
-                label_coordinate = self.bp.compute_dot_coordinate(pt, label_position)                
+                label_coordinate = Blueprint.compute_axis_offset(label_position)                
                 # position of the label without x-shift, to debug
                 self.draw_point(label_coordinate)
                 

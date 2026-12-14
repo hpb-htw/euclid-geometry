@@ -19,11 +19,11 @@ class LabelPosition(NamedTuple):
     ----------
     r: float
         euclidian distance to the center of the dot
-    dir: float
+    d: float
         Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
     a: np.ndarray
-        anchor of the label (not use now)
-        one of:
+        anchor of the label, that is the edge of the label placed at the offset point 
+        For example LEFT: the label extends to the right. One of:
 
         * LEFT
         * RIGHT
@@ -35,9 +35,9 @@ class LabelPosition(NamedTuple):
         * DR   # Down-right
         * ORIGIN
     x_shift: 
-        shift horizontal **after** apply `(r,dir)`
+        shift horizontal **after** apply `(r,d)`
     y_shift: 
-        shift vertical **after** apply `(r,dir)`
+        shift vertical **after** apply `(r,d)`
     """
     r: float = 0.3
     d:float=45
@@ -90,7 +90,7 @@ class Blueprint:
         r"""
         converts a complex number into a [`manim.Dot`][manim.mobject.geometry.arc.Dot] on the complex plane of this Blueprint
 
-        See [`BluepintImg.draw_point`][manim_euclid.BlueprintImg.draw_point]
+        See [`BlueprintImg.draw_point`][manim_euclid.BlueprintImg.draw_point]
 
         Parameters
         ----------
@@ -110,7 +110,7 @@ class Blueprint:
     def map_points(self, points:list[complex], **kwargs)-> list[Dot]:
         r"""
         converts a list of complex numbers to [manim.Dot][manim.Dot] on the complex plane.
-        See [`BluepintImg.draw_points`][manim_euclid.BlueprintImg.draw_points]
+        See [`BlueprintImg.draw_points`][manim_euclid.BlueprintImg.draw_points]
 
 
         Parameters
@@ -140,7 +140,8 @@ class Blueprint:
         ----------
         d
         l
-        pos
+        pos:
+            position of the label relative to `d`, in Scene Units
         kwargs
 
         Returns
@@ -152,13 +153,8 @@ class Blueprint:
         label_config = merge(style, kwargs).to_dict()
         label = Tex(l, **label_config)
         pos = pos or LabelPosition()
-
-        x_dir = np.cos(np.deg2rad(pos.d))
-        y_dir = np.sin(np.deg2rad(pos.d))
-        offset = pos.r * np.array([x_dir, y_dir, 0])
-        # label.move_to( d.get_center() + offset )
-        p = Dot( d.get_center() + offset )
-        label.next_to(p, buff=0.0, aligned_edge=pos.a)
+        
+        label.move_to(d.get_center() + self.compute_scene_offset(pos), aligned_edge=pos.a)
         return label
 
     def map_str_label(self, p:complex,
@@ -172,12 +168,12 @@ class Blueprint:
         Parameters
         ----------
         p : complex
-            where to place label
+            where to place label 
         l : str
             content of label, is used automatically as TeX-String.
         pos : LabelPosition, 
             Postion relative to `p`; 
-            `pos.r` is relative to axis-coordinate (in context of the complex_plane)
+            Lengths are relative to axis-coordinate (in context of the complex_plane)
         label_kwargs: dict
             L&F-configuration for label
         Returns
@@ -188,31 +184,35 @@ class Blueprint:
         style = STYLE.label
         label_config = merge(style, label_kwargs).to_dict()
         label = Tex(l, **label_config)        
-        label_position = self.compute_dot_coordinate(p, pos)
-        label.move_to(self.complex_plane.n2p(label_position))
+        label_position = p + Blueprint.compute_axis_offset(pos)
+        label.move_to(self.complex_plane.n2p(label_position), aligned_edge=pos.a)
         return label
 
-    def compute_dot_coordinate(self, pt:complex, pos:LabelPosition) -> complex:
-        """Compute coordinate from a complex number and a given position relative to the 
-        complex number. This method takes care of length scalar of the complex plane.
+    @staticmethod
+    def compute_axis_offset(pos:LabelPosition) -> complex:
+        """Offset of a label from its anchor, in axis units.
 
         Parameters
         ----------
-        pt : complex
-            _description_
-        pos : LabelPosition
-            _description_
+        pos
+            label position; `r`, `x_shift` and `y_shift` are in axis units
 
         Returns
         -------
-        np.ndarray
-            _description_
+        complex
+            the offset, to be added to the anchor point
         """
         angle = pos.d * DEGREES
         direction = pos.r * (math.cos(angle) + math.sin(angle)*1j)
-        shift = pos.x_shift + pos.y_shift*1j  
-        direction = direction + shift
-        return pt + direction
+        shift = pos.x_shift + pos.y_shift*1j        
+        return direction + shift
+
+    @staticmethod
+    def compute_scene_offset(pos: LabelPosition) -> np.ndarray:
+        """Offset of a label from its anchor, in scene units."""
+        offset = Blueprint.compute_axis_offset(pos)
+        return np.array([offset.real, offset.imag, 0])
+
 
     def map_tex_label(self, d:Dot, l:str, pos:LabelPosition|None, **kwargs)-> MathTex:
         r"""
@@ -221,13 +221,13 @@ class Blueprint:
 
         S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
 
-        Bug: align_edge and anchor do not work well together
 
         Parameters
         ----------
         d
         l
-        pos
+        pos:
+            position of the label relative to `d`, in scene units
         kwargs
 
         Returns
@@ -239,10 +239,7 @@ class Blueprint:
         label_config = merge(style, kwargs).to_dict()
         label = MathTex(l, **label_config)
         pos = pos or LabelPosition()
-        x_dir = np.cos(np.deg2rad(pos.d))
-        y_dir = np.sin(np.deg2rad(pos.d))
-        offset = pos.r * np.array([x_dir, y_dir, 0])
-        label.move_to( d.get_center() + offset )        
+        label.move_to(d.get_center() + self.compute_scene_offset(pos), aligned_edge=pos.a)
         return label
 
     def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
@@ -319,7 +316,7 @@ class Blueprint:
         
 
 
-    def map_vector(self,v_ab:tuple[complex,complex]|TShape, **vector_kwargs)-> Line:
+    def map_vector(self,v_ab:tuple[complex,complex]|TShape, **vector_kwargs)-> Arrow:
         r"""
 
         Parameters
@@ -330,7 +327,8 @@ class Blueprint:
             look-and-feel of a vector
         Returns
         -------
-            Line runs through a pair of points (tail, head)
+        Arrow:
+            Arrow runs through a pair of points (tail, head)
         """        
         if isinstance(v_ab, tuple):
             pa, pb=v_ab
@@ -355,17 +353,17 @@ class Blueprint:
         return polygon
 
     def map_circle(self, circle:tuple[complex, complex]|TShape, **circle_kwarg)-> Circle:
-        """_summary_
+        r"""converts a circle given by its center point and through point to a Manim Circle.
 
         Parameters
         ----------
         circle : tuple[complex, complex] | TShape
-            a tuple of center and though points or an object whose `get()` method return that tuple.
+            a tuple of center and through points or an object whose `get()` method return that tuple.
 
         Returns
         -------
-        Circle
-            _description_
+        Circle:
+            Manim Circle
         """
         if isinstance(circle, tuple):
             center, through = circle
@@ -389,7 +387,7 @@ class Blueprint:
         circle : tuple[complex, complex] | TShape
             center and through-point of the compass trace
         d : float | tuple[float,float]
-            the delta-angle before and after the vector (center, though)
+            the delta-angle before and after the vector (center, through)
         compass_style : dict, optional
             L&F style for compass trace
         arrow_style : dict, optional
@@ -409,6 +407,8 @@ class Blueprint:
             d1, d2 = d,d            
         elif isinstance(d, tuple):
             d1, d2 = d
+        else:
+            raise TypeError(f"d must be a float or a tuple, got {type(d).__name__}")
         c = self.complex_plane.n2p(center)  # center coordinate of trace arc
         t = self.complex_plane.n2p(through) # through-point of the trace arc
         v = t - c                           # a vector from center to through-point
@@ -464,16 +464,14 @@ class Blueprint:
             axis.
         to_edge:
             align the (imaginary) edge of the axis to the edge of the scene,
-            possible values are `TOP`, `DOWN`, `RIGHT`, `LEFT`
+            possible values are `UP`, `DOWN`, `RIGHT`, `LEFT`
 
         Returns
         -------
         (ComplexPlane,Vgroup)
         """
         x_length = x_range[1] - x_range[0]
-        y_length = y_range[1] - y_range[0]
-        _x_range = [*x_range]
-        _y_range = [*y_range]
+        y_length = y_range[1] - y_range[0]        
         complex_plane = ComplexPlane(
             x_range=[*x_range, 1], x_length=x_length * length_scale,
             y_range=[*y_range, 1], y_length=y_length * length_scale,
@@ -488,13 +486,12 @@ class Blueprint:
         complex_plane.add_coordinates(*xs, *ys)
         grid = integer_grid(complex_plane, extend_x, extend_y)
         # set position by move_to (Not work with ticks by scale)
+        old_origin = complex_plane.n2p(0)
         if move_to is not None:
-            complex_plane.move_to(move_to)
-            grid.move_to(move_to)
-            #ticks.move_to(move_to)
-        elif to_edge is not None: # or by to_egde
+            complex_plane.move_to(move_to)            
+        elif to_edge is not None: # or by to_edge
             complex_plane.to_edge(to_edge)
-            grid.to_edge(to_edge)            
+        grid.shift(complex_plane.n2p(0) - old_origin)
         return (complex_plane, grid)
 
     pass

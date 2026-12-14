@@ -1,7 +1,7 @@
 import os
 import logging
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Callable, Sequence, Self, TypeVar
 
 from .style import STYLE, merge
 from .blueprint import Blueprint, LabelPosition, TShape
@@ -15,6 +15,8 @@ Z_INDEX_LABEL = 15
 
 # environ variable to set if also write png 
 _WRITE_PNG = "MNE_WRITE_PNG"
+
+LabelT = TypeVar("LabelT", bound=Text | MathTex)
 
 Animator = Callable[..., Animation]
 
@@ -55,7 +57,7 @@ class BlueprintImg(Scene):
 
     def setup_axis(self, axis:tuple[ComplexPlane, VGroup], 
                          add_coordinates:bool=False, 
-                         add_grid:bool=True):
+                         add_grid:bool=True) -> Self:
         r"""
 
         the axis can be obtained by [`Blueprint.make_axis`][manim_euclid.Blueprint.make_axis]
@@ -85,7 +87,7 @@ class BlueprintImg(Scene):
 
     def draw_point(self, p:complex, 
                          animation:type[Animation]|None=None, 
-                         **kwargs) :
+                         **kwargs)  -> Self:
         r"""
         Draws a point on the complex plane of this scene.
 
@@ -120,7 +122,7 @@ class BlueprintImg(Scene):
 
     def draw_points(self, p:list[complex], 
                           animation:type[Animation]|None=None, 
-                          **kwargs) :
+                          **kwargs)  -> Self:
         r"""
         Draws a list of Points on the complex plane at the same time.
 
@@ -155,7 +157,7 @@ class BlueprintImg(Scene):
 
     def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str],
                                  animation:type[Animation]|None=None,
-                                 dot_kwargs:dict={}, label_kwargs:dict={}):
+                                 dot_kwargs:dict={}, label_kwargs:dict={})  -> Self:
         r"""
 
         <video controls 
@@ -173,7 +175,7 @@ class BlueprintImg(Scene):
         point:
             * Point to be drawn
             * Its label
-            * Position of its label, `None` per default
+            * Position of its label, `None` per default. Length in position is scene unit
         animation:
             Manim Animation if any
         dot_kwargs:
@@ -199,7 +201,7 @@ class BlueprintImg(Scene):
 
     def draw_labeled_points(self,
             points_with_label:Sequence[tuple[complex,str,LabelPosition|None]|tuple[complex,str]],
-            animation:type[Animation]|None=None, **dot_config_kwargs):
+            animation:type[Animation]|None=None, **dot_config_kwargs) -> Self:
         r"""
 
         <video controls 
@@ -214,8 +216,9 @@ class BlueprintImg(Scene):
 
         Parameters
         ----------
-        points_with_label
-        animation
+        points_with_label:
+            the length in `LabelPosition` is scene units
+        animation:
         dot_config_kwargs:
             L&F of drawn points
 
@@ -242,9 +245,9 @@ class BlueprintImg(Scene):
         return self
 
 
-    def add_label(self, dot:Dot, label:Text|MathTex,
+    def add_label(self, dot:Dot, label:LabelT,
                   position:LabelPosition=LabelPosition(),
-                  animation:type[Animation]|None=None):
+                  animation:type[Animation]|None=None) -> LabelT:
         """add a label next to a dot. (Low-level API to make annoying videos; Don't use it)
 
         Usage:
@@ -266,17 +269,15 @@ class BlueprintImg(Scene):
         label
             a Manim Label
         position
-            position of the label relative to center of dot
+            position of the label relative to center of dot, in scene units
         animation
 
         Returns
         -------
         the label
         """
-        x_dir = np.cos(np.deg2rad(position.d))
-        y_dir = np.sin(np.deg2rad(position.d))
-        offset = position.r * np.array([x_dir, y_dir, 0])
-        label.move_to(dot.get_center() + offset)
+        offset = Blueprint.compute_scene_offset(position)
+        label.move_to(dot.get_center() + offset, aligned_edge=position.a)
         label.set_z_index(Z_INDEX_LABEL)
         if animation is None:
             self.add(label)
@@ -304,7 +305,8 @@ class BlueprintImg(Scene):
         ----------
         dot
         tex
-        position
+        position:
+            length in Position is scene units
         animation
         kwargs
 
@@ -336,12 +338,14 @@ class BlueprintImg(Scene):
 
         Parameters
         ----------
-        dot
-        text
-        position
-            `position.r` is used as **absolute** value (calculated *without* taking care of axis's length scale)!
-        animation
-        kwargs
+        dot:
+        text:
+        position:
+            length in `position` is in Scene Units. 
+            That means `position.r` is interpreted as **absolute** value (calculated *without* taking care of axis's length scale)!
+        animation:
+        kwargs:
+            forwards to constructor of `Tex`-label
 
         Returns
         -------
@@ -360,9 +364,9 @@ class BlueprintImg(Scene):
                          label:str, 
                          position:LabelPosition=LabelPosition(),
                          animation:type[Animation]|None = None,
-                         **label_kwargs ):
+                         **label_kwargs) -> Self:
         """Draws a Tex-String as label at the given point with relative position.
-        This method is useful to draw multiple label around a given point.
+        This method is useful to draw multiple labels around a given point.
 
         The example below shows some labels with difference `LP` values around the given point.
 
@@ -379,7 +383,7 @@ class BlueprintImg(Scene):
         label : str
             content of label
         position : LabelPosition, optional
-            relative position to pt
+            relative position to `pt`, in axis units.
         animation : type[Animation] | None, optional
             Manim Animation, if any
         
@@ -403,7 +407,7 @@ class BlueprintImg(Scene):
                   k:tuple[float,float|None]|float=(0.2,None),
                   k_is_relative=True,
                   animation:type[Animation]|None=None,
-                  **kwargs):
+                  **kwargs) -> Self:
         r"""
         Bei default k is relative:
 
@@ -464,7 +468,7 @@ class BlueprintImg(Scene):
                    k:tuple[float|int,float|int|None]|float|int=(0.2,None),
                    k_is_relative=True,
                    animation:type[Animation]|None=None,
-                   **kwargs):
+                   **kwargs) -> Self:
         r"""Draws a list of lines at the same time.
 
         <video controls 
@@ -505,7 +509,7 @@ class BlueprintImg(Scene):
         return self
 
     def draw_segment(self, ab:tuple[complex, complex] | TShape, 
-                animation:type[Animation]|None=None, **kwargs):
+                animation:type[Animation]|None=None, **kwargs) -> Self:
         r"""
 
         <video controls 
@@ -536,7 +540,7 @@ class BlueprintImg(Scene):
         return self
 
     def draw_segments(self, abs:list[tuple[complex,complex]|TShape],
-                      animation:type[Animation]|None=None, **kwargs):
+                      animation:type[Animation]|None=None, **kwargs) -> Self:
         r"""
 
         <video controls 
@@ -569,7 +573,7 @@ class BlueprintImg(Scene):
 
     def draw_vector(self, v_ab:tuple[complex,complex]|TShape, 
                           animation:type[Animation]|None=None, 
-                          **kwargs):
+                          **kwargs) -> Self:
         r"""
 
         <video controls 
@@ -606,7 +610,7 @@ class BlueprintImg(Scene):
                                   position:LabelPosition=LabelPosition(),
                                   animation:type[Animation]|None=None,
                                   vector_style:dict={}, 
-                                  label_style:dict={}):
+                                  label_style:dict={}) -> Self:
         r"""
 
         <video controls 
@@ -627,8 +631,8 @@ class BlueprintImg(Scene):
             label for vector ab
         proportion
             where on vector ab should the label be placed
-        position
-            how should the label be placed
+        position:            
+            how should the label be placed. Length in `position` is in Scene Units. 
         animation
             how to animate the vector, None = no animation, just add to scene
         vector_style
@@ -658,7 +662,7 @@ class BlueprintImg(Scene):
 
     def draw_polygon(self, points:list[complex], 
                            animation:type[Animation]|None=None, 
-                           **kwargs):
+                           **kwargs) -> Self:
         r"""
 
         <video controls 
@@ -691,7 +695,7 @@ class BlueprintImg(Scene):
 
     def draw_circle(self, circle:tuple[complex, complex]|TShape,
                           animation:type[Animation]|None=None, 
-                          **kwargs):
+                          **kwargs) -> Self:
         r"""
 
         <video controls 
@@ -727,7 +731,7 @@ class BlueprintImg(Scene):
 
     def draw_circles(self, circles:Sequence[tuple[complex, complex]|TShape],
                            animation:type[Animation]|None=None, 
-                           **kwargs) :
+                           **kwargs) -> Self:
         r"""
 
         <video controls 
@@ -764,7 +768,7 @@ class BlueprintImg(Scene):
                         draw_arrow_at_position:float=-1,
                         animation_time:float=0, 
                         compass_style:dict={},                    
-                        arrow_style:dict={}) :
+                        arrow_style:dict={}) -> Self:
         r"""Draw a compass trace with center point and through a point.
         The arc is drawn at constant speed over `animation_time` seconds, after a short pause of 0.125 s.
 
