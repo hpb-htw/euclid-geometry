@@ -16,7 +16,15 @@
 
 ## Construct the mediator of a segment
 
-(TODO)
+<video controls 
+    poster="../zzz-media/images/Misenk.png"
+    width="100%">
+    <source src="./zzz-media/videos/Misenk.mp4" type="video/mp4">
+</video>
+
+```python
+--8<-- "docs/examples/misenk.py:"
+```
 
 ## Construct the tangents from a point outside of a circle
 

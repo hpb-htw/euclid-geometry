@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    
+    "manim-euclid"
 ]
 
 [build-system]
@@ -21,6 +21,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "sybil>=10.1.0",
     "zensical>=0.0.73",
+    "ruff",
 ]
 
 [tool.uv.sources]

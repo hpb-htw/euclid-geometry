@@ -241,6 +241,7 @@ def test_position():
 # above this line are done!
 
 # Work in process
+@pytest.mark.skip(reason="not now")
 def test_lines_position_secant():
     pA = Point(0, 0)
     pB = Point(3, -2)

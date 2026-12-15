@@ -1,7 +1,6 @@
 from manim_euclid.procedure_scene import ProcedureScene
 from manim_euclid import (
-    Blueprint, BlueprintImg, LabelPosition as LP,
-    InstructionBlock, Procedure, 
+    Blueprint, BlueprintImg, LabelPosition as LP,    
     STYLE
 )
 from euclid_geometry.intersection import (
@@ -13,6 +12,7 @@ from euclid_geometry import (
 )
 
 import manim as mn
+
 
 pA = Point(1, 2)
 pB = Point(5.5, 4)
@@ -29,70 +29,50 @@ axis = Blueprint.make_axis(
     to_edge=mn.RIGHT
 )
 
-class ProcMisenk(BlueprintImg):
+class ProcMisenk(BlueprintImg, ProcedureScene):    
     def construct(self):
         self.camera.background_color = STYLE.scene.background_color  # ty: ignore[invalid-assignment]
         self.setup_axis(axis, add_coordinates=False, add_grid=False)
 
-        position = 7*mn.LEFT + 3*mn.UP
-        proc = Procedure(
-            r"m := \procname{misenk}(A, B)",
-            r"\gegeben A, B",
-            position,
-            5,
-            length_scale=0.65
+        title = r"m := \procname{misenk}(A, B)"
+        parameter = r"\gegeben A, B"
+        instructions = [
+            lambda : self.draw_parameters(),
+            r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
+            r"#(to ensure that $k_1$ and $k_2$",
+            r"#intersect at two distinct points.)",
+            r"k_1 := \procname{kr}(A, r)",
+            self.draw_k1,
+            r"k_2 := \procname{kr}(B, r)",
+            self.draw_k2,
+            r"\{C, D\} := k_1 \cap k_2",
+            self.draw_intersections,
+            r"m := CD",
+            self.draw_misenk,
+            r"\qed"
+        ]
+        self.play_procedure(title, parameter, instructions,
+            position=3*mn.UP + 7*mn.LEFT,
+            scale=0.6
         )
-        # title and parameters
-        title, param = proc.typeset_head()
-        self.play(mn.FadeIn(title),
-                  mn.FadeIn(param) )
+
+    def draw_parameters(self):
         self.draw_labeled_points([
             (pA, "A", LP(d=90)), (pB, "B", LP(d=90))
         ])
         self.draw_line(lAB)
-        #self.play( mn.Create(ext_line) )
-        
-        # step by step drawing
-        define_r_text = ([
-            r"r \in \realSet; r > \nicefrac{\segment{AB}}{2}",
-            r"#(to ensure that $k_1$ and $k_2$",
-            r"#intersect at two distinct points.)"
-        ], None)
-        # No animation for define_r_text => None
-        
-        def draw_k1():
-            self.draw_compass( (pA, pC), d = (-5, -5), animation_time=0.25 )
-            self.draw_compass( (pA, pD), d=  (-5, -5), animation_time=0.25 )
-        circle_1_text = ([r"k_1 := \procname{kr}(A, r)"], draw_k1)
+    
+    def draw_k1(self):
+        self.draw_compass( (pA, pC), d = (-5, -5), animation_time=1 )
+        self.draw_compass( (pA, pD), d=  (-5, -5), animation_time=1 )
 
-        def draw_k2():
-            self.draw_compass( (pB, pC), d = (5, 5), animation_time=0.25 )
-            self.draw_compass( (pB, pD), d = (5, 5), animation_time=0.25 )
-        circle_2_text = ([r"k_2 := \procname{kr}(B, r)"], draw_k2)
-        
-        def draw_intersections():
-            self.draw_labeled_point( (pC, "C", LP(d=30)), animation=mn.FadeIn)
-            self.draw_labeled_point( (pD, "D", LP(d=30)), animation=mn.FadeIn)
-        intersections = ([r"\{C, D\} := k_1 \cap k_2"], draw_intersections)
-        
-        def draw_misenk():
-            self.draw_line(lm, animation=mn.Create)
-        misenk_text = ([r"m := CD"], draw_misenk)
+    def draw_k2(self):
+        self.draw_compass( (pB, pC), d = (5, 5), animation_time=1 )
+        self.draw_compass( (pB, pD), d = (5, 5), animation_time=1 )
+    
+    def draw_intersections(self):
+        self.draw_labeled_point( (pC, "C", LP(d=30)), animation=mn.FadeIn)
+        self.draw_labeled_point( (pD, "D", LP(d=30)), animation=mn.FadeIn)
 
-        instruction_blocks = [define_r_text, circle_1_text, circle_2_text, intersections, misenk_text]
-        
-        for (cmds, draw) in instruction_blocks:
-            ib = InstructionBlock(cmds)
-            ins = proc.typeset_instruction(ib)
-            self.play(mn.Succession(
-                InstructionBlock.animate_instructions(ins)
-            ))
-            if draw is not None: draw()
-
-        qed,mark = proc.typeset_qed()
-        self.play(mn.Create(mark,rate_func=mn.linear))
-        self.play(mn.FadeIn(qed))
-
-        self.wait()
-
-
+    def draw_misenk(self):
+        self.draw_line(lm, animation=mn.Create)

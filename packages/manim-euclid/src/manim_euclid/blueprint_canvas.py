@@ -72,8 +72,8 @@ class BlueprintCanvas:
     # -------------------------------------
     # helpers
     # -------------------------------------
-    def _show(self, *mobjects: Mobject,
-              animation: type[Animation] | None = None) -> Self:
+    def _show(self, *mobjects: VMobject,
+                     animation: type[Animation] | None = None) -> Self:
         """Add the objects to the scene, or animate them together."""
         if animation is None:
             self.scene.add(*mobjects)
@@ -91,12 +91,13 @@ class BlueprintCanvas:
         return k
 
     def _labeled_dot(self, point: LabeledPoint,
-                     dot_kwargs: dict | None = None,
-                     label_kwargs: dict | None = None) -> tuple[Dot, MathTex]:
+                     dot_kwargs: dict={},
+                     label_kwargs: dict={}) -> tuple[Dot, MathTex]:
         p, text = point[0], point[1]
         pos = point[2] if len(point) == 3 else None
-        dot, label = self.bp.map_labeled_point(
-            (p, text, pos), dot_kwargs=dot_kwargs, label_kwargs=label_kwargs)
+        dot, label = self.bp.map_labeled_point((p, text, pos), 
+                                                dot_kwargs=dot_kwargs, 
+                                                label_kwargs=label_kwargs)
         dot.set_z_index(Z_INDEX_DOT)
         label.set_z_index(Z_INDEX_LABEL)
         return dot, label
@@ -167,8 +168,8 @@ class BlueprintCanvas:
 
     def draw_labeled_point(self, point: LabeledPoint,
                            animation: type[Animation] | None = None,
-                           dot_kwargs: dict | None = None,
-                           label_kwargs: dict | None = None) -> Self:
+                           dot_kwargs: dict ={},
+                           label_kwargs: dict ={}) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintCanvasDrawLabeledPoint.png"

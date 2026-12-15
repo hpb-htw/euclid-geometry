@@ -1,6 +1,6 @@
 from numpy.typing import NDArray
 import math
-from typing import NamedTuple, Protocol, Callable
+from typing import NamedTuple, Protocol, Callable, Sequence
 
 import numpy as np
 from manim import *
@@ -107,7 +107,7 @@ class Blueprint:
         dot = Dot(self.complex_plane.n2p(p), **dot_config)
         return dot
 
-    def map_points(self, points:list[complex], **kwargs)-> list[Dot]:
+    def map_points(self, points:Sequence[complex], **kwargs)-> list[Dot]:
         r"""
         converts a list of complex numbers to [manim.Dot][manim.mobject.geometry.arc.Dot] on the complex plane.
         See [`BlueprintImg.draw_points`][manim_euclid.BlueprintImg.draw_points]

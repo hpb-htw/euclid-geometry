@@ -2,6 +2,11 @@
 
 ## Linux
 
+!!! warning "Not yet published"
+    These packages are not yet published in PyPi!
+
+This should work in the future:
+
 ```shell
 python -m venv .venv
 source .venv/bin/activate

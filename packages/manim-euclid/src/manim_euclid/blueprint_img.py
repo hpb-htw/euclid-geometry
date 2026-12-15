@@ -126,7 +126,10 @@ class BlueprintImg(Scene):
         self.canvas.draw_points(p, animation, **kwargs)
         return self
 
-    def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str], animation:type[Animation]|None=None, dot_kwargs:dict|None=None, label_kwargs:dict|None=None) -> Self:
+    def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str], 
+                                 animation:type[Animation]|None=None, 
+                                 dot_kwargs:dict = {}, 
+                                 label_kwargs:dict = {}) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLabeledPoint.png"
@@ -306,7 +309,10 @@ class BlueprintImg(Scene):
         self.canvas.draw_label(pt, label, position, animation, **label_kwargs)
         return self
 
-    def draw_line(self, ab:tuple[complex,complex]|TShape, k:tuple[float,float|None]|float=(0.2,None), k_is_relative=True, animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_line(self, ab:tuple[complex,complex]|TShape, 
+                        k:tuple[float,float|None]|float=(0.2,None), 
+                        k_is_relative=True, 
+                        animation:type[Animation]|None=None, **kwargs) -> Self:
         r"""
         Bei default k is relative:
 
@@ -353,7 +359,11 @@ class BlueprintImg(Scene):
         self.canvas.draw_line(ab, k, k_is_relative, animation, **kwargs)
         return self
 
-    def draw_lines(self, ab:list[tuple[complex,complex]|TShape], k:tuple[float,float|None]|float=(0.2,None), k_is_relative=True, animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_lines(self, ab:list[tuple[complex,complex]|TShape], 
+                         k:tuple[float,float|None]|float=(0.2,None), 
+                         k_is_relative=True, 
+                         animation:type[Animation]|None=None, 
+                         **kwargs) -> Self:
         r"""
         Draws a list of lines at the same time.
 
@@ -381,7 +391,9 @@ class BlueprintImg(Scene):
         self.canvas.draw_lines(ab, k, k_is_relative, animation, **kwargs)
         return self
 
-    def draw_segment(self, ab:tuple[complex,complex]|TShape, animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_segment(self, ab:tuple[complex,complex]|TShape, 
+                           animation:type[Animation]|None=None, 
+                           **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawSegment.png"
@@ -406,7 +418,9 @@ class BlueprintImg(Scene):
         self.canvas.draw_segment(ab, animation, **kwargs)
         return self
 
-    def draw_segments(self, abs:list[tuple[complex,complex]|TShape], animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_segments(self, abs:list[tuple[complex,complex]|TShape], 
+                            animation:type[Animation]|None=None, 
+                            **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawSegments.png"
@@ -431,7 +445,9 @@ class BlueprintImg(Scene):
         self.canvas.draw_segments(abs, animation, **kwargs)
         return self
 
-    def draw_vector(self, v_ab:tuple[complex,complex]|TShape, animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_vector(self, v_ab:tuple[complex,complex]|TShape, 
+                          animation:type[Animation]|None=None, 
+                          **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawVector.png"
@@ -457,7 +473,11 @@ class BlueprintImg(Scene):
         self.canvas.draw_vector(v_ab, animation, **kwargs)
         return self
 
-    def draw_labeled_vector(self, v_ab:tuple[complex,complex]|TShape, l:str, proportion:float=0.5, position:LabelPosition=LabelPosition(), animation:type[Animation]|None=None, vector_style:dict|None=None, label_style:dict|None=None) -> Self:
+    def draw_labeled_vector(self, v_ab:tuple[complex,complex]|TShape, l:str, 
+                                  proportion:float=0.5, position:LabelPosition=LabelPosition(), 
+                                  animation:type[Animation]|None=None, 
+                                  vector_style:dict|None=None, 
+                                  label_style:dict|None=None) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLabeledVector.png"
@@ -518,7 +538,9 @@ class BlueprintImg(Scene):
         self.canvas.draw_polygon(points, animation, **kwargs)
         return self
 
-    def draw_circle(self, circle:tuple[complex,complex]|TShape, animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_circle(self, circle:tuple[complex,complex]|TShape, 
+                          animation:type[Animation]|None=None, 
+                          **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawCircle.png"
@@ -546,7 +568,9 @@ class BlueprintImg(Scene):
         self.canvas.draw_circle(circle, animation, **kwargs)
         return self
 
-    def draw_circles(self, circles:Sequence[tuple[complex,complex]|TShape], animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_circles(self, circles:Sequence[tuple[complex,complex]|TShape], 
+                           animation:type[Animation]|None=None, 
+                           **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawCircles.png"
@@ -571,7 +595,12 @@ class BlueprintImg(Scene):
         self.canvas.draw_circles(circles, animation, **kwargs)
         return self
 
-    def draw_compass(self, circle:tuple[complex,complex]|TShape, d:float|tuple[float,float], draw_arrow_at_position:float=-1, animation_time:float=0, compass_style:dict|None=None, arrow_style:dict|None=None) -> Self:
+    def draw_compass(self, circle:tuple[complex,complex]|TShape, 
+                           d:float|tuple[float,float], 
+                           draw_arrow_at_position:float=-1, 
+                           animation_time:float=0, 
+                           compass_style:dict|None=None, 
+                           arrow_style:dict|None=None) -> Self:
         r"""
         Draw a compass trace with center point and through a point.
         The arc is drawn at constant speed over `animation_time` seconds, after a short pause of 0.125 s.

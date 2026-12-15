@@ -5,8 +5,7 @@ from manim_euclid import (
     Blueprint, 
     STYLE,
     render_manim_image, render_manim_scene, merge,
-    BlueprintImg, 
-    Procedure, Decoratable, InstructionBlock, DecoratorInstruction
+    BlueprintImg
 )
 
 def test_pkol():
@@ -52,8 +51,7 @@ def test_kolger():
         def construct(self):
             self.camera.background_color = STYLE.scene.background_color  # ty: ignore[invalid-assignment]
             instructions: list[Item] = [
-                r"S\in s \text{~beliebig~} (S \neq A_1 A_2 \cap s) \text{~mit~} Z \in A_1 A_2",
-                # r"# mit $Z \in A_1 A_2$",
+                r"S\in s \text{~beliebig~} (S \neq A_1 A_2 \cap s) \text{~mit~} Z \in A_1 A_2",                
                 r"# parallel:",
                 Row([
                     Column([

@@ -1,6 +1,8 @@
 # Euclid Geometry
 
-**Draft**
+
+!!! warning "Draft version"
+    These packages are in **Draft** stage.
 
 This package implements a 2D geometry engine designed to make it easier to
 construct classical Euclidean figures.
