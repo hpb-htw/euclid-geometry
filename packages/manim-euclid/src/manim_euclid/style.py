@@ -1,9 +1,8 @@
-#from .color_brewer import LiveColor, ColorData
 from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, field, fields, is_dataclass, asdict, replace
-from typing import Any, Final, Self, get_type_hints, Iterator, Mapping, Generator
+from typing import Any, Final, Self, get_type_hints, Iterator, Mapping, Generator, NamedTuple
 
 import manim as mm
 from manim import ArrowTriangleFilledTip, ManimColor
@@ -306,6 +305,26 @@ def merge(base: Any, overrides: Mapping[str, Any]) -> "Dataclass":
             changes[key] = value
     return replace(base, **changes)
 
+class _Palette(NamedTuple):
+    objects: cb.ColorScheme
+    deco: cb.ColorScheme
+
+_palette: ContextVar[_Palette] = ContextVar("palette", default=_Palette(COLOR_MAP, COLOR_DECO_MAP))
+
+
+def _rebind_colors(obj, palette: _Palette):
+    """Copy of the dataclass `obj`, in which every palette color is bound to `palette`."""
+    changes = {}
+    for f in fields(obj):
+        value = getattr(obj, f.name)
+        if isinstance(value, cb.LiveColor):
+            scheme = palette.deco if value.name in cb.DECORATIONS else palette.objects
+            changes[f.name] = cb.LiveColor(scheme, value.name)
+        elif is_dataclass(value) and not isinstance(value, type):
+            changes[f.name] = _rebind_colors(value, palette)
+    return replace(obj, **changes)
+
+
 @contextmanager
 def styling(style: Style) -> Generator[Style]:
     """customize styling. Usage:
@@ -315,9 +334,31 @@ def styling(style: Style) -> Generator[Style]:
     ```
 
     """
-    effective = deepcopy(merge(_current.get(), style))
+    effective = _rebind_colors(deepcopy(merge(_current.get(), style)), _palette.get())
     token = _current.set(effective)
     try:
         yield effective
     finally:
         _current.reset(token)
+
+
+@contextmanager
+def color_scheme(palette: "cb.ColorData | str") -> Generator[Style]:
+    """Use another color palette inside the `with` block.
+
+    Parameters
+    ----------
+    palette:
+        a `ColorData`, e.g. `ColorBrewer().GINGER`, or its name, e.g. `"ginger"`
+    """
+    if isinstance(palette, str):
+        palette = getattr(cb.ColorBrewer(), palette.upper())
+    new = _Palette(cb.ColorScheme(cb.OBJECTS, palette.color_objects),
+                   cb.ColorScheme(cb.DECORATIONS, palette.color_deco))
+    style_token = _current.set(_rebind_colors(_current.get(), new))
+    palette_token = _palette.set(new)
+    try:
+        yield _current.get()
+    finally:
+        _palette.reset(palette_token)
+        _current.reset(style_token)
