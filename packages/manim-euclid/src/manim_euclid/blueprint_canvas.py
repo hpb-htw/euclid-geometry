@@ -10,8 +10,12 @@ Z_INDEX_LABEL = 15
 
 LabelT = TypeVar("LabelT", bound=Text | MathTex)
 
-LabeledPoint = tuple[complex, str] | tuple[complex, str, LabelPosition | None]
-Extension = float | tuple[float, float | None]
+LabeledPoint = tuple[complex, str] | tuple[complex, str, LabelPosition]
+"""A pair of `(complex, str)` or a triple of `(complex, str, LabelPosition)` 
+which represents a Point and its label."""
+
+Extension = float | tuple[float, float]
+"""A `float` or a pair of (`float`, `float`). Extension of drawn segment of a Line."""
 
 
 class BlueprintCanvas:
@@ -83,11 +87,9 @@ class BlueprintCanvas:
         return self
 
     @staticmethod
-    def _normalize_k(k: Extension) -> tuple[float, float | None]:
+    def _normalize_k(k: Extension) -> tuple[float, float]:
         if isinstance(k, float | int):
             return (k, k)
-        if len(k) == 1:
-            return (k[0], k[0])
         return k
 
     def _labeled_dot(self, point: LabeledPoint,
@@ -199,9 +201,9 @@ class BlueprintCanvas:
         dot, label = self._labeled_dot(point, dot_kwargs, label_kwargs)
         return self._show(dot, label, animation=animation)
 
-    def draw_labeled_points(self, points_with_label: Sequence[LabeledPoint],
-                            animation: type[Animation] | None = None,
-                            **dot_config_kwargs) -> Self:
+    def draw_labeled_points(self, labeled_points: Sequence[LabeledPoint],
+                                  animation: type[Animation] | None = None,
+                                  **dot_config_kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintCanvasDrawLabeledPoints.png"
@@ -226,7 +228,7 @@ class BlueprintCanvas:
         self
         """
         groups = [VGroup(*self._labeled_dot(point, dot_config_kwargs))
-                  for point in points_with_label]
+                  for point in labeled_points]
         return self._show(*groups, animation=animation)
 
     # -------------------------------------
@@ -379,7 +381,7 @@ class BlueprintCanvas:
     # lines and vectors
     # -------------------------------------
     def draw_line(self, ab: tuple[complex, complex] | TShape,
-                  k: Extension = (0.2, None),
+                  k: Extension = 0.2,
                   k_is_relative: bool = True,
                   animation: type[Animation] | None = None,
                   **kwargs) -> Self:
@@ -430,7 +432,7 @@ class BlueprintCanvas:
         return self._show(line, animation=animation)
 
     def draw_lines(self, ab: Sequence[tuple[complex, complex] | TShape],
-                   k: Extension = (0.2, None),
+                   k: Extension = 0.2,
                    k_is_relative: bool = True,
                    animation: type[Animation] | None = None,
                    **kwargs) -> Self:
@@ -463,9 +465,9 @@ class BlueprintCanvas:
                  for line in ab]
         return self._show(*lines, animation=animation)
 
-    def draw_segment(self, ab: tuple[complex, complex] | TShape,
-                     animation: type[Animation] | None = None,
-                     **kwargs) -> Self:
+    def draw_segment(self, segment: tuple[complex, complex] | TShape,
+                           animation: type[Animation] | None = None,
+                           **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintCanvasDrawSegment.png"
@@ -487,7 +489,7 @@ class BlueprintCanvas:
         -------
         self
         """
-        return self.draw_line(ab, k=0, animation=animation, **kwargs)
+        return self.draw_line(segment, k=0, animation=animation, **kwargs)
 
     def draw_segments(self, segments: Sequence[tuple[complex, complex] | TShape],
                       animation: type[Animation] | None = None,
@@ -516,8 +518,8 @@ class BlueprintCanvas:
         return self.draw_lines(segments, k=0, animation=animation, **kwargs)
 
     def draw_vector(self, v_ab: tuple[complex, complex] | TShape,
-                    animation: type[Animation] | None = None,
-                    **kwargs) -> Self:
+                          animation: type[Animation] | None = None,
+                          **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintCanvasDrawVector.png"

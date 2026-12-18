@@ -5,7 +5,7 @@ from typing import Callable, Sequence, Self
 
 from .style import STYLE
 from .blueprint import Blueprint, LabelPosition, TShape
-from .blueprint_canvas import BlueprintCanvas, Z_INDEX_DOT, Z_INDEX_LABEL, LabelT
+from .blueprint_canvas import BlueprintCanvas, Z_INDEX_DOT, Z_INDEX_LABEL, LabelT, LabeledPoint
 
 from manim import *
 
@@ -126,7 +126,7 @@ class BlueprintImg(Scene):
         self.canvas.draw_points(p, animation, **kwargs)
         return self
 
-    def draw_labeled_point(self, point:tuple[complex,str,LabelPosition|None]|tuple[complex,str], 
+    def draw_labeled_point(self, point:LabeledPoint, 
                                  animation:type[Animation]|None=None, 
                                  dot_kwargs:dict = {}, 
                                  label_kwargs:dict = {}) -> Self:
@@ -159,7 +159,9 @@ class BlueprintImg(Scene):
         self.canvas.draw_labeled_point(point, animation, dot_kwargs, label_kwargs)
         return self
 
-    def draw_labeled_points(self, points_with_label:Sequence[tuple[complex,str,LabelPosition|None]|tuple[complex,str]], animation:type[Animation]|None=None, **dot_config_kwargs) -> Self:
+    def draw_labeled_points(self, labeled_points: Sequence[LabeledPoint], 
+                                  animation:type[Animation]|None=None, 
+                                  **dot_config_kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawLabeledPoints.png"
@@ -173,7 +175,7 @@ class BlueprintImg(Scene):
 
         Parameters
         ----------
-        points_with_label:
+        labeled_points:
             the length in `LabelPosition` is scene units
         animation:
         dot_config_kwargs:
@@ -183,10 +185,13 @@ class BlueprintImg(Scene):
         -------
         self
         """
-        self.canvas.draw_labeled_points(points_with_label, animation, **dot_config_kwargs)
+        self.canvas.draw_labeled_points(labeled_points, animation, **dot_config_kwargs)
         return self
 
-    def add_label(self, dot:Dot, label:LabelT, position:LabelPosition=LabelPosition(), animation:type[Animation]|None=None) -> LabelT:
+    def add_label(self, dot:Dot, 
+                        label:LabelT, 
+                        position:LabelPosition=LabelPosition(), 
+                        animation:type[Animation]|None=None) -> LabelT:
         r"""
         add a label next to a dot. (Low-level API to make annoying videos; Don't use it)
 
@@ -218,7 +223,10 @@ class BlueprintImg(Scene):
         """
         return self.canvas.add_label(dot, label, position, animation)
 
-    def add_tex_label(self, dot:Dot, tex:str, position:LabelPosition=LabelPosition(), animation:type[Animation]|None=None, **kwargs) -> MathTex:
+    def add_tex_label(self, dot:Dot, 
+                            tex:str, position:LabelPosition=LabelPosition(), 
+                            animation:type[Animation]|None=None, 
+                            **kwargs) -> MathTex:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgAddTexLabel.png"
@@ -277,7 +285,11 @@ class BlueprintImg(Scene):
         """
         return self.canvas.add_text_label(dot, text, position, animation, **kwargs)
 
-    def draw_label(self, pt:complex, label:str, position:LabelPosition=LabelPosition(), animation:type[Animation]|None=None, **label_kwargs) -> Self:
+    def draw_label(self, pt:complex, 
+                         label:str, 
+                         position:LabelPosition=LabelPosition(), 
+                         animation:type[Animation]|None=None, 
+                         **label_kwargs) -> Self:
         r"""
         Draws a Tex-String as label at the given point with relative position.
         This method is useful to draw multiple labels around a given point.
@@ -310,7 +322,7 @@ class BlueprintImg(Scene):
         return self
 
     def draw_line(self, ab:tuple[complex,complex]|TShape, 
-                        k:tuple[float,float|None]|float=(0.2,None), 
+                        k:tuple[float,float]|float=0.2, 
                         k_is_relative=True, 
                         animation:type[Animation]|None=None, **kwargs) -> Self:
         r"""
@@ -360,7 +372,7 @@ class BlueprintImg(Scene):
         return self
 
     def draw_lines(self, ab:list[tuple[complex,complex]|TShape], 
-                         k:tuple[float,float|None]|float=(0.2,None), 
+                         k:tuple[float,float]|float=0.2, 
                          k_is_relative=True, 
                          animation:type[Animation]|None=None, 
                          **kwargs) -> Self:
@@ -407,7 +419,7 @@ class BlueprintImg(Scene):
 
         Parameters
         ----------
-        ab
+        segment
         animation
         kwargs
 

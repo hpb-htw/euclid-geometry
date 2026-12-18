@@ -4,7 +4,7 @@ from .blueprint_img import (
     render_manim_scene, render_manim_image
 )
 
-from .blueprint_canvas import BlueprintCanvas
+from .blueprint_canvas import BlueprintCanvas, LabeledPoint, Extension
 
 
 # from .blueprint import Blueprint
@@ -34,7 +34,7 @@ from .color_brewer import(ColorBrewer)
 __all__ = [
     "Blueprint", "LabelPosition",
     "BlueprintImg", 
-    "BlueprintCanvas",
+    "BlueprintCanvas", "LabeledPoint", "Extension",
     "render_manim_image", "render_manim_scene",    
     # Styling
     "STYLE", "ColorBrewer",
