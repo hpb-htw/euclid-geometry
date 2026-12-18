@@ -51,7 +51,7 @@ def test_constructor():
             )
             self.draw_label(
                 cAB.pc, f"$p = {cAB.perimeter:.2f}$",
-                position=LP(d=90+45, r=5, x_shift=-2, y_shift=1)
+                position=LP(d=90+45, r=5, x=-2, y=1)
             )
             self.draw_circle((a, b))
             self.draw_segments([

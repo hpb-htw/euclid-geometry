@@ -1,6 +1,6 @@
 from numpy.typing import NDArray
 import math
-from typing import NamedTuple, Protocol, Callable, Sequence
+from typing import NamedTuple, Protocol, Callable, Sequence, Any
 
 import numpy as np
 from manim import *
@@ -17,12 +17,12 @@ class LabelPosition(NamedTuple):
 
     Attributes
     ----------
-    r: float
-        euclidian distance to the center of the dot
-    d: float
-        Direction in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
-    a: np.ndarray
-        anchor of the label, that is the edge of the label placed at the offset point 
+    r: 
+        _r_adius euclidian distance to the center of the dot
+    d: 
+        _d_irection in degrees from the center of the dot (0° = +x, 90° = +y, counterclockwise)
+    a: 
+        _a_nchor of the label, that is the edge of the label placed at the offset point 
         For example LEFT: the label extends to the right. One of:
 
         * LEFT
@@ -34,16 +34,21 @@ class LabelPosition(NamedTuple):
         * DL   # Down-left
         * DR   # Down-right
         * ORIGIN
-    x_shift: 
-        shift horizontal **after** apply `(r,d)`
-    y_shift: 
-        shift vertical **after** apply `(r,d)`
+
+        The anchor is also the pivot of the rotation `t`.
+    x: 
+        _x_-shift horizontal **after** applied `(r,d)`
+    y: 
+        _y_-shift vertical **after** applied `(r,d)`
+    t:
+        _t_urn the label through an angle in degree counterclockwise around the anchor **after** applied shift
     """
-    r: float = 0.3
+    r:float = 0.3
     d:float=45
-    a: np.ndarray=ORIGIN 
-    x_shift:float=0
-    y_shift:float=0
+    a:np.ndarray=ORIGIN 
+    x:float=0
+    y:float=0
+    t:float=0
 
 
 class Blueprint:
@@ -126,40 +131,11 @@ class Blueprint:
         dots = [self.map_point(d, **kwargs) for d in points]
         return dots
 
-    def map_text_label(self, d:Dot, 
-                             l:str, 
-                             pos:LabelPosition, 
-                             **kwargs) -> Tex:
-        r"""
-        converts a String with Text and Math formulars to a [`Tex`][manim.mobject.text.tex_mobject.Tex].
-        The label is placed next to the Dot and is ready to be used in a Scene.
-
-        S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
-
-        Parameters
-        ----------
-        d
-        l
-        pos:
-            position of the label relative to `d`, in Scene Units
-        kwargs
-
-        Returns
-        -------
-        Tex:
-            The label of the dot
-        """
-        style = STYLE.label
-        label_config = merge(style, kwargs).to_dict()
-        label = Tex(l, **label_config)
-        pos = pos or LabelPosition()
-        
-        label.move_to(d.get_center() + self.compute_scene_offset(pos), aligned_edge=pos.a)
-        return label
+    
 
     def map_str_label(self, p:complex,
                             l:str,
-                            pos:LabelPosition = LabelPosition(),
+                            pos:LabelPosition|None = LabelPosition(),
                             **label_kwargs) -> Tex :
         """Map a coordinate and a text to a Label.
         The coordinate of the label is relative to the complex plane.
@@ -183,9 +159,11 @@ class Blueprint:
         """
         style = STYLE.label
         label_config = merge(style, label_kwargs).to_dict()
-        label = Tex(l, **label_config)        
+        label = Tex(l, **label_config)
+        pos = pos or LabelPosition()
         label_position = p + Blueprint.compute_axis_offset(pos)
         label.move_to(self.complex_plane.n2p(label_position), aligned_edge=pos.a)
+        label.rotate(pos.t*DEGREES, about_point=label.get_critical_point(pos.a))
         return label
 
     @staticmethod
@@ -195,7 +173,7 @@ class Blueprint:
         Parameters
         ----------
         pos
-            label position; `r`, `x_shift` and `y_shift` are in axis units
+            label position; `r`, `x` and `y` are in axis units
 
         Returns
         -------
@@ -204,7 +182,7 @@ class Blueprint:
         """
         angle = pos.d * DEGREES
         direction = pos.r * (math.cos(angle) + math.sin(angle)*1j)
-        shift = pos.x_shift + pos.y_shift*1j        
+        shift = pos.x + pos.y*1j        
         return direction + shift
 
     @staticmethod
@@ -213,8 +191,25 @@ class Blueprint:
         offset = Blueprint.compute_axis_offset(pos)
         return np.array([offset.real, offset.imag, 0])
 
+    @staticmethod
+    def _generate_label[T:Mobject](constructor: Callable[..., T],
+                           d:Dot,
+                           l:str,
+                           pos:LabelPosition|None,
+                           **kwargs) -> T:
+        style = STYLE.label
+        label_config = merge(style, kwargs).to_dict()
+        pos = pos or LabelPosition()
+        label = constructor(l, **label_config)
+        label.move_to(d.get_center() + Blueprint.compute_scene_offset(pos), aligned_edge=pos.a)
+        label.rotate(pos.t*DEGREES, about_point=label.get_critical_point(pos.a))
+        return label
+        
 
-    def map_tex_label(self, d:Dot, l:str, pos:LabelPosition|None, **kwargs)-> MathTex:
+    def map_tex_label(self, d:Dot, 
+                            l:str, 
+                            pos:LabelPosition|None = LabelPosition(), 
+                            **kwargs)-> MathTex:
         r"""
         converts a String with Text and Math formulars to a [`Tex`][manim.mobject.text.tex_mobject.Tex].
         The label is placed next to the Dot and is ready to be used in a Scene.
@@ -235,14 +230,35 @@ class Blueprint:
         MathTex:
             the label of the dot
         """
-        style = STYLE.label
-        label_config = merge(style, kwargs).to_dict()
-        label = MathTex(l, **label_config)
-        pos = pos or LabelPosition()
-        label.move_to(d.get_center() + self.compute_scene_offset(pos), aligned_edge=pos.a)
-        return label
+        return Blueprint._generate_label(MathTex, d, l, pos, **kwargs)
 
-    def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None],
+    def map_text_label(self, d:Dot, 
+                             l:str, 
+                             pos:LabelPosition|None = LabelPosition(), 
+                             **kwargs) -> Tex:
+        r"""
+        converts a String with Text and Math formulars to a [`Tex`][manim.mobject.text.tex_mobject.Tex].
+        The label is placed next to the Dot and is ready to be used in a Scene.
+
+        S. [`BlueprintImg.add_text_label`][manim_euclid.BlueprintImg.add_text_label]
+
+        Parameters
+        ----------
+        d
+        l
+        pos:
+            position of the label relative to `d`, in Scene Units
+        kwargs
+
+        Returns
+        -------
+        Tex:
+            The label of the dot
+        """
+        return Blueprint._generate_label(Tex, d, l, pos, **kwargs)
+
+
+    def map_labeled_point(self, point_with_label:tuple[complex,str,LabelPosition|None]| tuple[complex, str],
                                 dot_kwargs:dict={}, 
                                 label_kwargs:dict={}) -> tuple[Dot,MathTex]:
         r"""
@@ -262,7 +278,8 @@ class Blueprint:
         dot_kwargs = dot_kwargs or {}
         label_kwargs = label_kwargs or {}
         dot = self.map_point(point_with_label[0], **dot_kwargs)
-        label = self.map_tex_label(dot, point_with_label[1], point_with_label[2], **label_kwargs)
+        pos = point_with_label[2] if len(point_with_label) == 3 else None
+        label = self.map_tex_label(dot, point_with_label[1], pos, **label_kwargs)
         return dot,label
 
     def map_line(self,

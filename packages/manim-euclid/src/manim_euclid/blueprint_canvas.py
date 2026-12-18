@@ -673,6 +673,28 @@ class BlueprintCanvas:
         mobjects = [self.bp.map_circle(c, **kwargs) for c in circles]
         return self._show(*mobjects, animation=animation)
 
+
+    def animate_compass_trace(self, circle: tuple[complex, complex] | TShape, 
+                                    d: float | tuple[float, float],
+                                    animation_time: float,
+                                    compass_style: dict | None = None,
+                                    arrow_style: dict | None = None) -> tuple[Animation, Arc, Callable[[float],Arrow]]:
+        arc, make_arrow = self.bp.map_compass(
+        circle, d, compass_style or {}, arrow_style or {})
+        partial = arc.copy()
+        arrow = make_arrow(0)
+
+        def update(_mob, a):
+            partial.pointwise_become_partial(arc, 0, max(a, 1e-4))
+            arrow.become(make_arrow(a))
+
+        animation = UpdateFromAlphaFunc(
+            VGroup(partial, arrow), update,
+            run_time=animation_time, rate_func=linear,
+            introducer=False, remover=True)
+        return animation, arc, make_arrow
+
+
     def draw_compass(self, circle: tuple[complex, complex] | TShape,
                      d: float | tuple[float, float],
                      draw_arrow_at_position: float = -1,
@@ -727,39 +749,18 @@ class BlueprintCanvas:
         Returns
         -------
         self
-        """
-        arc, make_arrow = self.bp.map_compass(
-            circle, d, compass_style or {}, arrow_style or {})
+        """        
+        animation, arc, make_arrow = self.animate_compass_trace(circle, 
+                                                                d, 
+                                                                animation_time, 
+                                                                compass_style, 
+                                                                arrow_style)
         if animation_time > 0:
-            self._draw_arc_with_arrow(arc, make_arrow, animation_time)
-        else:
-            self.scene.add(arc)
+            self.scene.wait(0.125)
+            self.scene.play(animation)
+        self.scene.add(arc)
         if 0 <= draw_arrow_at_position <= 1:
             self.scene.add(make_arrow(draw_arrow_at_position))
         return self
 
-    def _draw_arc_with_arrow(self, arc: Arc,
-                             make_arrow: Callable[[float], Arrow],
-                             run_time: float) -> None:
-        r"""
-        the arc is drawn at constant speed over run_time seconds, after a short pause of 0.125 s.
-
-        Parameters
-        ----------
-        arc :
-        make_arrow :
-        run_time :
-        """
-        partial = arc.copy()
-        arrow = make_arrow(0)
-
-        def update(_mob, a):
-            partial.pointwise_become_partial(arc, 0, max(a, 1e-4))
-            arrow.become(make_arrow(a))
-
-        self.scene.wait(0.125)
-        self.scene.play(UpdateFromAlphaFunc(
-            VGroup(partial, arrow), update,
-            run_time=run_time, rate_func=linear,
-            introducer=False, remover=True))
-        self.scene.add(arc)
+    

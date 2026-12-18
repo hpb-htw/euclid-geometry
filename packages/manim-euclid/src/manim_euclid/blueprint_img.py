@@ -391,7 +391,7 @@ class BlueprintImg(Scene):
         self.canvas.draw_lines(ab, k, k_is_relative, animation, **kwargs)
         return self
 
-    def draw_segment(self, ab:tuple[complex,complex]|TShape, 
+    def draw_segment(self, segment:tuple[complex,complex]|TShape, 
                            animation:type[Animation]|None=None, 
                            **kwargs) -> Self:
         r"""
@@ -415,10 +415,10 @@ class BlueprintImg(Scene):
         -------
         self
         """
-        self.canvas.draw_segment(ab, animation, **kwargs)
+        self.canvas.draw_segment(segment, animation, **kwargs)
         return self
 
-    def draw_segments(self, abs:list[tuple[complex,complex]|TShape], 
+    def draw_segments(self, segments:list[tuple[complex,complex]|TShape], 
                             animation:type[Animation]|None=None, 
                             **kwargs) -> Self:
         r"""
@@ -442,7 +442,7 @@ class BlueprintImg(Scene):
         -------
         self
         """
-        self.canvas.draw_segments(abs, animation, **kwargs)
+        self.canvas.draw_segments(segments, animation, **kwargs)
         return self
 
     def draw_vector(self, v_ab:tuple[complex,complex]|TShape, 

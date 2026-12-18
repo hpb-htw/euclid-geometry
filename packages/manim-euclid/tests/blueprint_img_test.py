@@ -111,10 +111,11 @@ def test_add_text_label_anchor():
 
 def test_draw_label():
     # --8<-- [start:BlueprintImgDrawLabel]
+    import manim as mn
     from manim_euclid import (BlueprintImg, Blueprint, STYLE,
                               render_manim_scene,
                               LabelPosition as LP)
-    pt = 1 + 2j
+    pt = 0 + 0j
     # scale down the grid size to test position
     axis = Blueprint.make_axis([-3, 3], [-3, 3], length_scale=.65)
     class Draw(BlueprintImg):
@@ -140,10 +141,8 @@ def test_draw_label():
                 self.draw_point(label_coordinate)
                 
                 # place the label at the position as calculated above, 
-                # but with some extra x-shift
-                if t < 180: x_shift = .85
-                else: x_shift = -1
-                shifted_position = LP(d=t, r=r, x_shift=x_shift)
+                # but with some extra fine justify                
+                shifted_position = LP(d=t, r=r, x=0.5, a=mn.LEFT, t = t)
                 # draw the label at the position with x-shift
                 l = f"$\\scriptscriptstyle{{ ({t:g}:{r:.2f}) }}$"                
                 self.draw_label(pt, l, position=shifted_position)
@@ -420,14 +419,14 @@ def test_draw_compass():
             self.setup_axis(axis)
             self.draw_points([c, d], FadeIn)            
             self.draw_compass( (c,t), (5,5),   
-                animation_time=0.5, 
+                animation_time=1, 
                 # draw the compass arrow at 1/4 the trace (after animation)
                 draw_arrow_at_position=0.25, 
                 arrow_style=compass_arrow_style
             )
             self.draw_compass( 
                 (d,t), (10,10), 
-                animation_time=0.5,
+                animation_time=1,
                 # draw the compass arrow at the end of the trace (after animation)
                 draw_arrow_at_position=1, 
             )

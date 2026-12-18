@@ -166,7 +166,7 @@ def test_draw_label():
                 # but with some extra x-shift
                 if t < 180: x_shift = .85
                 else: x_shift = -1
-                shifted_position = LP(d=t, r=r, x_shift=x_shift)
+                shifted_position = LP(d=t, r=r, x=x_shift)
                 # draw the label at the position with x-shift
                 l = f"$\\scriptscriptstyle{{ ({t:g}:{r:.2f}) }}$"
                 canvas.draw_label(pt, l, position=shifted_position)
