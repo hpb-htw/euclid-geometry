@@ -25,39 +25,39 @@ class ColorBrewer:
     """
     GINGER: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#7fc97f','#beaed4','#fdc086','#ffff99','#386cb0','#f0027f','#bf5b17','#555555'],
-        color_deco = ["#888888", "#ee0000"]
+        color_deco = ["#172f46", "#ee0000", "##55aaff", "#FAFAFA"] # #FFFFFF #555555
     ))    
     ANNA: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#666666'],
-        color_deco = ["#F5F5F5", "#ee0000"]
+        color_deco = ["#F5F5F5", "#ee0000", "#FFFFFF", "#000000"] # DONE
     ))
     SANDRA: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#a6cee3','#1f78b4','#b2df8a','#33a02c','#fb9a99','#e31a1c','#fdbf6f','#ff7f00'],
-        color_deco = ["#F0F0F0", "#ee0000"]
+        color_deco = ["#F0F0F0", "#ee0000", "#FFFFFF", "#000000"] # DONE
     ))
     NICOLE: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#fbb4ae','#b3cde3','#ccebc5','#decbe4','#fed9a6','#ffffcc','#e5d8bd','#fddaec'],
-        color_deco = ["#777777", "#ee0000"]
+        color_deco = ["#777777", "#ee0000", "#FFFFFF", "#000000"]
     ))
     EMILY: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#b3e2cd','#fdcdac','#cbd5e8','#f4cae4','#e6f5c9','#fff2ae','#f1e2cc','#cccccc'],
-        color_deco = ["#777777", "#ee0000"]
+        color_deco = ["#777777", "#ee0000", "#FFFFFF", "#000000"]
     ))
     YULIA: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#ffff33','#a65628','#f781bf'],
-        color_deco = ["#F5F5F5", "#ee0000"]
+        color_deco = ["#F5F5F5", "#ee0000", "#FFFFFF", "#000000"] # DONE
     ))
     KATHIE: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#66c2a5','#fc8d62','#8da0cb','#e78ac3','#a6d854','#ffd92f','#e5c494','#b3b3b3'],
-        color_deco = ["#F5F5F5", "#ee0000"]
+        color_deco = ["#F5F5F5", "#ee0000", "#FFFFFF", "#000000"] # DONE
     ))
     DANA: ColorData = field(default_factory = lambda: ColorData(
         color_objects= ['#8dd3c7','#ffffb3','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5'],
-        color_deco = ["#777777", "#ee0000"]
+        color_deco = ["#000000", "#ee0000", "#808080", "#FCCDE5"] # DONE
     ))
 
 OBJECTS = ['line', 'circle', 'vector', 'polygon', 'ellipse', 'parable', 'hyperbole', 'compass']
-DECORATIONS = ['bg', 'emph']
+DECORATIONS = ['bg', 'emph', 'dot_fill', 'dot_stroke'] # dot_fill, dot_stroke
 
 class LiveColor:
     """Behaves like the current color string of one object, even after the palette changes."""
@@ -68,6 +68,10 @@ class LiveColor:
     @property
     def value(self):
         return self._scheme._values[self._name]
+
+    @property
+    def name(self):
+        return self._name
 
     def get_hex(self):
         return self.value

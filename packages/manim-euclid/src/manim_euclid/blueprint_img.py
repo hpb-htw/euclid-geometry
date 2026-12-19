@@ -99,7 +99,7 @@ class BlueprintImg(Scene):
         self.canvas.draw_point(p, animation, **kwargs)
         return self
 
-    def draw_points(self, p:list[complex], animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_points(self, p:Sequence[complex], animation:type[Animation]|None=None, **kwargs) -> Self:
         r"""
         Draws a list of Points on the complex plane at the same time.
 
@@ -525,7 +525,7 @@ class BlueprintImg(Scene):
         self.canvas.draw_labeled_vector(v_ab, l, proportion, position, animation, vector_style, label_style)
         return self
 
-    def draw_polygon(self, points:list[complex], animation:type[Animation]|None=None, **kwargs) -> Self:
+    def draw_polygon(self, points:Sequence[complex], animation:type[Animation]|None=None, **kwargs) -> Self:
         r"""
         <video controls 
             poster="../../zzz-media/images/BlueprintImgDrawPolygon.png"

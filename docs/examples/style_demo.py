@@ -13,7 +13,7 @@ points = [ Point(i,8) for i in range(1,5) ]
 line = Line( Point(0, 7.5), Point(5, 7.5) )
 v = Vector(Point(0, 6.5), Point(5, 6.5))
 c = Circle(Point(2.5,3.5), Point(5, 3.5))
-compass = ( 9 + 5j, 9 + 8j )
+compass = ( 9 + 5j, 9 + 7.858j )
 
 parts = 5; center = 8.8+4j; r = 2
 unit = TAU/parts; phi = lambda i : i * unit + math.pi/4

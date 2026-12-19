@@ -55,15 +55,15 @@ class _FromDict:
 
 @dataclass()
 class SceneStyle(_FromDict):
-    background_color: ParsableManimColor = COLOR_DECO_MAP.bg
-    emphasis_color: ParsableManimColor = COLOR_DECO_MAP.emph
+    background_color: mm.ParsableManimColor = COLOR_DECO_MAP.bg
+    emphasis_color: mm.ParsableManimColor = COLOR_DECO_MAP.emph
 
 
 @dataclass()
 class DotStyle(_FromDict):
     """STYLE for points"""
-    fill_color: mm.ManimColor = mm.WHITE
-    stroke_color: mm.ManimColor = mm.BLACK
+    fill_color: mm.ParsableManimColor = COLOR_DECO_MAP.dot_fill #mm.WHITE
+    stroke_color: mm.ParsableManimColor = COLOR_DECO_MAP.dot_stroke #mm.BLACK
     stroke_width: float = 1
     radius: float = 0.05
 
