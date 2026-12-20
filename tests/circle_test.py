@@ -575,11 +575,13 @@ def test_radical_center():
 # above this line are done!
 
 
+
+# below this line are done!
+# ------------------------------------
 ################
 # Functions
 
 # result is an Enum
-@pytest.mark.skip(reason="not now")
 def test_position_lc():
     pA = Point(0, 0)
     pB = Point(4, -2)
@@ -604,8 +606,8 @@ def test_position_lc():
     assert result.exists()
 
 
-
-
+# ------------------------------------
+# above this line are done!
 
 
 
