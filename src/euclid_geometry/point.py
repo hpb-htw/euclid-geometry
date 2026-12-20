@@ -480,7 +480,7 @@ class Point(complex):
         return type(self)(super().__neg__())
 
 
-    def __matmul__(self, other:float|complex)-> float:
+    def __matmul__(self, other:float|complex)-> float: # dot product, .. (concat) in tkz
         r"""Dot product: `a @ b`:
 
         \[
@@ -500,7 +500,7 @@ class Point(complex):
     __rmatmul__ = __matmul__  # dot product is symmetric
 
 
-    def __xor__(self, other)-> float:
+    def __xor__(self, other)-> float: # same as tkz
         r"""Cross product / determinant: `a ^ b`
 
         \[
@@ -519,7 +519,11 @@ class Point(complex):
         return self.real * o.imag - self.imag * o.real
 
     def __repr__(self):
-        return f"({self.real:.{DIGITS}g},{self.imag:.{DIGITS}g})"
+        return f"euclid_geometry.point.Point({self.real!r},{self.imag!r})"
+
+
+    def __str_(self):
+        return f"Point({self.real:.{DIGITS}g},{self.imag:.{DIGITS}g})"
 
 
     def __eq__(self, other:object) -> bool:
@@ -638,6 +642,6 @@ def _translation(u:complex, p:complex) -> Point:
 def _homothety(c:Point, t:float, p:Point) -> Point:
     return c + t * (p - c)
 
-def _symmetry(c:Point, pt:Point):
+def _symmetry(c:complex, pt:complex) -> complex:
     return 2 * c - pt
    

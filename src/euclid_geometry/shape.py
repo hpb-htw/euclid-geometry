@@ -58,6 +58,7 @@ class CircleShape(NamedTuple):
 type CircleLike = CircleShape|tuple[Point,Point]| PointSequence
 
 class CircleRelation(Enum):
+    IDENTICAL = "IDENTICAL"
     DISJOINT_EXT = "DISJOINT_EXT"
     TANGENT_EXT = "TANGENT_EXT"
     SECANT = "SECANT"

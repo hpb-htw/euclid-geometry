@@ -1,4 +1,6 @@
-from typing import Callable
+from src.euclid_geometry.intersection import intersection_lc
+from euclid_geometry.line_fn import ortho_from
+from typing import Callable, override, overload, Sequence
 import math
 from enum import Enum
 
@@ -6,13 +8,18 @@ from .aux import EPSILON, TAU, is_zero, ShapeError
 from .point import Point, PointPosition, PointSequence, point
 from .line import Line
 
+from .mathtools import(
+    get_angle_normalize, barycenter
+)
 
 
 from .circle_fn import (
     CircleRelation,
     LineCircleRelation,
-    _position_lc,
-    _antipode, _intersection_cc, _tangent_points_from
+    _position_lc, _circles_position,
+    _antipode, _intersection_cc, _tangent_points_from,
+    _lines_secant_circle, _lines_parallel_circle,
+    _radical_center, _radical_center3, _radical_axis, _inversion
 )
 
 class Circle:
@@ -242,7 +249,7 @@ class Circle:
             * `OUT`: Point outside the disk bounded by circle but not on circle
         """
         d = abs(pt - self._c)
-        if is_zero(d - self._radius):
+        if is_zero(d - self._radius, eps):
             return PointPosition.ON
         elif d < self._radius :
             return PointPosition.IN
@@ -286,15 +293,14 @@ class Circle:
         c, d = l2.get()
         o, r = (self.pc, self.radius)
         if parallel or l1.is_parallel(l2):
-            return lines_parallel_circle()
-        return lines_secant_circle()
+            return _lines_parallel_circle(o, r, l1, l2)
+        return _lines_secant_circle(o, r, l1, l2)
 
     
-    def relation(self, other:"Circle", epsilon:float=EPSILON)-> "CircleRelation":
-        r"""
-        classifies relation of this circle to other circle
+    def relation(self, other:Circle, epsilon:float=EPSILON)-> CircleRelation:
+        r"""classifies relation of this circle to other circle
         """
-        return None
+        return _circles_position(self.pc, self.radius, other.pc, other.radius, epsilon)
 
     # TODO: remove this alias
     circle_position = relation
@@ -318,9 +324,9 @@ class Circle:
         -------
 
         """
-        return
+        return 2*self.pc - pt
 
-    def midarc(self, pA:Point, pB:Point)-> Point:
+    def midarc(self, pa:Point, pb:Point)-> Point:
         r"""
 
         
@@ -333,7 +339,8 @@ class Circle:
         -------
 
         """
-        return
+        phi = 0.5 * get_angle_normalize(self.pc, pa, pb)
+        return self.pc.rotation(phi, pa)
 
     def point(self, ration:float, 
                     pt:Point|None=None,
@@ -356,7 +363,56 @@ class Circle:
         return self._c.rotation(phi, A)
 
 
-    def inversion(self, obj) -> "Point":
+    @overload
+    def _inversion(self, obj:Point) -> Point: ...
+
+    @overload
+    def _inversion(self, obj:Line) -> Line|Circle:...
+
+    def _inversion(self, obj:Point|Line|Circle) -> Point|Line|Circle:
+        r"""Inversion in the circle self. Each argument may be a point, a line
+        or a circle; a line or a circle may be sent to a circle or a line.
+
+        Parameters
+        ----------
+        obj : 
+            
+
+        Returns
+        -------
+        Point:
+        PointSequence:
+        """
+        if isinstance(obj,Point):
+            return _inversion(self, obj)
+        if isinstance(obj,Line):
+            return self._inversion_l(obj)
+        if isinstance(obj, Circle):
+            return self._inversion_c(obj)
+        raise ValueError("Unknown type, expected Point, Line, or Circle, got " + obj.__class__)
+        
+
+    def _inversion_l(self, l:Line) -> Line|Circle:
+        if l.position(self.pc) == PointPosition.ON:
+            return l
+        p = l.projection(self.pc)
+        q = self._inversion(p)
+        return Circle( point.midpoint(self.pc, q), q )
+
+    def _inversion_c(self, c:Circle) -> Line|Circle:
+        if c.position(self.pc) == PointPosition.ON:
+            p = c.antipode(self.pc)
+            q = _inversion(self, p)
+            x = ortho_from( q, (self.pc, p) )
+            y = ortho_from( q, (q, self.pc) )
+            return Line(x, y)
+        x, y = intersection_lc( (self.pc, c.pc), (c.pc, c.pt) )
+        X = _inversion( self, x )
+        Y = _inversion( self, y )
+        return Circle(point.midpoint(X, Y), X)
+
+
+    def inversion_neg(self, obj) -> Point:
         r"""_summary_
 
         Parameters
@@ -369,27 +425,10 @@ class Circle:
         Point
             _description_
         """
-        return 
-
-    def inversion_neg(self, obj) -> "Point":
-        r"""_summary_
-
-        Parameters
-        ----------
-        obj : _type_
-            _description_
-
-        Returns
-        -------
-        Point
-            _description_
-        """
         return
 
-    def internal_similitude(self, c:"Circle")-> Point:
+    def internal_similitude(self, c:Circle)-> Point:
         r"""
-
-        
 
         Parameters
         ----------
@@ -399,12 +438,10 @@ class Circle:
         -------
 
         """
-        return
+        return Point( barycenter( (c.pc, self.radius), (self.pc, c.radius) ) )
 
-    def external_similitude(self, c:"Circle")-> Point:
-        r"""
-
-        
+    def external_similitude(self, c:Circle)-> Point:
+        r"""   
 
         Parameters
         ----------
@@ -414,17 +451,34 @@ class Circle:
         -------
 
         """
-        return
+        if abs(self.radius - c.radius) < EPSILON:
+            raise ShapeError(Circle.external_similitude, "the radii are equal, the external center of similitude is at infinity")
+        return Point( barycenter( (c.pc, self.radius), (self.pc, -c.radius) ) )
 
-    def radical_center(self, c1:Circle, c2:Circle|None) -> Point:
-        r"""
-        """
-        return
+    def radical_center(self, c1: Circle, c2: Circle | None = None):
+        if c2 is None:
+            if self.radius > c1.radius:
+                return _radical_center(self, c1)
+            return _radical_center(c1, self)
+        return _radical_center3(self, c1, c2)
 
-    def pole(self, l:Line) -> Point:
-        r"""
-        """
-        return
+    def pole(self, L: Line, eps: float = EPSILON) -> tuple[Point|None,str]:
+        O = self.pc
+        R = self.radius
+
+        # 1) H = projection of O on L
+        H = L.projection(O)
+        if H is None:
+            return None, "NO_PROJECTION"  # pathological case
+
+        # 2) If L passes through O -> pole at infinity (direction orthogonal to L)
+        if abs(O - H) < eps:
+            return None, "INFINITE"  # the pole is at infinity
+
+        # 3) P = inverse of H in the circle (center O, radius R)
+        #     OP * OH = R^2, P on the ray OH
+        P = self._inversion(H)
+        return (P, "")
 
 
     # method return a sequence of points
@@ -438,7 +492,7 @@ class Circle:
     # method return a Line
     ######################
     def radical_axis(self, other:"Circle") -> Line:
-        return None
+        return Line( *_radical_axis(self, other) )
 
     def tangent_at(self, pt:Point) -> Line:
         return None
@@ -475,7 +529,10 @@ class Circle:
     # methods return a Circle
     #########################
     def orthogonal_from(self, pt:Point) -> Circle:
-        return
+        if abs(self.pc - pt) < self.radius:
+            raise ShapeError(Circle.orthogonal_from, "the point must lie outside the circle")
+        t1, t2 = _tangent_points_from(self, pt)
+        return Circle(pt, t1)
 
     def orthogonal_through(pa:Point, pb:Point) -> Circle:
         return 
@@ -484,7 +541,10 @@ class Circle:
         return 
 
     def radical_circle(self, c1:Circle, c2:Circle|None=None) -> Circle:
-        return None
+        rc = self.radical_center(c1, c2)
+        if c2 is None:
+            return self.orthogonal_from(rc)
+        return c1.orthogonal_from(rc)
 
 
 ############################

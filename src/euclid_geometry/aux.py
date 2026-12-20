@@ -83,6 +83,10 @@ def is_zero(f:float, eps:float=EPSILON)-> bool:
     return abs(f) < eps
 
 
+def approx(x:float, y:float, eps:float=EPSILON) -> bool:
+    return abs(x - y) < eps
+
+
 class ShapeError(ValueError):
     "represents error caused by an invalid geometrical constellation"
     def __init__(self, method, message, *args):
@@ -92,3 +96,5 @@ class ShapeError(ValueError):
     def __str__(self):
         name = getattr(self.method, "__qualname__", str(self.method))
         return f"{name}: {super().__str__()}"
+
+

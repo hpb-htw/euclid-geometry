@@ -1183,7 +1183,7 @@ class Line:
         The result is either:
 
         * a single projected point, if the input is a point,
-        * a table of projected points, if the input is a list.
+        * a list of projected points, if the input is a list.
 
         This method is useful for constructing foots of perpendiculars or projecting configurations onto a supporting
         line.

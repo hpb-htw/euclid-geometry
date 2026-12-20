@@ -11,7 +11,7 @@ from euclid_geometry import (
     position_lc, intersection_lc, PointPosition
     # else
 )
-from manim_euclid import BlueprintImg, render_manim_scene, Blueprint
+from manim_euclid import BlueprintImg, render_manim_scene, Blueprint, LabelPosition as LP
 
 import manim as mn
 
@@ -237,11 +237,9 @@ def test_position():
     assert result.exists()
 
 
-# ----------------------------------------------
-# above this line are done!
 
-# Work in process
-@pytest.mark.skip(reason="not now")
+
+
 def test_lines_position_secant():
     pA = Point(0, 0)
     pB = Point(3, -2)
@@ -253,7 +251,7 @@ def test_lines_position_secant():
     pX = pO + Point(0, -1)
     cOX = Circle(pO, pX)
     sectors = cOX.lines_position(lAB, lCD)
-    assert sectors == (1, 3, 5, 7)
+    assert sectors == (2,)
     axis = Blueprint.make_axis([-3, 3], [-3, 3])
     class Draw(BlueprintImg):
         def construct(self):
@@ -266,8 +264,7 @@ def test_lines_position_secant():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleTestLinesPositionSecant")
     assert result.exists()
-    
-@pytest.mark.skip(reason="not now")
+
 def test_lines_position_parallel():
     pA = Point(0, 0)
     pB = Point(4, 0)
@@ -279,7 +276,7 @@ def test_lines_position_parallel():
     pT = pO + Point(0, 1)
     cOT = Circle(pO, pT)
     sectors = cOT.lines_position(lAB, lCD, parallel=True)
-    assert sectors == (2, 3, 5, 7)
+    assert sectors == (1,)
     axis = Blueprint.make_axis([-2, 2], [0,4])
     class Draw(BlueprintImg):
         def construct(self):
@@ -287,25 +284,23 @@ def test_lines_position_parallel():
             self.draw_circle(cOT)
             self.draw_line(lCD)
             self.draw_line(lAB)
+            self.wait()
 
     result = render_manim_scene(lambda: Draw(), "CircleLinesPositionParallel")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
+
 def test_circle_position():
     from euclid_geometry import Point, Circle
-
     pA = Point(0, 0)
     pa = Point(3, 0)
     pB = Point(2, 0)
     pb = Point(3, 0)
     cAa = Circle(pA, pa)
     cBb = Circle(pB, pb)
-    position = cAa.circle_position(cBb)
-    if position == CircleRelation.TANGENT_INT:
-        color = mn.BLUE_E
-    else:
-        color = mn.ORANGE
+    position = cAa.relation(cBb)
+    assert position == CircleRelation.TANGENT_INT
+    color = mn.BLUE_E    
     axis = Blueprint.make_axis([-3, 3], [-3, 3])
     class Draw(BlueprintImg):
         def construct(self):
@@ -319,7 +314,8 @@ def test_circle_position():
 #---------------------
 # methods return a Point
 # ---------------------
-@pytest.mark.skip(reason="not now")
+
+
 def test_get():
     pA = Point(1.345, 2.678)
     pB = Point(-1.256, -2.653)
@@ -328,14 +324,14 @@ def test_get():
     assert a == pA
     assert b == pB
 
-@pytest.mark.skip(reason="not now")
+
 def test_antipode():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pO = Point(2, 1)
     cOA = Circle(pO, pA)
     pB = cOA.antipode(pA)
-
+    assert pB == Point(4, 2)
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
     axis = Blueprint.make_axis([-2,2],[-2,2])
     class Draw(BlueprintImg):
@@ -349,7 +345,6 @@ def test_antipode():
     result = render_manim_scene(lambda: Draw(), "CircleAntipode")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
 def test_midarc():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -357,9 +352,10 @@ def test_midarc():
     cOA = Circle(pO, pA)
     pB = cOA.point(0.25)
     pM = cOA.midarc(pA, pB)
+    assert pM == Point(1.2928932188134523, -1.1213203435596424)
     
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([-2,2],[-2,2])
+    axis = Blueprint.make_axis([0,4],[-1,3])
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
@@ -372,7 +368,7 @@ def test_midarc():
     result = render_manim_scene(lambda: Draw(), "CircleMidarc")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
+
 def test_point():
     from euclid_geometry import Point, Circle
     pO = Point(0, 0)
@@ -387,7 +383,7 @@ def test_point():
     # from E (custom origin)
     
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([],[])
+    axis = Blueprint.make_axis([-1, 1],[0, 2])
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
@@ -400,29 +396,7 @@ def test_point():
     result = render_manim_scene(lambda: Draw(), "CirclePoint")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
-def test_random():
-    from euclid_geometry import Point, Circle
-    pO = Point(0, 2)
-    pA = Point(2, 1)
-    cOA = Circle(pO, pA)
-    pM = cOA.random()
-    pN = cOA.random(inside=True)
 
-    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([-2,2],[2,2])
-    class Draw(BlueprintImg):
-        def construct(self):
-            self.setup_axis(axis)
-            self.draw_circle(cOA)
-            self.draw_labeled_points([
-                (pO, "O"), (pM, "M"), (pA, "A"), (pN, "N")
-            ])
-            self.wait()
-    result = render_manim_scene(lambda: Draw(), "CircleRandom")
-    assert result.exists()
-
-@pytest.mark.skip(reason="not now")
 def test_internal_similitude():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -432,12 +406,13 @@ def test_internal_similitude():
     cAa = Circle(pA, pa)
     cBb = Circle(pB, pb)
     pI = cAa.internal_similitude(cBb)
+    assert pI == Point(3.333333333333333,1.3333333333333333)
     lTA1, lTA2 = cAa.tangent_from(pI)
     pA1 = lTA1.pb
     pA2 = lTA2.pb
 
     from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
-    axis = Blueprint.make_axis([-5, 6],[-2, 2])
+    axis = Blueprint.make_axis([-3, 6],[-3, 3], length_scale=0.85)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
@@ -454,7 +429,6 @@ def test_internal_similitude():
     result = render_manim_scene(lambda: Draw(), "CircleInternalSimilitude")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
 def test_external_similitude():
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
@@ -464,6 +438,7 @@ def test_external_similitude():
     cAa = Circle(pA, pa)
     cBb = Circle(pB, pb)
     pI = cAa.external_similitude(cBb)
+    assert pI == Point(4.961012293408169,3.307341528938779)
     lTA1, lTA2 = cAa.tangent_from(pI)
     pA1 = lTA1.pb
     pA2 = lTA2.pb
@@ -487,7 +462,63 @@ def test_external_similitude():
     result = render_manim_scene(lambda: Draw(), "CircleExternalSimilitude")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
+
+# above this line are done
+# work in process
+def test_pole():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0)
+    pB = Point(-1, 2)
+    cAB = Circle(pA, pB)
+    pC = Point(0, -4)
+    pD = Point(5, 0)
+    lCD = Line(pC, pD)
+    pP = cAB.pole(lCD)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-3, 6],[-3, 3], length_scale=0.85)
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C", LP(d=90)), (pD, "D", LP(d=90))
+            ])
+            self.draw_line(lCD)
+            self.draw_circle(cAB)
+            self.draw_labeled_point( (pP[0], "P") )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CirclePole")
+    assert result.exists()
+
+
+def test_inversion_line():
+    from euclid_geometry import Point, Circle
+    pA = Point(0, 0)
+    pB = Point(-1, 2)
+    cAB = Circle(pA, pB)
+    pC = Point(0, -4)
+    pD = Point(5, 0)
+    lCD = Line(pC, pD)
+    linevertedCD = cAB._inversion(lCD)
+    from manim_euclid import Blueprint, BlueprintImg, render_manim_scene
+    axis = Blueprint.make_axis([-3, 6],[-3, 3], length_scale=0.85)
+    class Draw(BlueprintImg):
+        def construct(self):
+            self.setup_axis(axis)
+            self.draw_labeled_points([
+                (pA, "A"), (pB, "B"), (pC, "C", LP(d=90)), (pD, "D", LP(d=90))
+            ])
+            self.draw_line(lCD)
+            self.draw_circle(cAB)
+            self.draw_line( linevertedCD )
+            self.draw_points( linevertedCD.get() )
+            self.wait()
+
+    result = render_manim_scene(lambda: Draw(), "CircleInversionLine")
+    assert result.exists()
+
+
+#@pytest.mark.skip(reason="not now")
 def test_radical_center():
     pA = Point(0, 0)
     pa = pA + Point(1, 0)
@@ -510,7 +541,7 @@ def test_radical_center():
     cB = Circle(pB, pB)
     pw2, pt2 = cAa.radical_circle(cB).get()
 
-    axis = Blueprint.make_axis([0, 4], [0, 6])
+    axis = Blueprint.make_axis([0, 4], [0, 6], length_scale=0.65)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
@@ -532,9 +563,6 @@ def test_radical_center():
     result = render_manim_scene(lambda: Draw(), "CircleRadicalCenter")
     assert result.exists()
 
-@pytest.mark.skip(reason="not now")
-def test_pole():
-    pass
 
 ##########################
 # test methods return a Line

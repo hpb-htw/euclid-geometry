@@ -28,6 +28,9 @@ def ll_from(p:Point, l:LineLike) -> Point:
     a, b = l
     return p + b - a
 
+def ortho_from(p, l:LineLike) -> Point:
+    a, b = l
+    return p + (b - a) * Point(0, 1)
 
 
 def _projection_parallel(base:LineLike, l:LineLike, pt:Point) -> Point:
