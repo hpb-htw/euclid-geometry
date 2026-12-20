@@ -66,6 +66,7 @@ def test_constructor():
 
 
 def test_through():
+    # --8<-- [start:CircleThrough]
     pA = Point(0, 0); pB = Point(2, 1)
     cT = Circle( *circle.through(pA, math.sqrt(5), math.pi / 2) )
     ca = Circle( *circle.diameter(pA, pB) )
@@ -83,11 +84,13 @@ def test_through():
 
     result = render_manim_scene(lambda: Draw(), "CircleThrough")
     assert result.exists()
+    # --8<-- [end:CircleThrough]
 
 
 # result is a bool
 # ################
 def test_is_tangent():
+    # --8<-- [start:CircleIsTangent]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0); pB = Point(0,2)
     cAB = Circle(pA, pB)
@@ -108,10 +111,12 @@ def test_is_tangent():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleIsTangent")
     assert result.exists()
+    # --8<-- [end:CircleIsTangent]
 
 
 
 def test_is_secant():
+    # --8<-- [start:CircleIsSecant]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0); pB = Point(0,2)
     cAB = Circle(pA, pB)
@@ -132,10 +137,12 @@ def test_is_secant():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleIsSecant")
     assert result.exists()
+    # --8<-- [end:CircleIsSecant]
 
 
 
 def test_is_disjoin():
+    # --8<-- [start:CircleIsDisjoin]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0); pB = Point(0,2)
     cAB = Circle(pA, pB)
@@ -156,6 +163,7 @@ def test_is_disjoin():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleIsDisjoin")
     assert result.exists()
+    # --8<-- [end:CircleIsDisjoin]
 
 
 
@@ -163,6 +171,7 @@ def test_is_disjoin():
 # #################
 # Done
 def test_power():
+    # --8<-- [start:CirclePower]
     from euclid_geometry import Point, Circle
     pO = Point(5, 0)
     pA = Point(0, 0)
@@ -200,10 +209,12 @@ def test_power():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CirclePower")
     assert result.exists()
+    # --8<-- [end:CirclePower]
 
 
 # result is an Enum
 def test_position(): 
+    # --8<-- [start:CirclePosition]
     pO = Point(0, 0)
     pA = Point(1, 2)
     cOA = Circle(pO, pA)
@@ -235,12 +246,14 @@ def test_position():
 
     result = render_manim_scene(lambda: Draw(), "CirclePosition")
     assert result.exists()
+    # --8<-- [end:CirclePosition]
 
 
 
 
 
 def test_lines_position_secant():
+    # --8<-- [start:CircleTestLinesPositionSecant]
     pA = Point(0, 0)
     pB = Point(3, -2)
     lAB = Line(pA, pB)
@@ -264,8 +277,10 @@ def test_lines_position_secant():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleTestLinesPositionSecant")
     assert result.exists()
+    # --8<-- [end:CircleTestLinesPositionSecant]
 
 def test_lines_position_parallel():
+    # --8<-- [start:CircleLinesPositionParallel]
     pA = Point(0, 0)
     pB = Point(4, 0)
     lAB = Line(pA, pB)
@@ -288,9 +303,11 @@ def test_lines_position_parallel():
 
     result = render_manim_scene(lambda: Draw(), "CircleLinesPositionParallel")
     assert result.exists()
+    # --8<-- [end:CircleLinesPositionParallel]
 
 
 def test_circle_position():
+    # --8<-- [start:CircleCirclePosition]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pa = Point(3, 0)
@@ -309,6 +326,7 @@ def test_circle_position():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleCirclePosition")
     assert result.exists()
+    # --8<-- [end:CircleCirclePosition]
 
 
 #---------------------
@@ -317,15 +335,18 @@ def test_circle_position():
 
 
 def test_get():
+    # --8<-- [start:CircleGet]
     pA = Point(1.345, 2.678)
     pB = Point(-1.256, -2.653)
     cAB = Circle(pA, pB)
     a,b = cAB.get()
     assert a == pA
     assert b == pB
+    # --8<-- [end:CircleGet]
 
 
 def test_antipode():
+    # --8<-- [start:CircleAntipode]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pO = Point(2, 1)
@@ -344,8 +365,10 @@ def test_antipode():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleAntipode")
     assert result.exists()
+    # --8<-- [end:CircleAntipode]
 
 def test_midarc():
+    # --8<-- [start:CircleMidarc]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pO = Point(2, 1)
@@ -367,9 +390,11 @@ def test_midarc():
 
     result = render_manim_scene(lambda: Draw(), "CircleMidarc")
     assert result.exists()
+    # --8<-- [end:CircleMidarc]
 
 
 def test_point():
+    # --8<-- [start:CirclePoint]
     from euclid_geometry import Point, Circle
     pO = Point(0, 0)
     pA = Point(1, 2)
@@ -395,9 +420,11 @@ def test_point():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CirclePoint")
     assert result.exists()
+    # --8<-- [end:CirclePoint]
 
 
 def test_internal_similitude():
+    # --8<-- [start:CircleInternalSimilitude]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pa = Point(2, 2)
@@ -428,8 +455,10 @@ def test_internal_similitude():
 
     result = render_manim_scene(lambda: Draw(), "CircleInternalSimilitude")
     assert result.exists()
+    # --8<-- [end:CircleInternalSimilitude]
 
 def test_external_similitude():
+    # --8<-- [start:CircleExternalSimilitude]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pa = Point(2, 2)
@@ -461,11 +490,13 @@ def test_external_similitude():
             self.wait()
     result = render_manim_scene(lambda: Draw(), "CircleExternalSimilitude")
     assert result.exists()
+    # --8<-- [end:CircleExternalSimilitude]
 
 
 # above this line are done
 # work in process
 def test_pole():
+    # --8<-- [start:CirclePole]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pB = Point(-1, 2)
@@ -489,9 +520,11 @@ def test_pole():
 
     result = render_manim_scene(lambda: Draw(), "CirclePole")
     assert result.exists()
+    # --8<-- [end:CirclePole]
 
 
 def test_inversion_line():
+    # --8<-- [start:CircleInversionLine]
     from euclid_geometry import Point, Circle
     pA = Point(0, 0)
     pB = Point(-1, 2)
@@ -516,8 +549,10 @@ def test_inversion_line():
 
     result = render_manim_scene(lambda: Draw(), "CircleInversionLine")
     assert result.exists()
+    # --8<-- [end:CircleInversionLine]
 
 def test_radical_center():
+    # --8<-- [start:CircleRadicalCenter]
     pA = Point(0, 0)
     pa = pA + Point(1, 0)
     pB = Point(4, 1)
@@ -564,6 +599,7 @@ def test_radical_center():
     with styling(style):
         result = render_manim_scene(lambda: Draw(), "CircleRadicalCenter")
     assert result.exists()
+    # --8<-- [end:CircleRadicalCenter]
 
 
 ##########################
@@ -583,6 +619,7 @@ def test_radical_center():
 
 # result is an Enum
 def test_position_lc():
+    # --8<-- [start:CirclePositionLC]
     pA = Point(0, 0)
     pB = Point(4, -2)
     lAB = Line(pA, pB)
@@ -604,15 +641,8 @@ def test_position_lc():
 
     result = render_manim_scene(lambda: Draw(), "CirclePositionLC")
     assert result.exists()
+    # --8<-- [end:CirclePositionLC]
 
 
 # ------------------------------------
 # above this line are done!
-
-
-
-
-
-
-
-
