@@ -1,4 +1,3 @@
-from src.euclid_geometry.intersection import intersection_lc
 from euclid_geometry.line_fn import ortho_from
 from typing import Callable, override, overload, Sequence
 import math
@@ -17,7 +16,7 @@ from .circle_fn import (
     CircleRelation,
     LineCircleRelation,
     _position_lc, _circles_position,
-    _antipode, _intersection_cc, _tangent_points_from,
+    _antipode, _intersection_cc, _intersection_lc, _tangent_points_from,
     _lines_secant_circle, _lines_parallel_circle,
     _radical_center, _radical_center3, _radical_axis, _inversion
 )
@@ -406,7 +405,7 @@ class Circle:
             x = ortho_from( q, (self.pc, p) )
             y = ortho_from( q, (q, self.pc) )
             return Line(x, y)
-        x, y = intersection_lc( (self.pc, c.pc), (c.pc, c.pt) )
+        x, y = _intersection_lc( (self.pc, c.pc), (c.pc, c.pt) )
         X = _inversion( self, x )
         Y = _inversion( self, y )
         return Circle(point.midpoint(X, Y), X)
@@ -486,8 +485,7 @@ class Circle:
     # TODO: move to intersection.py
     def intersect(self, other:"Circle") -> tuple[Point, ...]:
         return None
-
-    pass
+   
 
     # method return a Line
     ######################

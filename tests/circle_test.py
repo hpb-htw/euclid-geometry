@@ -11,7 +11,7 @@ from euclid_geometry import (
     position_lc, intersection_lc, PointPosition
     # else
 )
-from manim_euclid import BlueprintImg, render_manim_scene, Blueprint, LabelPosition as LP
+from manim_euclid import BlueprintImg, render_manim_scene, Blueprint, LabelPosition as LP, Style, styling
 
 import manim as mn
 
@@ -517,8 +517,6 @@ def test_inversion_line():
     result = render_manim_scene(lambda: Draw(), "CircleInversionLine")
     assert result.exists()
 
-
-#@pytest.mark.skip(reason="not now")
 def test_radical_center():
     pA = Point(0, 0)
     pa = pA + Point(1, 0)
@@ -541,7 +539,7 @@ def test_radical_center():
     cB = Circle(pB, pB)
     pw2, pt2 = cAa.radical_circle(cB).get()
 
-    axis = Blueprint.make_axis([0, 4], [0, 6], length_scale=0.65)
+    axis = Blueprint.make_axis([0, 4], [0, 6], length_scale=0.7)
     class Draw(BlueprintImg):
         def construct(self):
             self.setup_axis(axis)
@@ -559,8 +557,12 @@ def test_radical_center():
                 (px1, py1), (px2, py2), (px3, py3)
             ], **{"stroke_color": mn.RED})
             self.wait()
-
-    result = render_manim_scene(lambda: Draw(), "CircleRadicalCenter")
+    style = Style()
+    style.circle.stroke_width = 2
+    style.line.stroke_width = 2
+    style.dot.radius = 0.025
+    with styling(style):
+        result = render_manim_scene(lambda: Draw(), "CircleRadicalCenter")
     assert result.exists()
 
 
@@ -568,6 +570,9 @@ def test_radical_center():
 # test methods return a Line
 # (to be done)
 
+
+# ------------------------------------
+# above this line are done!
 
 
 ################
